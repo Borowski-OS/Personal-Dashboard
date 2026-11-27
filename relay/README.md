@@ -15,7 +15,7 @@ from Cloudflare's servers, which is why this uses FlightAware.)
 - Runs 24/7: no overnight pause.
 - Soft target `MONTHLY_TARGET_USD` = $100: once month-to-date spend passes it, the answer carries `budget.warn=true`
   (Freedom Air's server logs it and pings the phone once a day). Nothing stops.
-- `MONTHLY_CAP_USD` = $400 is only a runaway backstop; past it the Worker serves what it already has.
+- `MONTHLY_CAP_USD` = $100 is only a runaway backstop; past it the Worker serves what it already has.
 - Answers are shared through Workers KV (`STATE`). Freedom Air's page only reads a published data.json, so open tabs cost nothing.
   (The Life OS Flying tab sends `fresh=1` when opened, which forces a 2-min-old answer.)
 

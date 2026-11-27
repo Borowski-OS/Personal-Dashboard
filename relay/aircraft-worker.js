@@ -18,7 +18,7 @@
 //   - runs 24/7: there is no overnight pause
 //   - MONTHLY_TARGET_USD (~$100) is a soft target: once month-to-date spend passes it the response says budget.warn=true
 //     (the Freedom Air server logs it and pings the phone once a day) but nothing stops
-//   - MONTHLY_CAP_USD (~$400) is only a runaway backstop; past it the Worker serves what it already has
+//   - MONTHLY_CAP_USD (~$100) is only a runaway backstop; past it the Worker serves what it already has
 // Secrets: AEROAPI_KEY (wrangler secret). Storage: STATE (KV).
 
 const AERO = "https://aeroapi.flightaware.com/aeroapi";
@@ -132,7 +132,7 @@ export default {
     if (!tails.length) return json({ ok: false, error: "no_tails" }, 400, cors);
     if (!env.AEROAPI_KEY) return json({ ok: false, error: "no_key" }, 503, cors);
 
-    const cap = Number(env.MONTHLY_CAP_USD) || 400;
+    const cap = Number(env.MONTHLY_CAP_USD) || 100;
     const monthKey = "spend:" + new Date().toISOString().slice(0, 7);
     const spentBefore = Number(await env.STATE.get(monthKey)) || 0;
     const fresh = url.searchParams.get("fresh") === "1";
