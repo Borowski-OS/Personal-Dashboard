@@ -2316,6 +2316,7 @@ var ESCHEMA={
   Ventures:{kv:true},
   Milestones:{cols:['Area','Milestone','Who','Status','Date','Notes']},
   Quotes:{cols:['Quote','Author','Source','Tag']},
+  Wishlist:{cols:['Who','Item','Link','Price','Notes','Priority','Bought']},
   NextActions:{cols:['Action','Tab','Due','Done']},
   HealthLog:{cols:['Date','Metric','Value','Notes']},
   Habits:{cols:['Practice','Cadence','Streak','LastDone','Notes']},
@@ -3328,6 +3329,7 @@ function renderLife(){
   return lifeCallLine() + lifeNeedsCard() + lifeTiles()
     + '<div id="sec-projects" style="scroll-margin-top:70px"></div>' + renderProjects() + '<div style="height:22px"></div>'
     + '<div id="sec-books" style="scroll-margin-top:70px"></div>' + renderBooks() + '<div style="height:22px"></div>'
+    + '<div id="sec-wishlist" style="scroll-margin-top:70px"></div>' + renderWishlist() + '<div style="height:22px"></div>'
     + moreDrawer('life', more, 'More on Home & Life');
 }
 /* this week's drive-in calls (Mon–Thu; Fri–Sun shows next week) in one bar, with Call / ✓ Called for today. Brad's rotation only. */
@@ -6791,28 +6793,84 @@ async function bookAdd(){ var t=prompt('Book title?'); if(!t) return; var a=prom
   Object.keys(kv('Config')).forEach(function(k){ var m=/^book_(\d+)$/.exec(k); if(m) n=Math.max(n,+m[1]); });
   var top=list.reduce(function(m,x){ var p=parseFloat(x.Priority); return isNaN(p)?m:Math.max(m,p); },0);
   await bookSave({_key:'book_'+String(n+1).padStart(2,'0'),Priority:top+1,Title:t,Author:a,Why:'',Source:'Brad',Status:'To read',Buy_link:'https://www.amazon.com/s?k='+encodeURIComponent(t+' '+a),Free_link:'https://www.overdrive.com/search?q='+encodeURIComponent(t+' '+a),Notes:''}); await reload(); }
+function bookReadOpen(key){
+  var b=booksList().filter(function(x){return x._key===key;})[0]; if(!b) return;
+  var today=new Date(), d=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  $('modalSheet').innerHTML='<button class="mclose" onclick="closeModal()">×</button><div class="mhead"><h2>Finished “'+esc(b.Title)+'”</h2></div>'
+    +'<div id="eform"><div class="efield"><label>Date read</label><input id="br_date" type="text" value="'+d+'"></div>'
+    +'<div class="efield"><label>Rating (1–5, optional)</label><input id="br_rating" type="text" inputmode="numeric" value=""></div>'
+    +'<div class="efield"><label>Notes (optional)</label><textarea id="br_notes"></textarea></div></div>'
+    +'<div class="eactions"><span class="spacer"></span><button class="ebtn" onclick="closeModal()">Cancel</button><button class="ebtn pri" onclick="bookReadSave(\''+key+'\')">Mark as read</button></div>';
+  $('modal').classList.remove('hidden');
+}
+async function bookReadSave(key){
+  var b=booksList().filter(function(x){return x._key===key;})[0]; if(!b) return;
+  var r=parseInt($('br_rating').value,10);
+  b.Status='Done'; b.DateRead=($('br_date').value||'').trim(); b.Rating=(r>=1&&r<=5)?r:''; b.ReadNotes=($('br_notes').value||'').trim();
+  await bookSave(b); closeModal(); await reload();
+}
+async function bookUnread(key){ var b=booksList().filter(function(x){return x._key===key;})[0]; if(!b) return; b.Status='To read'; b.DateRead=''; b.Rating=''; b.ReadNotes=''; await bookSave(b); await reload(); }
 async function bookRemove(key,title){ if(!confirm('Remove "'+title+'" from the list?')) return; var r={}; r[key]=''; await apiWrite({action:'setkv',tab:'Config',row:JSON.stringify(r)}); await reload(); }
+/* Wish list (Oct 2026): one Wishlist tab, a Who column (Brad / Chelsea). Brad's view shows both lists, Chelsea's list marked as a
+   gift surprise. Chelsea's login must NEVER receive the Chelsea rows: the server drops the whole tab for her until its Chelsea
+   filter keeps only Who=Brad rows (see handoffs/wishlist-backend.md). The page also filters here as a second lock. */
+function renderWishlist(){
+  var all=arr('Wishlist').filter(function(w){ return has(w.Item); });
+  var mine=ROLE==='chelsea'; if(mine) all=all.filter(function(w){ return /^brad/i.test(String(w.Who||'')); });
+  if(mine && !all.length) return '';
+  var pr={high:0,normal:1,low:2}, pv=function(w){ var k=String(w.Priority||'normal').toLowerCase(); return pr[k]==null?1:pr[k]; };
+  var line=function(w){
+    var done=truthy(w.Bought), u=String(w.Link||'');
+    return '<div class="kv-row" style="display:block;padding:10px 0;border-top:1px solid var(--card-border)'+(done?';opacity:.55':'')+'">'
+      +'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><strong'+(done?' style="text-decoration:line-through"':'')+'>'+esc(w.Item)+'</strong>'
+      +(has(w.Price)?'<span style="color:var(--gold)">'+esc(/^[\d.,]+$/.test(String(w.Price).trim())?'$'+w.Price:w.Price)+'</span>':'')
+      +(/^high$/i.test(String(w.Priority||''))?'<span class="subpill">High</span>':'')
+      +'<span style="margin-left:auto;display:flex;gap:6px;align-items:center">'
+      +(/^https?:\/\//.test(u)?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none">🔗 Link</a>':'')
+      +(w.__row&&!mine?'<button class="ebtn" onclick=\'wishBought('+w.__row+')\'>'+(done?'Undo':'✓ Bought')+'</button>':'')
+      +editBtn('Wishlist',w.__row)+'</span></div>'
+      +(has(w.Notes)?'<div style="font-size:12px;color:var(--text-muted);margin-top:4px">'+esc(w.Notes)+'</div>':'')+'</div>'; };
+  var sec=function(who,title,sub){
+    var l=all.filter(function(w){ return new RegExp('^'+who,'i').test(String(w.Who||'')); }).sort(function(a,b){ return (truthy(a.Bought)-truthy(b.Bought))||(pv(a)-pv(b)); });
+    return '<div style="margin-top:6px"><div style="font-weight:700;margin-top:8px">'+title+(sub?' <span style="font-weight:400;font-size:12px;color:var(--text-muted)">'+sub+'</span>':'')+'</div>'
+      +(l.length?l.map(line).join(''):'<div class="empty">Nothing here yet.</div>')+'</div>'; };
+  var body=(ROLE==='chelsea'?'':(EDIT?'<div class="editbar"><button class="ebtn pri" onclick="openEditor(\'Wishlist\')">＋ Add a wish</button></div>':''))
+    + sec('Brad','Brad’s list','')
+    + (mine?'':sec('Chelsea','🎁 Chelsea’s list','hidden from her view — keep it a surprise'));
+  return card('🎁 Wish list','Things to buy or give. Tap ✓ Bought when it’s done.',body,'--gold');
+}
+function wishBought(row){
+  var r=arr('Wishlist').filter(function(x){ return String(x.__row)===String(row); })[0]; if(!r) return;
+  var full={}; Object.keys(r).forEach(function(k){ if(k!=='__row') full[k]=r[k]; }); full.Bought=truthy(r.Bought)?'No':'Yes';
+  saveRowNow('Wishlist',row,full);
+}
 function renderBooks(){
   var list=booksList(), showDone=false;
   var open=list.filter(function(b){ return !/^done$/i.test(String(b.Status||'')); }), done=list.filter(function(b){ return /^done$/i.test(String(b.Status||'')); });
   var lnk=function(u,label){ return /^https?:\/\//.test(String(u||''))?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none">'+label+'</a>':''; };
   var row=function(b){
+    var isDone=/^done$/i.test(String(b.Status||''));
     var ed=EDIT?'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="font-size:12px;color:var(--text-muted)">Order <input type="number" step="1" value="'+esc(b.Priority)+'" style="width:60px;padding:5px 7px;border-radius:8px;border:1px solid var(--card-border-2);background:#111419;color:var(--text)" onchange="bookSet(\''+b._key+'\',\'Priority\',this.value)"></label>'
       +'<select onchange="bookSet(\''+b._key+'\',\'Status\',this.value)" style="padding:5px 7px;border-radius:8px;border:1px solid var(--card-border-2);background:#111419;color:var(--text)">'+['To read','Reading','Done'].map(function(s){ return '<option'+(String(b.Status||'To read').toLowerCase()===s.toLowerCase()?' selected':'')+'>'+s+'</option>'; }).join('')+'</select>'
       +'<button class="ebtn" onclick="bookRemove(\''+b._key+'\',\''+esc(String(b.Title).replace(/\'/g,'')).replace(/"/g,'')+'\')">Remove</button></div>':'';
     return '<div class="kv-row" style="display:block;padding:12px 0;border-top:1px solid var(--card-border)">'
       +'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="color:var(--gold);font-weight:700;min-width:22px">'+esc(b.Priority)+'</span>'
       +'<strong>'+esc(b.Title)+'</strong><span style="color:var(--text-muted)">'+esc(b.Author||'')+'</span>'
-      +(/^reading$/i.test(String(b.Status||''))?'<span class="subpill" style="margin-left:auto">Reading</span>':'')+'</div>'
+      +'<span style="margin-left:auto;display:flex;gap:6px;align-items:center">'+(/^reading$/i.test(String(b.Status||''))?'<span class="subpill">Reading</span>':'')
+      +(isDone?'<button class="ebtn" onclick="bookUnread(\''+b._key+'\')">Undo</button>':'<button class="ebtn" onclick="bookReadOpen(\''+b._key+'\')">✓ Read</button>')+'</span></div>'
+      +(isDone?'<div style="font-size:12.5px;color:var(--gold);margin:6px 0 0 32px">Finished '+esc(b.DateRead||'')+(has(b.Rating)?' · '+'★'.repeat(Math.max(0,Math.min(5,+b.Rating||0)))+'☆'.repeat(5-Math.max(0,Math.min(5,+b.Rating||0))):'')+'</div>'
+        +(has(b.ReadNotes)?'<div style="font-size:13px;margin:4px 0 0 32px">'+esc(b.ReadNotes)+'</div>':''):'')
       +(has(b.Why)?'<div style="font-size:13px;margin:6px 0 0 32px">'+esc(b.Why)+'</div>':'')
       +(has(b.Source)?'<div style="font-size:12px;color:var(--text-muted);margin:4px 0 0 32px">From: '+esc(b.Source)+'</div>':'')
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0 32px">'+lnk(b.Buy_link,'🛒 Buy')+lnk(b.Free_link,'📚 Free / library')+'</div>'
       +(has(b.Notes)?'<div style="font-size:12px;color:var(--text-muted);margin:6px 0 0 32px">'+esc(b.Notes)+'</div>':'')
       +(ed?'<div style="margin-left:32px">'+ed+'</div>':'')+'</div>'; };
+  var doneSorted=done.slice().sort(function(a,b){ return String(b.DateRead||'').localeCompare(String(a.DateRead||'')); });
   var body=(EDIT?'<div class="editbar"><button class="ebtn pri" onclick="bookAdd()">＋ Add a book</button></div>':'')
-    +(open.length?open.map(row).join(''):'<div class="empty">No books on the list. Tap ✎ (edit) to add one.</div>')
-    +(done.length?'<details class="bud-more" style="margin-top:10px"><summary>'+done.length+' finished</summary>'+done.map(row).join('')+'</details>':'');
-  return card('📖 Books to read','Ranked by what helps most (lowest number first). Tap ✎ at the top to reorder.',body,'--violet');
+    +(open.length?open.map(row).join(''):'<div class="empty">No books on the list. Tap ✎ (edit) to add one.</div>');
+  var out=card('📖 Books to read','Ranked by what helps most (lowest number first). Tap ✓ Read when you finish one.',body,'--violet');
+  if(done.length) out+='<div style="height:14px"></div>'+card('✅ Books read',done.length+' finished · newest first.',doneSorted.map(row).join('')+'',"--green");
+  return out;
 }
 /* ---------- Drive inbox (ForeFlight + Cronometer CSV drop) and nutrition from Cronometer ---------- */
 function inboxUrl(){ var u=String(kv('Config').inbox_url||''); return /^https:\/\/drive\.google\.com\//.test(u)?u:'https://drive.google.com/drive/search?q=%22Life%20OS%20Inbox%22'; }
