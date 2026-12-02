@@ -7973,33 +7973,27 @@ function openAgo(ms){ if(!ms) return 'never'; var m=Math.round((Date.now()-ms)/6
 function openMatch(i){
   if(OPEN.ch!=='all' && i.channel!==OPEN.ch) return false;
   if(OPEN.side!=='all' && i.side!==OPEN.side) return false;
+  if(OPEN.topic && OPEN.topic!=='all' && openTopic(i)!==OPEN.topic) return false;
   if(OPEN.q){ var t=(i.person+' '+i.subject+' '+i.snippet).toLowerCase(); return OPEN.q.toLowerCase().split(/\s+/).every(function(w){ return t.indexOf(w)>=0; }); }
   return true;
 }
 var OPEN_TOPICS=['Church staff','Ministry & events','Family','Flying','Money & bills','Home','Praxis & seminary','Vendors','Other'];
 var OPEN_ICON={'Church staff':'⛪','Ministry & events':'🎄','Family':'👪','Flying':'✈️','Money & bills':'💵','Home':'🏠','Praxis & seminary':'🎓','Vendors':'🤝','Other':'💬'};
 var OPEN_RULES=[
- ['Family',/\b(mom|dad|mother|father|grandma|grandpa|sister|brother|chelsea|wife|son|daughter|family)\b/i,/^(mom|dad|mother|father|chelsea)\b/i],
- ['Praxis & seminary',/praxis|seminary|professor|dissertation|thesis|coursework|\bclass\b|\bgrade|reformed|presbytery|ordination|theolog|nicole cox|kyle/i],
- ['Flying',/\bflight|\bfly(ing)?\b|pilot|maule|n51207|kmev|aircraft|airplane|hangar|\bfaa\b|instructor|lesson|jeremy|airport|\bavionics|medical cert|checkride|aeroplan/i],
- ['Money & bills',/invoice|\bbill\b|payment|\bpaid\b|\bloan\b|mortgage|escrow|refi|\btax(es)?\b|\birs\b|insurance|bank|budget|\bcard\b|\$\d|donation|giving|deposit/i],
- ['Home',/lahontan|marina|\bhouse\b|\bhome\b|furnace|plumb|roof|contractor|rental|tenant|\bhoa\b|\bgarage|\bfence|daigh|\bbuild(ing)?\b permit|remodel|lawn|\bsnow\b/i],
- ['Church staff',/staff meeting|\bstaff\b|elder|shepherd|creative media|worship team|bamboo|payroll|timesheet/i,/^(david meye|whitney maidens|mike mccarthy|charlene carp|deana griffin|don lattin|carlos flores|macarena ables|rachel primus|karen betz)$/i],
+ ['Family',/\b(mom|dad|mother|father|grandma|grandpa|sister|brother|wife|son|daughter|family)\b/i,/^(mom|dad|mother|father|chelsea)\b/i],
+ ['Praxis & seminary',/praxis|seminary|professor|dissertation|thesis|coursework|\bclass\b|\bgrade|reformed|presbytery|ordination|theolog/i],
+ ['Flying',/\bflight|\bfly(ing)?\b|pilot|maule|n51207|kmev|aircraft|airplane|hangar|\bfaa\b|instructor|lesson|airport|\bavionics|medical cert|checkride|aeroplan/i],
+ ['Money & bills',/invoice|\bbill\b|payment|\bpaid\b|\bloan\b|mortgage|escrow|refi|\btax(es)?\b|\birs\b|insurance|bank|budget|\bcard\b|donation|giving|deposit/i],
+ ['Home',/lahontan|marina|\bhouse\b|\bhome\b|furnace|plumb|roof|contractor|rental|tenant|\bhoa\b|\bgarage|\bfence|\bbuild(ing)?\b permit|remodel|lawn|\bsnow\b/i],
+ ['Church staff',/staff meeting|\bstaff\b|elder|shepherd|creative media|worship team|bamboo|payroll|timesheet/i],
  ['Ministry & events',/festival|retreat|volunteer|\bevent\b|cocoa|registration|\bteam\b|ministry|kids|youth|sunday|social calendar|living stones|\bservice\b|pastor|outreach|small group|serve|signup|sign-up|baptism|\bmen.?s\b|\bwomen.?s\b|refuge/i],
- ['Vendors',/quote|proposal|estimate|vendor|\border\b|\bloi\b|lease|broker|landlord|marina|sales|domain|hosting|coffee crossing|dashboard update|contract|\bdeal\b|\bland\b|property|acre/i]];
+ ['Vendors',/quote|proposal|estimate|vendor|\border\b|\bloi\b|lease|broker|landlord|marina|sales|domain|hosting|contract|\bdeal\b|\bland\b|property|acre/i]];
 function openTopic(i){
   if(i._tp) return i._tp;
   var who=String(i.person||''), body=(i.subject+' '+i.snippet);
   for(var k=0;k<OPEN_RULES.length;k++){ var r=OPEN_RULES[k]; if(r[2]&&r[2].test(who)) return i._tp=r[0]; }
   for(var k2=0;k2<OPEN_RULES.length;k2++){ var r2=OPEN_RULES[k2]; if(r2[1].test(body+' '+who)) return i._tp=r2[0]; }
   return i._tp='Other';
-}
-function openMatch(i){
-  if(OPEN.ch!=='all' && i.channel!==OPEN.ch) return false;
-  if(OPEN.side!=='all' && i.side!==OPEN.side) return false;
-  if(OPEN.topic && OPEN.topic!=='all' && openTopic(i)!==OPEN.topic) return false;
-  if(OPEN.q){ var t=(i.person+' '+i.subject+' '+i.snippet).toLowerCase(); return OPEN.q.toLowerCase().split(/\s+/).every(function(w){ return t.indexOf(w)>=0; }); }
-  return true;
 }
 function openRow(i,idx){
   var hot=i.days>=7;
@@ -8037,6 +8031,7 @@ function renderOpen(){
     +(OPEN.err?' Atlas is out of reach right now, so this is the last copy I saved.':'')+(d.snoozed?' '+d.snoozed+' snoozed.':'');
   var tc={}; (d.items||[]).forEach(function(i){ if(OPEN.ch!=='all'&&i.channel!==OPEN.ch) return; if(OPEN.side!=='all'&&i.side!==OPEN.side) return; var t=openTopic(i); tc[t]=(tc[t]||0)+1; });
   var tTot=0; for(var tk in tc) tTot+=tc[tk];
+  if(OPEN.topic!=='all' && !tc[OPEN.topic]) OPEN.topic='all';
   var topicPills='<button class="oc-pill'+(OPEN.topic==='all'?' on':'')+'" onclick="openSet(\'topic\',\'all\')">All topics '+tTot+'</button>'+OPEN_TOPICS.filter(function(t){ return tc[t]; }).map(function(t){ return '<button class="oc-pill'+(OPEN.topic===t?' on':'')+'" data-topic="'+esc(t)+'" onclick="openSet(\'topic\',this.dataset.topic)">'+OPEN_ICON[t]+' '+esc(t)+' '+tc[t]+'</button>'; }).join('');
   return '<div class="grid cols-3"><div class="stat"><div class="label">Waiting on me</div><div class="value">'+me+'</div></div><div class="stat"><div class="label">Waiting on them</div><div class="value">'+th+'</div></div><div class="stat"><div class="label">Longest wait</div><div class="value">'+old+'<small> days</small></div></div></div>'
     +'<div class="oc-bar" style="margin-top:14px">'+pill('side','all','All')+pill('side','me','Waiting on me')+pill('side','them','Waiting on them')+'<span style="width:10px"></span>'+pill('ch','all','Email + text')+pill('ch','email','Email')+pill('ch','text','Text')
@@ -8048,7 +8043,7 @@ var openQT; function openSearch(v){ clearTimeout(openQT); openQT=setTimeout(func
 function openAct(idx,action,days){
   var i=OPEN.view[idx]; if(!i) return;
   OPEN.data.items=OPEN.data.items.filter(function(x){ return x.key!==i.key; });   // gone at once; Atlas keeps it gone until a newer message arrives
-  try{ localStorage.setItem('lifeos_open',JSON.stringify(OPEN.data)); }catch(e){}
+  try{ localStorage.setItem('lifeos_open',JSON.stringify(OPEN.data,function(k,v){ return k==='_tp'?undefined:v; })); }catch(e){}
   render('open'); toast(action==='snooze'?'Snoozed '+days+' day'+(days==1?'':'s'):action==='done'?'Marked done':'Dismissed');
   openPost({action:action,key:i.key,days:days,date:i.date}).then(function(r){ if(r&&r.ok){ OPEN.data=r; } else toast('Couldn’t save that. Atlas is out of reach.'); }).catch(function(){ toast('Couldn’t save that. Atlas is out of reach.'); });
 }
