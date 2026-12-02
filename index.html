@@ -1614,18 +1614,24 @@
   .oc-pill { appearance:none; background:none; border:1px solid var(--card-border-2); color:var(--text-muted); border-radius:999px; padding:6px 13px; font:inherit; font-size:12.5px; cursor:pointer; }
   .oc-pill.on { border-color:var(--gold); color:var(--text); background:rgba(201,162,77,.14); }
   .oc-q { flex:1 1 200px; min-width:160px; background:var(--card-bg); border:1px solid var(--card-border-2); color:var(--text); border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; }
-  .oc-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 14px; padding:12px 2px; border-top:1px solid var(--card-border); }
-  .oc-row:first-child { border-top:0; }
-  .oc-who { font-weight:600; color:var(--text); }
-  .oc-ch { display:inline-block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); border:1px solid var(--card-border-2); border-radius:6px; padding:1px 6px; margin-left:8px; vertical-align:1px; }
-  .oc-sub { color:var(--text-muted); font-size:13.5px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .oc-meta { color:var(--text-dim); font-size:12px; margin-top:3px; }
-  .oc-days { text-align:right; font-weight:700; font-size:20px; color:var(--gold); line-height:1; }
-  .oc-days small { display:block; font-size:11px; font-weight:500; color:var(--text-dim); margin-top:3px; }
+  .oc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(228px,1fr)); gap:12px; margin-bottom:6px; }
+  @media (max-width:640px){ .oc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } }
+  @media (max-width:400px){ .oc-grid { grid-template-columns:minmax(0,1fr); } }
+  .oc-th { display:flex; align-items:baseline; gap:8px; margin:16px 0 8px; font-weight:700; font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-muted); }
+  .oc-th:first-child { margin-top:2px; }
+  .oc-th small { font-weight:500; color:var(--text-dim); letter-spacing:0; text-transform:none; font-size:12px; }
+  .oc-box { display:flex; flex-direction:column; gap:6px; background:var(--card-bg); border:1px solid var(--card-border-2); border-radius:12px; padding:12px; min-width:0; }
+  .oc-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .oc-who { font-weight:600; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .oc-ch { flex:none; font-size:15px; line-height:1; }
+  .oc-sub { color:var(--text-muted); font-size:13px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; word-break:break-word; flex:1; }
+  .oc-meta { color:var(--text-dim); font-size:11.5px; display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+  .oc-days { font-weight:700; font-size:15px; color:var(--gold); white-space:nowrap; }
+  .oc-days small { font-size:11px; font-weight:500; color:var(--text-dim); margin-left:3px; }
   .oc-days.hot { color:var(--amber); }
-  .oc-acts { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .oc-acts .ebtn, .oc-acts select { font-size:12px; padding:4px 10px; }
-  .oc-acts select { background:none; border:1px solid var(--card-border-2); color:var(--text-muted); border-radius:8px; font:inherit; font-size:12px; }
+  .oc-acts { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+  .oc-acts .ebtn, .oc-acts select { font-size:11.5px; padding:3px 8px; }
+  .oc-acts select { background:none; border:1px solid var(--card-border-2); color:var(--text-muted); border-radius:8px; font:inherit; font-size:11.5px; max-width:100%; }
   .oc-note { color:var(--text-dim); font-size:12.5px; margin:0 0 12px; }
 </style>
 </head>
@@ -7943,7 +7949,7 @@ if('serviceWorker' in navigator){
 /* ============================================================
    Open conversations: Atlas builds the list (email + texts) and caches it; this page reads it
    ============================================================ */
-var OPEN={data:null, loading:false, err:'', tried:0, ch:'all', side:'all', q:'', view:[]};
+var OPEN={data:null, loading:false, err:'', tried:0, ch:'all', side:'all', topic:'all', q:'', view:[]};
 try{ var _oc=JSON.parse(localStorage.getItem('lifeos_open')||'null'); if(_oc&&_oc.items) OPEN.data=_oc; }catch(e){}
 function openPost(body){
   var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },15000):0;
@@ -7970,13 +7976,37 @@ function openMatch(i){
   if(OPEN.q){ var t=(i.person+' '+i.subject+' '+i.snippet).toLowerCase(); return OPEN.q.toLowerCase().split(/\s+/).every(function(w){ return t.indexOf(w)>=0; }); }
   return true;
 }
+var OPEN_TOPICS=['Church staff','Ministry & events','Family','Flying','Money & bills','Home','Praxis & seminary','Vendors','Other'];
+var OPEN_ICON={'Church staff':'⛪','Ministry & events':'🎄','Family':'👪','Flying':'✈️','Money & bills':'💵','Home':'🏠','Praxis & seminary':'🎓','Vendors':'🤝','Other':'💬'};
+var OPEN_RULES=[
+ ['Family',/\b(mom|dad|mother|father|grandma|grandpa|sister|brother|chelsea|wife|son|daughter|family)\b/i,/^(mom|dad|mother|father|chelsea)\b/i],
+ ['Praxis & seminary',/praxis|seminary|professor|dissertation|thesis|coursework|\bclass\b|\bgrade|reformed|presbytery|ordination|theolog|nicole cox|kyle/i],
+ ['Flying',/\bflight|\bfly(ing)?\b|pilot|maule|n51207|kmev|aircraft|airplane|hangar|\bfaa\b|instructor|lesson|jeremy|airport|\bavionics|medical cert|checkride|aeroplan/i],
+ ['Money & bills',/invoice|\bbill\b|payment|\bpaid\b|\bloan\b|mortgage|escrow|refi|\btax(es)?\b|\birs\b|insurance|bank|budget|\bcard\b|\$\d|donation|giving|deposit/i],
+ ['Home',/lahontan|marina|\bhouse\b|\bhome\b|furnace|plumb|roof|contractor|rental|tenant|\bhoa\b|\bgarage|\bfence|daigh|\bbuild(ing)?\b permit|remodel|lawn|\bsnow\b/i],
+ ['Church staff',/staff meeting|\bstaff\b|elder|shepherd|creative media|worship team|bamboo|payroll|timesheet/i,/^(david meye|whitney maidens|mike mccarthy|charlene carp|deana griffin|don lattin|carlos flores|macarena ables|rachel primus|karen betz)$/i],
+ ['Ministry & events',/festival|retreat|volunteer|\bevent\b|cocoa|registration|\bteam\b|ministry|kids|youth|sunday|social calendar|living stones|\bservice\b|pastor|outreach|small group|serve|signup|sign-up|baptism|\bmen.?s\b|\bwomen.?s\b|refuge/i],
+ ['Vendors',/quote|proposal|estimate|vendor|\border\b|\bloi\b|lease|broker|landlord|marina|sales|domain|hosting|coffee crossing|dashboard update|contract|\bdeal\b|\bland\b|property|acre/i]];
+function openTopic(i){
+  if(i._tp) return i._tp;
+  var who=String(i.person||''), body=(i.subject+' '+i.snippet);
+  for(var k=0;k<OPEN_RULES.length;k++){ var r=OPEN_RULES[k]; if(r[2]&&r[2].test(who)) return i._tp=r[0]; }
+  for(var k2=0;k2<OPEN_RULES.length;k2++){ var r2=OPEN_RULES[k2]; if(r2[1].test(body+' '+who)) return i._tp=r2[0]; }
+  return i._tp='Other';
+}
+function openMatch(i){
+  if(OPEN.ch!=='all' && i.channel!==OPEN.ch) return false;
+  if(OPEN.side!=='all' && i.side!==OPEN.side) return false;
+  if(OPEN.topic && OPEN.topic!=='all' && openTopic(i)!==OPEN.topic) return false;
+  if(OPEN.q){ var t=(i.person+' '+i.subject+' '+i.snippet).toLowerCase(); return OPEN.q.toLowerCase().split(/\s+/).every(function(w){ return t.indexOf(w)>=0; }); }
+  return true;
+}
 function openRow(i,idx){
   var hot=i.days>=7;
   var sub=i.channel==='email'?(i.subject+(i.snippet&&i.snippet!==i.subject?' — '+i.snippet:'')):i.snippet;
-  return '<div class="oc-row"><div><div><span class="oc-who">'+esc(i.person)+'</span><span class="oc-ch">'+(i.channel==='email'?'Email':'Text')+'</span></div>'
+  return '<div class="oc-box"><div class="oc-top"><span class="oc-who" title="'+esc(i.person)+'">'+esc(i.person)+'</span><span class="oc-ch" title="'+(i.channel==='email'?'Email':'Text')+'" aria-label="'+(i.channel==='email'?'Email':'Text')+'">'+(i.channel==='email'?'✉️':'💬')+'</span></div>'
     +'<div class="oc-sub">'+esc(sub)+'</div>'
-    +'<div class="oc-meta">Last message '+esc(fmtStamp(i.date))+(i.account?' · '+esc(i.account):'')+'</div></div>'
-    +'<div class="oc-days'+(hot?' hot':'')+'">'+i.days+'<small>'+(i.days===1?'day':'days')+'</small></div>'
+    +'<div class="oc-meta"><span>'+esc(fmtStamp(i.date))+'</span><span class="oc-days'+(hot?' hot':'')+'">'+i.days+'<small>'+(i.days===1?'day':'days')+'</small></span></div>'
     +'<div class="oc-acts">'+(i.link?'<a class="ebtn" href="'+esc(i.link)+'" target="_blank" rel="noopener">Open ↗</a>':'')
     +'<button class="ebtn" onclick="openAct('+idx+',\'done\')">Done</button><button class="ebtn" onclick="openAct('+idx+',\'dismiss\')">Dismiss</button>'
     +'<select aria-label="Snooze" onchange="openSnooze('+idx+',this)"><option value="">Snooze…</option><option value="1">1 day</option><option value="3">3 days</option><option value="7">1 week</option><option value="30">1 month</option></select></div></div>';
@@ -7986,10 +8016,15 @@ function openList(){
   function sect(side,title,sub,empty){
     var rows=[]; all.forEach(function(i,idx){ if(i.side===side && openMatch(i)) rows.push({i:i,idx:idx}); });
     rows.sort(function(a,b){ return Date.parse(a.i.date)-Date.parse(b.i.date); });
-    return card(title+' ('+rows.length+')', sub, rows.length?rows.map(function(r){ return openRow(r.i,r.idx); }).join(''):'<div class="empty">'+empty+'</div>', side==='me'?'--gold':'--amber');
+    var body='';
+    OPEN_TOPICS.forEach(function(tp){
+      var g=rows.filter(function(r){ return openTopic(r.i)===tp; }); if(!g.length) return;
+      body+='<div class="oc-th">'+OPEN_ICON[tp]+' '+tp+' <small>'+g.length+'</small></div><div class="oc-grid">'+g.map(function(r){ return openRow(r.i,r.idx); }).join('')+'</div>';
+    });
+    return card(title+' ('+rows.length+')', sub, body||'<div class="empty">'+empty+'</div>', side==='me'?'--gold':'--amber');
   }
-  return sect('me','Waiting on me','Someone wrote last and you owe a reply. Oldest first.','Nothing here. You are caught up.')
-    +sect('them','Waiting on them','You wrote last and asked something. They have not answered. Oldest first.','Nothing here. No one owes you an answer.');
+  return sect('me','Waiting on me','Someone wrote last and you owe a reply. Grouped by topic, oldest first.','Nothing here. You are caught up.')
+    +sect('them','Waiting on them','You wrote last and asked something. They have not answered. Grouped by topic, oldest first.','Nothing here. No one owes you an answer.');
 }
 function renderOpen(){
   if(ROLE==='chelsea') return '';
@@ -8000,10 +8035,13 @@ function renderOpen(){
   var pill=function(k,v,l){ return '<button class="oc-pill'+(OPEN[k]===v?' on':'')+'" onclick="openSet(\''+k+'\',\''+v+'\')">'+l+'</button>'; };
   var note='Email checked '+openAgo(d.emailAt)+'. Texts checked '+openAgo(d.textsAt)+(d.textsStale?' (your Mac is asleep or out of reach, so these are from the last good check)':'')+'. Looks back '+(d.lookbackDays||30)+' days; newsletters, receipts, automated mail and group blasts are left out.'
     +(OPEN.err?' Atlas is out of reach right now, so this is the last copy I saved.':'')+(d.snoozed?' '+d.snoozed+' snoozed.':'');
+  var tc={}; (d.items||[]).forEach(function(i){ if(OPEN.ch!=='all'&&i.channel!==OPEN.ch) return; if(OPEN.side!=='all'&&i.side!==OPEN.side) return; var t=openTopic(i); tc[t]=(tc[t]||0)+1; });
+  var tTot=0; for(var tk in tc) tTot+=tc[tk];
+  var topicPills='<button class="oc-pill'+(OPEN.topic==='all'?' on':'')+'" onclick="openSet(\'topic\',\'all\')">All topics '+tTot+'</button>'+OPEN_TOPICS.filter(function(t){ return tc[t]; }).map(function(t){ return '<button class="oc-pill'+(OPEN.topic===t?' on':'')+'" data-topic="'+esc(t)+'" onclick="openSet(\'topic\',this.dataset.topic)">'+OPEN_ICON[t]+' '+esc(t)+' '+tc[t]+'</button>'; }).join('');
   return '<div class="grid cols-3"><div class="stat"><div class="label">Waiting on me</div><div class="value">'+me+'</div></div><div class="stat"><div class="label">Waiting on them</div><div class="value">'+th+'</div></div><div class="stat"><div class="label">Longest wait</div><div class="value">'+old+'<small> days</small></div></div></div>'
     +'<div class="oc-bar" style="margin-top:14px">'+pill('side','all','All')+pill('side','me','Waiting on me')+pill('side','them','Waiting on them')+'<span style="width:10px"></span>'+pill('ch','all','Email + text')+pill('ch','email','Email')+pill('ch','text','Text')
     +'<input class="oc-q" id="ocQ" type="search" placeholder="Search people, subjects, messages" value="'+esc(OPEN.q)+'" oninput="openSearch(this.value)" aria-label="Search open conversations"></div>'
-    +'<div class="oc-note">'+esc(note)+'</div><div id="ocList">'+openList()+'</div>';
+    +'<div class="oc-bar">'+topicPills+'</div><div class="oc-note">'+esc(note)+'</div><div id="ocList">'+openList()+'</div>';
 }
 function openSet(k,v){ OPEN[k]=v; render('open'); }
 var openQT; function openSearch(v){ clearTimeout(openQT); openQT=setTimeout(function(){ OPEN.q=String(v||'').trim(); var el=$('ocList'); if(el) el.innerHTML=openList(); },120); }
