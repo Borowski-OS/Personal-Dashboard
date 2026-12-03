@@ -4789,7 +4789,45 @@ function btcLadderCard(){
 /* Compact monthly plan grouped by type. Budget per line + (where computed from your transactions)
    average monthly spend, a mini trend, and an over/under flag. Actuals live in BudgetCategories
    (MonthlyActual = avg monthly spend; SpendHist = pipe-separated recent monthly totals). */
+/* This month, live: per budget line spent so far (Config budget_mtd, written by Atlas from Monarch about a minute after
+   changes), remaining, % used, 6-month average and a month-end forecast. Over / projected-over lines sort first. */
+function budgetLiveHtml(){
+  var m; try{ m=JSON.parse(String(kv('Config').budget_mtd||'')); }catch(e){ m=null; }
+  if(!m||!m.spent||!m.asof) return '';
+  var p=String(m.asof).split('-').map(Number), dim=new Date(p[0],p[1],0).getDate(), el=Math.max(1,p[2]);
+  var now=new Date(); if(now.getFullYear()*12+now.getMonth()-(p[0]*12+p[1]-1)>1) return '';   // stale (older than last month): skip
+  var bill=/mortgage|insurance|internet|phone|giving|tithe/i;   // lump bills: pro-rata would wildly overstate them
+  var rows=arr('BudgetCategories').filter(function(c){return has(c.Category)&&num(c.MonthlyBudget)>0&&m.spent[c.Category]!=null;}).map(function(c){
+    var b=num(c.MonthlyBudget), sp=m.spent[c.Category]||0, h=has(c.SpendHist)?String(c.SpendHist).split('|').map(function(x){return num(x)||0;}):[];
+    var avg=h.length?Math.round(h.reduce(function(a,x){return a+x;},0)/h.length):(has(c.MonthlyActual)?num(c.MonthlyActual):NaN);
+    var proj=bill.test(c.Category)?Math.max(sp,isNaN(avg)?0:Math.min(avg,b*1.2)):Math.round(sp/el*dim);
+    var st=sp>b?3:(proj>b*1.02?2:(sp>=b*.85||proj>b*.9?1:0));
+    return {n:c.Category,b:b,sp:sp,left:b-sp,pct:Math.round(sp/b*100),avg:avg,proj:proj,st:st};
+  });
+  if(!rows.length) return '';
+  rows.sort(function(a,b){return b.st-a.st||(b.proj-b.b)-(a.proj-a.b);});
+  var tb=0,ts=0,tp=0; rows.forEach(function(r){tb+=r.b;ts+=r.sp;tp+=r.proj;});
+  var col=['var(--green)','#f59e0b','var(--rose)','var(--rose)'], lab=['on track','near','projected over','over'];
+  var mon=new Date(p[0],p[1]-1,1).toLocaleString('en-US',{month:'long'}), d=tp-tb;
+  var head='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-weight:700">'+mon+' · day '+el+' of '+dim+'</span><span class="foot">'+rows.length+' lines</span></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 6px;text-align:center">'
+    +[['Budget',money(tb),''],['Spent',money(ts),''],['Month-end',money(tp),''],[d>0?'Over by':'Under by',money(Math.abs(d)),d>0?'--rose':'--green']].map(function(x){return '<div style="background:var(--card-border);border-radius:8px;padding:6px 2px"><div class="foot foot-dim" style="font-size:11px">'+x[0]+'</div><div class="mono" style="font-size:14px;font-weight:700'+(x[2]?';color:var('+x[2]+')':'')+'">'+x[1]+'</div></div>';}).join('')+'</div>';
+  var line=rows.map(function(r){
+    var w=Math.min(100,r.pct), pw=Math.min(100,Math.round(r.proj/r.b*100));
+    return '<div style="padding:7px 0;border-bottom:1px solid var(--card-border)">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.n)+'</span><span class="mono" style="white-space:nowrap"><b style="color:'+col[r.st]+'">'+money(r.sp)+'</b> / '+money(r.b)+' · '+r.pct+'%</span></div>'
+      +'<div style="position:relative;height:5px;border-radius:3px;background:var(--card-border);margin:4px 0 3px"><span style="position:absolute;left:0;top:0;bottom:0;width:'+w+'%;border-radius:3px;background:'+col[r.st]+'"></span><span title="forecast" style="position:absolute;top:-2px;bottom:-2px;left:'+pw+'%;width:2px;background:var(--text-dim);opacity:.7"></span></div>'
+      +'<div class="foot mono" style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px"><span style="color:'+(r.left<0?'var(--rose)':'var(--text-dim)')+'">'+(r.left<0?money(-r.left)+' over':money(r.left)+' left')+'</span><span style="color:var(--text-dim)">'+(isNaN(r.avg)?'':'<span style="color:'+(r.avg>r.b*1.05?'var(--rose)':'inherit')+'">avg '+money(r.avg)+'</span> · ')+'proj '+money(r.proj)+'</span><span style="color:'+col[r.st]+'">'+lab[r.st]+'</span></div></div>';
+  }).join('');
+  return head+line+'<p class="foot foot-dim foot-gap">Forecast = spent so far ÷ days elapsed × days in month (the grey tick on each bar); lump bills like mortgage, insurance, phone use their usual amount. Avg = last 6 full months. Early in the month it swings a lot. Through '+esc(m.asof)+'. Savings lines and hand-tracked lines (Travel, Recreation) are in the full plan below.</p>';
+}
+
 function budgetPlanHtml(){
+  var live=budgetLiveHtml();
+  if(live) return live+'<details class="bud-more" style="margin-top:8px"><summary>Full monthly plan</summary>'+budgetPlanFullHtml()+'</details>';
+  return budgetPlanFullHtml();
+}
+function budgetPlanFullHtml(){
   var cats=arr('BudgetCategories').filter(function(c){return has(c.Category)&&has(c.MonthlyBudget);});
   if(!cats.length) return emptyAct('No budget categories yet. Give each a monthly budget to track spending against it.','BudgetCategories','category');
   var anyActual=cats.some(function(c){return has(c.MonthlyActual);});
@@ -5138,7 +5176,7 @@ function renderMoney(){
     + '<div id="sec-receipts" style="scroll-margin-top:70px"></div>' + receiptsCard();
   return tiles
     + moneyNeedsCard(plan, yourRates)
-    + card('Monthly plan','Budget vs. your average spend, line by line.', budgetHtml, '--emerald')
+    + card('This month: spend vs. budget','Spent, left, average and month-end forecast per line.', budgetHtml, '--emerald')
     + '<div style="height:22px"></div>'
     + moreDrawer('home', more, 'More on Money');
 }
