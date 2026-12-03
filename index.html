@@ -4800,7 +4800,8 @@ function budgetLiveHtml(){
   var rows=arr('BudgetCategories').filter(function(c){return has(c.Category)&&num(c.MonthlyBudget)>0&&m.spent[c.Category]!=null;}).map(function(c){
     var b=num(c.MonthlyBudget), sp=m.spent[c.Category]||0, h=has(c.SpendHist)?String(c.SpendHist).split('|').map(function(x){return num(x)||0;}):[];
     var avg=h.length?Math.round(h.reduce(function(a,x){return a+x;},0)/h.length):(has(c.MonthlyActual)?num(c.MonthlyActual):NaN);
-    var proj=bill.test(c.Category)?Math.max(sp,isNaN(avg)?0:Math.min(avg,b*1.2)):Math.round(sp/el*dim);
+    var proj=bill.test(c.Category)?Math.max(sp,isNaN(avg)?0:Math.min(avg,b*1.2)):Math.round(el>=7||isNaN(avg)?sp/el*dim:(sp/el*dim)*(el/7)+avg*(1-el/7));   // first week: blend with the usual amount so day-2 swings don't mislead
+
     var st=sp>b?3:(proj>b*1.02?2:(sp>=b*.85||proj>b*.9?1:0));
     return {n:c.Category,b:b,sp:sp,left:b-sp,pct:Math.round(sp/b*100),avg:avg,proj:proj,st:st};
   });
@@ -4819,7 +4820,7 @@ function budgetLiveHtml(){
       +'<div style="position:relative;height:5px;border-radius:3px;background:var(--card-border);margin:4px 0 3px"><span style="position:absolute;left:0;top:0;bottom:0;width:'+w+'%;border-radius:3px;background:'+col[r.st]+'"></span><span title="forecast" style="position:absolute;top:-2px;bottom:-2px;left:'+pw+'%;width:2px;background:var(--text-dim);opacity:.7"></span></div>'
       +'<div class="foot mono" style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px"><span style="color:'+(r.left<0?'var(--rose)':'var(--text-dim)')+'">'+(r.left<0?money(-r.left)+' over':money(r.left)+' left')+'</span><span style="color:var(--text-dim)">'+(isNaN(r.avg)?'':'<span style="color:'+(r.avg>r.b*1.05?'var(--rose)':'inherit')+'">avg '+money(r.avg)+'</span> · ')+'proj '+money(r.proj)+'</span><span style="color:'+col[r.st]+'">'+lab[r.st]+'</span></div></div>';
   }).join('');
-  return head+line+'<p class="foot foot-dim foot-gap">Forecast = spent so far ÷ days elapsed × days in month (the grey tick on each bar); lump bills like mortgage, insurance, phone use their usual amount. Avg = last 6 full months. Early in the month it swings a lot. Through '+esc(m.asof)+'. Savings lines and hand-tracked lines (Travel, Recreation) are in the full plan below.</p>';
+  return head+line+'<p class="foot foot-dim foot-gap">Forecast = spent so far ÷ days elapsed × days in month (the grey tick on each bar); lump bills like mortgage, insurance, phone use their usual amount. Avg = last 6 full months. For the first 7 days the forecast leans on your average. Through '+esc(m.asof)+'. Savings lines and hand-tracked lines (Travel, Recreation) are in the full plan below.</p>';
 }
 
 function budgetPlanHtml(){
