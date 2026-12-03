@@ -4830,7 +4830,7 @@ function budgetLiveHtml(){
     var b=num(c.MonthlyBudget), sp=moneySum(m,cs,6), h=[0,1,2,3,4,5].map(function(i){return moneySum(m,cs,i);});
     var avg=Math.round(h.reduce(function(a,x){return a+x;},0)/h.length), avg3=Math.round((h[3]+h[4]+h[5])/3);
     var proj=bill.test(c.Category)?Math.max(sp,Math.min(avg,b*1.2)):(el<7?Math.max(sp,avg):Math.round(sp/el*dim));
-    var st=sp>b?3:(proj>b*1.02?2:(sp>=b*.85||proj>b*.9?1:0));
+    var st=sp>b?3:(proj>b*1.1&&proj-b>=25?2:(sp>=b*.85||proj>b*.95?1:0));
     return {n:c.Category,b:b,sp:sp,left:b-sp,pct:Math.round(sp/b*100),avg:avg,avg3:avg3,proj:proj,st:st};
   });
   if(!rows.length) return '';
@@ -4881,7 +4881,7 @@ function moneyBucketsHtml(){
     var bars=v[n].map(function(x,k){ var h=Math.max(2,Math.round(x/mx*34));
       return '<div style="flex:1;text-align:center"><div style="height:36px;display:flex;align-items:flex-end;justify-content:center"><span title="'+(k<6?moneyMon(m.months[k]):mon+' so far')+' '+money(x)+'" style="display:block;width:70%;height:'+h+'px;border-radius:3px 3px 0 0;background:var('+colr[n]+');opacity:'+(k===6?.45:.9)+'"></span></div><div class="foot foot-dim" style="font-size:10px">'+(k<6?moneyMon(m.months[k]):mon)+'</div></div>'; }).join('');
     return '<div style="padding:9px 0;border-bottom:1px solid var(--card-border)">'
-      +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px"><span><b style="color:var('+colr[n]+')">'+(labels[n]||n)+'</b></span><span class="mono" style="white-space:nowrap"><b>'+money(v[n][6])+'</b> <span class="foot foot-dim">'+mon+' so far · '+pn+'%</span></span></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px"><span><b style="color:var('+colr[n]+')">'+(labels[n]||n)+'</b></span><span class="mono" style="white-space:nowrap">'+(n==='Saving'&&!(inc[6]>0)?'<b>—</b> <span class="foot foot-dim">'+mon+': no pay in yet</span>':'<b>'+money(v[n][6])+'</b> <span class="foot foot-dim">'+mon+' so far · '+pn+'%</span>')+'</span></div>'
       +'<div class="foot mono" style="color:var(--text-dim);font-size:11.5px;margin:1px 0 4px">avg '+money(a)+'/mo · '+pa+'% of income</div>'
       +'<div style="display:flex;gap:3px">'+bars+'</div></div>'; }).join('');
   var th='padding:4px 6px;text-align:right;white-space:nowrap', tb='<table class="mono" style="width:100%;font-size:11.5px;border-collapse:collapse"><tr><th style="'+th+';text-align:left"></th>'
