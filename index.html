@@ -7025,18 +7025,18 @@ function cronoLink(label){ return '<a class="ebtn" href="https://cronometer.com/
 /* "Sync inbox now": (1) Atlas (Brad's cloud assistant, on the tailnet) pulls live balances and spending from Monarch (or, if Monarch
    isn't connected to Atlas, the newest Balances_/Transactions_ CSVs in the Mac's Downloads) → Accounts, Investments, Debts and budget actuals; (2) the Apps Script (action=syncinbox → importInbox_)
    imports ForeFlight / Cronometer files from the Drive inbox. A live backend without syncinbox is fine: the 4 AM sync covers those. */
-var ATLAS_URL='https://atlas.taila89b12.ts.net';
+var ATLAS_URL='https://praxis-relay.lssr-api.workers.dev/lifeos';   // public relay to Atlas (works off the tailnet); routes are /open-convos and /sync-inbox
 async function syncInboxNow(btn){ if(!btn||btn.disabled) return; btn.disabled=true; var label=btn.textContent; btn.textContent='Syncing inbox…';
   var lines=[], changed=0, failed=false;
   try{ var ctl=new AbortController(); var tm=setTimeout(function(){ ctl.abort(); }, 240000);
-    var r=await fetch(ATLAS_URL+'/api/lifeos/sync-inbox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl.signal});
+    var r=await fetch(ATLAS_URL+'/sync-inbox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl.signal});
     clearTimeout(tm); var j=await r.json();
     (j.files||[]).forEach(function(f){ var what=f.kind==='Balances'?'Balances':'Transactions';
       if(f.skipped){ lines.push(what+': '+f.skipped); if(/^failed/.test(f.skipped)) failed=true; }
       else { changed+=f.updated; lines.push(what+': '+f.rows.toLocaleString()+' rows read, '+f.updated+' updated. '+(f.detail||[]).join('. ')); } });
     if(!(j.files||[]).length) lines.push(j.message||j.error||'No Monarch exports found.');
     if(!j.ok&&!(j.files||[]).length) failed=true;
-  }catch(e){ failed=true; lines.push('Monarch: couldn’t reach Atlas'+(e&&e.name==='AbortError'?' (timed out)':' — is Tailscale on for this device?')); }
+  }catch(e){ failed=true; lines.push('Monarch: couldn’t reach Atlas'+(e&&e.name==='AbortError'?' (timed out)':'')); }
   try{ var res=await apiWrite({action:'syncinbox'});
     if(res&&res.ok){ var n=(res.imported||[]).length; changed+=n; if(n) lines.push('Drive inbox: imported '+(res.imported||[]).map(function(x){return typeof x==='string'?x:(x.name||'');}).filter(Boolean).join(', ')); }
   }catch(e){}
@@ -8071,7 +8071,7 @@ try{ var _oc=JSON.parse(localStorage.getItem('lifeos_open')||'null'); if(_oc&&_o
 function openPost(body){
   var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },15000):0;
   body=body||{}; body.pw=sessionStorage.getItem(SS_PW);
-  return fetch(ATLAS_URL+'/api/lifeos/open-convos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+  return fetch(ATLAS_URL+'/open-convos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){ clearTimeout(tm); return r.json(); });
 }
 function openLoad(action,key,extra){
