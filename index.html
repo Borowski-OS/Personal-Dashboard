@@ -7025,7 +7025,7 @@ function renderWishlist(){
       +(has(w.Price)?'<span style="color:var(--gold)">'+esc(/^[\d.,]+$/.test(String(w.Price).trim())?'$'+w.Price:w.Price)+'</span>':'')
       +(/^high$/i.test(String(w.Priority||''))?'<span class="subpill">High</span>':'')
       +'<span style="margin-left:auto;display:flex;gap:6px;align-items:center">'
-      +(/^https?:\/\//.test(u)?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none">🔗 Link</a>':'')
+      +(/^https?:\/\//.test(u)?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">🔗 Link</a>':'')
       +(w.__row&&!mine?'<button class="ebtn" onclick=\'wishBought('+w.__row+')\'>'+(done?'Undo':'✓ Bought')+'</button>':'')
       +editBtn('Wishlist',w.__row)+'</span></div>'
       +(has(w.Notes)?'<div style="font-size:12px;color:var(--text-muted);margin-top:4px">'+esc(w.Notes)+'</div>':'')+'</div>'; };
@@ -7046,7 +7046,7 @@ function wishBought(row){
 function renderBooks(){
   var list=booksList(), showDone=false;
   var open=list.filter(function(b){ return !/^done$/i.test(String(b.Status||'')); }), done=list.filter(function(b){ return /^done$/i.test(String(b.Status||'')); });
-  var lnk=function(u,label){ return /^https?:\/\//.test(String(u||''))?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none">'+label+'</a>':''; };
+  var lnk=function(u,label){ return /^https?:\/\//.test(String(u||''))?'<a class="ebtn" href="'+esc(u)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+label+'</a>':''; };
   var row=function(b){
     var isDone=/^done$/i.test(String(b.Status||''));
     var ed=EDIT?'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="font-size:12px;color:var(--text-muted)">Order <input type="number" step="1" value="'+esc(b.Priority)+'" style="width:60px;padding:5px 7px;border-radius:8px;border:1px solid var(--card-border-2);background:#111419;color:var(--text)" onchange="bookSet(\''+b._key+'\',\'Priority\',this.value)"></label>'
@@ -7073,7 +7073,7 @@ function renderBooks(){
 }
 /* ---------- Drive inbox (ForeFlight + Cronometer CSV drop) and nutrition from Cronometer ---------- */
 function inboxUrl(){ var u=String(kv('Config').inbox_url||''); return /^https:\/\/drive\.google\.com\//.test(u)?u:'https://drive.google.com/drive/search?q=%22Life%20OS%20Inbox%22'; }
-function cronoLink(label){ return '<a class="ebtn" href="https://cronometer.com/#account" target="_blank" rel="noopener" style="text-decoration:none">'+(label||'Cronometer export')+'</a>'; }
+function cronoLink(label){ return '<a class="ebtn" href="https://cronometer.com/#account" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+(label||'Cronometer export')+'</a>'; }
 /* "Sync inbox now": (1) Atlas (Brad's cloud assistant, on the tailnet) pulls live balances and spending from Monarch (or, if Monarch
    isn't connected to Atlas, the newest Balances_/Transactions_ CSVs in the Mac's Downloads) → Accounts, Investments, Debts and budget actuals; (2) the Apps Script (action=syncinbox → importInbox_)
    imports ForeFlight / Cronometer files from the Drive inbox. A live backend without syncinbox is fine: the 4 AM sync covers those. */
@@ -7097,7 +7097,7 @@ async function syncInboxNow(btn){ if(!btn||btn.disabled) return; btn.disabled=tr
   b2.textContent=failed?'Sync had a problem':(changed?'Updated '+changed+' row'+(changed===1?'':'s')+' ✓':'Already up to date ✓'); b2.disabled=true;
   if(lines.length) toast(lines.join('\n'), 12000);
   setTimeout(function(){ b2.disabled=false; b2.textContent=label; }, 8000); }
-function inboxLink(label){ return '<a class="ebtn" href="'+inboxUrl()+'" target="_blank" rel="noopener" style="text-decoration:none">'+(label||'Drive inbox')+'</a>'; }
+function inboxLink(label){ return '<a class="ebtn" href="'+inboxUrl()+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+(label||'Drive inbox')+'</a>'; }
 function nutritionWeek(){
   var today=ymd(laNow()), cut=ymd(new Date(laNow().getTime()-7*864e5));
   var rows=arr('Nutrition').map(function(r){ return {d:String(r.Date||'').slice(0,10), cal:num(r.Calories), p:num(r.Protein), c:num(r.Carbs), f:num(r.Fat)}; })
@@ -7205,6 +7205,50 @@ function healthTodayCard(plan, cur, goal){
   if(has(h.next_appointment)) rows.push(line('📅', 'Next appointment', '', esc(prettyIso(h.next_appointment))));
   return card('Today', '', rows.join(''), '--pink');
 }
+
+/* ---------- Food log (calorie + macro tracker). Runs on its own Cloudflare worker (food-worker/), so it works with Atlas down. ---------- */
+var FOOD_URL='https://food-tracker.lssr-api.workers.dev/food', FD={data:null,hist:null,busy:false,err:'',date:''};
+function foodCall(body){
+  body.pw=sessionStorage.getItem(SS_PW); if(FD.date&&!body.date) body.date=FD.date;
+  return fetch(FOOD_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'}).then(function(r){ return r.json(); })
+    .then(function(r){ if(!r||!r.ok) throw new Error(r&&r.error==='unauthorized'?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The food log did not answer')); return r; });
+}
+function foodLoad(){
+  var h=kv('Health'), c=kv('Config');
+  foodCall({action:'day',hint:{weight:num(h.weight),goalWeight:num(h.weight_goal),ntfy:c.ntfy_topic||''}}).then(function(r){ FD.data=r; FD.err=''; foodPaint(); }).catch(function(e){ FD.err=e.message; foodPaint(); });
+  foodCall({action:'history',days:7}).then(function(r){ FD.hist=r; foodPaint(); }).catch(function(){});
+}
+function foodBar(label,v,g,col,unit){ var pc=g>0?Math.min(100,Math.round(v/g*100)):0, over=g>0&&v>g;
+  return '<div style="margin:0 0 9px"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>'+label+'</span><span style="color:var(--text-dim)"><b style="color:var(--text)">'+v+'</b> / '+g+(unit||'')+'</span></div>'
+    +'<div style="height:8px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(over&&label==='Calories'?'var(--amber)':'var('+col+')')+'"></div></div></div>'; }
+function foodBody(){
+  var d=FD.data; if(!d) return '<div class="foot">'+(FD.err?esc(FD.err):'Loading…')+'</div>';
+  var t=d.totals, g=d.goals, left=g.cal-t.cal, today=!FD.date||FD.date===d.date&&d.now&&d.date===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+  var rows=(d.entries||[]).map(function(e){ var tm=new Date(e.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
+    return '<div class="kv-row" style="gap:8px"><span class="k" style="flex:1;min-width:0"><span style="color:var(--text-dim)">'+tm+'</span> · '+esc(e.name)+'</span><span class="v" style="white-space:nowrap">'+e.cal+' cal <small style="color:var(--text-dim)">'+e.p+'P '+e.c+'C '+e.f+'F</small> '
+      +'<a href="#" onclick="foodEdit(\''+e.id+'\');return false" aria-label="Edit" style="text-decoration:none;color:inherit">✎</a> <a href="#" onclick="foodDel(\''+e.id+'\');return false" aria-label="Delete" style="text-decoration:none;color:inherit">🗑</a></span></div>'; }).join('');
+  var hist=FD.hist&&FD.hist.days&&FD.hist.days.length?'<details class="bud-more"><summary>Last 7 days</summary>'+FD.hist.days.map(function(x){ return '<div class="kv-row"><span class="k">'+esc(x.date.slice(5))+'</span><span class="v">'+x.cal+' cal · '+x.p+'P '+x.c+'C '+x.f+'F</span></div>'; }).join('')+'</details>':'';
+  return '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:30px;font-weight:600">'+t.cal+'</span><span style="color:var(--text-dim)">of '+g.cal+' cal · <b style="color:var(--'+(left>=0?'green':'amber')+')">'+(left>=0?left+' left':(-left)+' over')+'</b></span></div>'
+    +foodBar('Calories',t.cal,g.cal,'--pink','')+foodBar('Protein',t.p,g.p,'--green',' g')+foodBar('Carbs',t.c,g.c,'--sky',' g')+foodBar('Fat',t.f,g.f,'--amber',' g')
+    +'<form onsubmit="return foodLog(this)" style="display:flex;gap:8px;margin:12px 0"><input name="t" type="text" autocomplete="off" placeholder="What did you eat? e.g. 2 eggs, toast and a latte" style="flex:1;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid var(--border,rgba(127,127,127,.35));background:transparent;color:inherit;font:inherit"><button class="ebtn pri" type="submit"'+(FD.busy?' disabled':'')+'>'+(FD.busy?'Estimating…':'Log')+'</button></form>'
+    +(FD.ask?'<div class="foot" style="margin:-4px 0 10px;color:var(--amber)">'+esc(FD.ask)+' Answer in the box and tap Log.</div>':'')
+    +(FD.err?'<div class="foot" style="color:var(--amber)">'+esc(FD.err)+'</div>':'')
+    +(rows||'<div class="foot">Nothing logged yet today. You can also just tell Atlas what you ate.</div>')
+    +hist+'<div class="foot" style="margin-top:8px">Goal '+g.cal+' cal'+(g.custom?'':' (set from your weight, about 1 lb/week)')+' · maintenance ≈ '+g.maint+' · <a href="#" onclick="foodGoals();return false" style="color:inherit;text-decoration:underline">Edit goals</a></div>';
+}
+function foodPaint(){ var el=$('foodBody'); if(el) el.innerHTML=foodBody(); }
+function foodLog(f){ var txt=(f.t.value||'').trim(); if(!txt||FD.busy) return false; if(FD.ask){ txt=FD.askText+' — '+txt; }
+  FD.busy=true; FD.err=''; foodPaint();
+  foodCall({action:'log',text:txt,src:'dashboard'}).then(function(r){ FD.busy=false; if(r.clarify){ FD.ask=r.clarify; FD.askText=txt; } else { FD.ask=''; FD.data=r; foodCall({action:'history',days:7}).then(function(h){ FD.hist=h; foodPaint(); }); } foodPaint(); })
+    .catch(function(e){ FD.busy=false; FD.err=e.message; foodPaint(); }); return false; }
+function foodDel(id){ if(!confirm('Delete this entry?')) return; foodCall({action:'delete',id:id}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(e){ toast(e.message); }); }
+function foodEdit(id){ var e=(FD.data.entries||[]).filter(function(x){return x.id===id;})[0]; if(!e) return;
+  var v=prompt('Calories, protein, carbs, fat (grams) for "'+e.name+'":',e.cal+', '+e.p+', '+e.c+', '+e.f); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<4||n.some(isNaN)) return toast('Enter four numbers');
+  foodCall({action:'update',id:id,cal:n[0],p:n[1],c:n[2],f:n[3]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+function foodGoals(){ var g=FD.data.goals; var v=prompt('Daily goal: calories, protein, carbs, fat (g), and maintenance calories',g.cal+', '+g.p+', '+g.c+', '+g.f+', '+g.maint); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<5||n.some(isNaN)) return toast('Enter five numbers');
+  foodCall({action:'goals',cal:n[0],p:n[1],c:n[2],f:n[3],maint:n[4]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+function foodCard(){ if(ROLE==='chelsea') return ''; setTimeout(foodLoad,0); return card('Food log','Calories and macros today. Tell Atlas or type it here.','<div id="foodBody">'+foodBody()+'</div>','--pink'); }
+
 function renderHealth(){
   var h=kv('Health'), log=arr('HealthLog'), sk=sickNow(), RI=recoveryInfo(), recFront=RI&&RI.age<=3, gap='<div style="height:22px"></div>';
   var findCare=''; try{ if(typeof findCareCard==='function') findCare=findCareCard()+gap; }catch(e){ console.error('findCare', e); }
@@ -7287,6 +7331,7 @@ function renderHealth(){
         + tableEl(logCols, log.slice().sort(function(a,b){ return String(b.Date).localeCompare(String(a.Date)); }), {empty:'Log weight & metrics with ✎ Edit.',editTab:'HealthLog'}), '--pink');
   return (EDIT?'<div class="editbar" style="gap:8px">'+kvEditBtn('Health')+'</div>':'')   // ＋ Log weight sits in the page header
     + (sk?sickPlanCard()+gap+findCare:'')
+    + foodCard() + gap
     + healthTodayCard(plan, cur, goal) + gap
     + (recFront?recoveryCard()+gap:'')
     + (sk?'':trainingTargetsCard()+gap)
@@ -7324,7 +7369,7 @@ function readingCard(){ var r=todaysReading();
   return card('Today’s reading','Bible in a year · day '+r.day+' of '+r.days+'.',
     '<div class="kv-row"><span class="k">Old Testament</span><span class="v">'+esc(r.ot)+'</span></div>'
     +'<div class="kv-row"><span class="k">New Testament</span><span class="v">'+esc(r.nt)+'</span></div>'
-    +'<div style="margin-top:12px"><a class="ebtn pri" style="text-decoration:none" href="'+r.url+'" target="_blank" rel="noopener">Open today’s passages ↗</a></div>', '--gold'); }
+    +'<div style="margin-top:12px"><a class="ebtn pri" style="text-decoration:none;color:inherit" href="'+r.url+'" target="_blank" rel="noopener">Open today’s passages ↗</a></div>', '--gold'); }
 function renderFaith(){
   var habits=arr('Habits'), prayer=arr('Prayer'), journal=arr('Journal');
   var today=ymd();

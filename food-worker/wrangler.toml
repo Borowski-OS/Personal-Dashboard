@@ -1,0 +1,12 @@
+# Calorie + macro tracker for the Life OS Health tab. Runs on its own on Cloudflare (no Atlas needed): food log in KV,
+# Claude Haiku estimates macros, cron triggers send the 11:30 / 4:30 / 7:30 PM Pacific ntfy pings.
+name = "food-tracker"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+[[kv_namespaces]]
+binding = "KV"
+id = "46c6fed12b5e44fa849e1ded0e52895e"
+[triggers]
+# Pacific = UTC-8 (PST) or UTC-7 (PDT): each ping has both UTC hours; the code only fires when Pacific time matches.
+crons = ["30,35,40 18,19 * * *", "30,35,40 23,0 * * *", "30,35,40 2,3 * * *"]
