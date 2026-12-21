@@ -54,7 +54,7 @@ async function act(env, b) {
       const text = String(b.text || '').trim().slice(0, 800); if (!text) return { ok: false, error: 'empty' };
       const est = await estimate(env, text);
       if (est.clarify || !est.items.length) return reply({ clarify: est.clarify || 'How much was it?', added: [] });
-      const es = await entries(env, date), t = isoFor(date, est.time || (date === today ? `${String(pt().hh).padStart(2, '0')}:${String(pt().mm).padStart(2, '0')}` : '12:00'));
+      const es = await entries(env, date), t = isoFor(date, (/^\d{1,2}:\d{2}$/.test(b.time || '') ? b.time : est.time) || (date === today ? `${String(pt().hh).padStart(2, '0')}:${String(pt().mm).padStart(2, '0')}` : '12:00'));
       const added = est.items.map((i) => ({ id: rid(), t, ...i, src: b.src || 'chat' })); es.push(...added); es.sort((a, c) => a.t.localeCompare(c.t));
       await env.KV.put(dayKey(date), JSON.stringify(es)); return reply({ added });
     }
