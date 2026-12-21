@@ -9,4 +9,4 @@ binding = "KV"
 id = "46c6fed12b5e44fa849e1ded0e52895e"
 [triggers]
 # Pacific = UTC-8 (PST) or UTC-7 (PDT): each ping has both UTC hours; the code only fires when Pacific time matches.
-crons = ["30,35,40 18,19 * * *", "30,35,40 23,0 * * *", "30,35,40 2,3 * * *"]
+crons = ["30,35,40,45,50,55 18,19 * * *", "30,35,40,45,50,55 23,0 * * *", "30,35,40,45,50,55 2,3 * * *"]

@@ -114,8 +114,8 @@ const SLOTS = [['lunch', 11, 30], ['dinner', 16, 30], ['evening', 19, 30]];
 async function scheduled(env) {
   const n = pt();
   for (const [kind, h, m] of SLOTS) {
-    if (n.hh !== h || n.mm < m || n.mm > m + 15) continue;
-    const key = `pinged:${n.date}:${kind}`; if (await env.KV.get(key)) continue;   // crons run at :30, :35 and :40; a ping that failed is retried at the next one
+    if (n.hh !== h || n.mm < m || n.mm > m + 28) continue;
+    const key = `pinged:${n.date}:${kind}`; if (await env.KV.get(key)) continue;   // crons run every 5 min from :30 to :55; a ping that failed is retried at the next one
     const r = await ping(env, kind, false).catch((e) => ({ error: String(e) })); if (r.sent) await env.KV.put(key, '1', { expirationTtl: 172800 }); await env.KV.put('lastping', JSON.stringify({ at: new Date().toISOString(), kind, sent: r.sent, status: r.status, error: r.error }));
   }
 }
