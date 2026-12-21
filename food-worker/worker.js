@@ -12,16 +12,26 @@ const r0 = (n) => Math.round(Number(n) || 0);
 async function profile(env) {
   const p = JSON.parse((await env.KV.get('profile')) || '{}');
   const w = Number(p.weight) || 206, gw = Number(p.goalWeight) || 185;
-  const maint = r0(p.maint) || r0(w * 14);                 // rough maintenance: ~14 cal per lb for a trained, active adult; editable
-  const cal = r0(p.calGoal) || Math.round((maint - 500) / 50) * 50;   // ~1 lb/week deficit, same as the Health tab's plan
-  const prot = r0(p.pGoal) || Math.round(gw), fat = r0(p.fGoal) || 80;
+  const missing = [], hIn = Number(p.height) || (missing.push('height'), 72), age = Number(p.age) || 37, sex = p.sex === 'f' ? 'f' : 'm';
+  const bf = Number(p.bf) > 3 && Number(p.bf) < 60 ? Number(p.bf) : null; if (!bf) missing.push('body fat %');
+  const act = Number(p.act) || 1.55;                       // 4 hard sessions a week (long run, 2 lifts, long bike) = moderately active
+  const kg = w / 2.2046, cm = hIn * 2.54;
+  const bmr = bf ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === 'f' ? -161 : 5);
+  const formula = bf ? 'Katch-McArdle' : 'Mifflin-St Jeor', tdee = r0(bmr * act);
+  const maint = r0(p.maint) || tdee;
+  const rate = p.rate != null && Number(p.rate) >= 0 && Number(p.rate) <= 4 ? Number(p.rate) : 1;
+  const cal = r0(p.calGoal) || Math.max(0, Math.round((maint - rate * 500) / 10) * 10);
+  const prot = r0(p.pGoal) || Math.round(gw), fat = r0(p.fGoal) || Math.min(90, Math.max(30, Math.round((cal - prot * 4) * 0.3 / 9)));
   const carb = r0(p.cGoal) || Math.max(0, Math.round((cal - prot * 4 - fat * 9) / 4));
-  return { weight: w, goalWeight: gw, maint, cal, p: prot, c: carb, f: fat, ntfy: p.ntfy || '', custom: !!p.calGoal, raw: p };
+  const deficit = maint - cal, weekLb = Math.round((deficit * 7 / 3500) * 10) / 10;
+  const math = { formula, bmr: r0(bmr), act, tdee, maint, rate, deficit, weekLb, monthLb: Math.round(deficit * 30 / 3500 * 10) / 10, height: hIn, age, sex, bf, missing, weight: w, goalWeight: gw,
+    text: `${formula}: BMR ${r0(bmr)} (${w} lb, ${hIn} in, ${age} y, ${sex === 'f' ? 'female' : 'male'}${bf ? ', ' + bf + '% body fat' : ''}) x ${act} activity = ${tdee} maintenance${r0(p.maint) ? ` (set by you: ${maint})` : ''}. Deficit ${deficit} cal/day = ${weekLb} lb/week, about ${Math.round(deficit * 30 / 3500 * 10) / 10} lb/month.` };
+  return { weight: w, goalWeight: gw, maint, cal, p: prot, c: carb, f: fat, ntfy: p.ntfy || '', custom: !!p.calGoal, math, raw: p };
 }
 const dayKey = (d) => 'e:' + d;
 async function entries(env, d) { return JSON.parse((await env.KV.get(dayKey(d))) || '[]'); }
 const totals = (es) => es.reduce((t, e) => ({ cal: t.cal + e.cal, p: t.p + e.p, c: t.c + e.c, f: t.f + e.f }), { cal: 0, p: 0, c: 0, f: 0 });
-const goalsOf = (g) => ({ cal: g.cal, p: g.p, c: g.c, f: g.f, maint: g.maint, custom: g.custom, weight: g.weight, goalWeight: g.goalWeight });
+const goalsOf = (g) => ({ cal: g.cal, p: g.p, c: g.c, f: g.f, maint: g.maint, custom: g.custom, weight: g.weight, goalWeight: g.goalWeight, math: g.math });
 
 async function claude(env, system, user, max = 700, tries = 2) {
   let r;
@@ -29,11 +39,28 @@ async function claude(env, system, user, max = 700, tries = 2) {
   if (!r.ok) throw new Error('claude ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return ((await r.json()).content || []).map((b) => b.text || '').join('');
 }
+const SYS = 'You log food for a calorie tracker. FIRST look up the real published nutrition with web search: the company or restaurant official nutrition page, USDA FoodData Central, or the package label, for the exact brand, item and portion the user named; scale to the portion. Use those exact numbers. Return ONLY JSON: {"items":[{"name":"short food name with portion","cal":int,"p":grams protein,"c":grams carbs,"f":grams fat,"source":"the page URL or short source name (e.g. USDA FoodData Central: Egg, whole, raw)","verified":true or false}],"time":"HH:MM 24h local if the user stated when they ate it else null","clarify":null}. One item per food; never list the same food twice. verified=true ONLY when the numbers came from a published source for that item. If no published numbers can be found, give your best estimate with verified=false and source "". Use typical portions when none is given (a "bowl of cereal" = 1.5 cups). Only if a portion is truly unknowable AND swings calories by more than ~250 (e.g. "I had some steak"), return items:[] and clarify:"one short question". Never ask about anything else. Output the JSON as the very last thing, nothing after it.';
+async function lookup(env, text) {
+  const messages = [{ role: 'user', content: text }]; let out = '';
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY, ...(env.ANTHROPIC_WORKSPACE_ID ? { 'anthropic-workspace-id': env.ANTHROPIC_WORKSPACE_ID } : {}), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODEL, max_tokens: 2500, thinking: { type: 'disabled' }, system: SYS, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }], messages }), signal: AbortSignal.timeout(50000) });
+    if (!r.ok) throw new Error('claude ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    const j = await r.json(); out = (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+    if (j.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: j.content }); continue; }
+    break;
+  }
+  return out;
+}
 async function estimate(env, text) {
-  const out = await claude(env, 'You are a precise nutrition estimator (USDA / restaurant-menu data). The user says what they ate. Return ONLY JSON: {"items":[{"name":"short food name with portion","cal":int,"p":grams protein,"c":grams carbs,"f":grams fat}],"time":"HH:MM 24h local if the user stated when they ate it else null","clarify":null}. Split into one item per food; never list the same food twice. Use typical portions when none is given (a "bowl of cereal" = 1.5 cups). Calories must be consistent with 4p+4c+9f within ~10%. Only if a portion is truly unknowable AND swings the calories by more than ~250 (e.g. "I had some steak"), return items:[] and clarify:"one short question". Never ask about anything else.', text);
-  const m = out.match(/\{[\s\S]*\}/); if (!m) throw new Error('bad estimate');
-  const j = JSON.parse(m[0]);
-  return { items: (j.items || []).map((i) => ({ name: String(i.name || '').slice(0, 120), cal: r0(i.cal), p: r0(i.p), c: r0(i.c), f: r0(i.f) })), time: /^\d{1,2}:\d{2}$/.test(j.time || '') ? j.time : null, clarify: j.clarify || null };
+  let out = ''; try { out = await lookup(env, text); } catch (e) { out = ''; }
+  let j = null; const ix = [...out.matchAll(/\{\s*"items"/g)].pop();
+  if (ix) { try { j = JSON.parse(out.slice(ix.index, out.lastIndexOf('}') + 1)); } catch (e) { j = null; } }
+  if (!j) {   // lookup failed: plain estimate, every item tagged estimate
+    const o2 = await claude(env, 'You are a precise nutrition estimator. The user says what they ate. Return ONLY JSON: {"items":[{"name":"short food name with portion","cal":int,"p":grams,"c":grams,"f":grams}],"time":"HH:MM or null","clarify":null}. One item per food. Typical portions when none given. Only if a portion is truly unknowable and swings calories by >250 return items:[] and clarify:"one short question".', text);
+    const m = o2.match(/\{[\s\S]*\}/); if (!m) throw new Error('bad estimate'); j = JSON.parse(m[0]); (j.items || []).forEach((i) => { i.verified = false; });
+  }
+  return { items: (j.items || []).map((i) => { const ok = i.verified === true && /\S{4,}/.test(String(i.source || '')); return { name: String(i.name || '').slice(0, 120), cal: r0(i.cal), p: r0(i.p), c: r0(i.c), f: r0(i.f), ...(ok ? { source: String(i.source).slice(0, 200) } : { est: true }) }; }), time: /^\d{1,2}:\d{2}$/.test(j.time || '') ? j.time : null, clarify: j.clarify || null };
 }
 const ymd = (n = 0) => { const d = new Date(Date.now() + n * 864e5); return pt(d).date; };
 const rid = () => crypto.randomUUID().slice(0, 8);
@@ -46,6 +73,7 @@ async function act(env, b) {
       const h = b.hint || {}, p = JSON.parse((await env.KV.get('profile')) || '{}'); let ch = false;   // the page passes along weight / goal weight / phone topic so pings track Life OS
       if (+h.weight > 80 && +h.weight < 500 && +h.weight !== p.weight) { p.weight = +h.weight; ch = true; }
       if (+h.goalWeight > 80 && +h.goalWeight < 500 && +h.goalWeight !== p.goalWeight) { p.goalWeight = +h.goalWeight; ch = true; }
+      for (const [k, hk, lo, hi] of [['height', 'height', 40, 96], ['age', 'age', 10, 100], ['bf', 'bf', 3, 60]]) if (+h[hk] >= lo && +h[hk] <= hi && +h[hk] !== p[k]) { p[k] = +h[hk]; ch = true; }
       if (/^[\w-]{4,64}$/.test(h.ntfy || '') && h.ntfy !== p.ntfy) { p.ntfy = h.ntfy; ch = true; }
       if (ch) { await env.KV.put('profile', JSON.stringify(p)); Object.assign(g, await profile(env)); }
       return reply();
@@ -60,17 +88,25 @@ async function act(env, b) {
     }
     case 'add': {   // manual entry from the dashboard form (numbers already known)
       const es = await entries(env, date), n = pt(), t = isoFor(date, /^\d{1,2}:\d{2}$/.test(b.time || '') ? b.time : (date === today ? `${String(n.hh).padStart(2, '0')}:${String(n.mm).padStart(2, '0')}` : '12:00'));
-      const e = { id: rid(), t, name: String(b.name || 'Food').slice(0, 120), cal: r0(b.cal), p: r0(b.p), c: r0(b.c), f: r0(b.f), src: 'manual' }; es.push(e); es.sort((a, c) => a.t.localeCompare(c.t));
+      const e = { id: rid(), t, name: String(b.name || 'Food').slice(0, 120), cal: r0(b.cal), p: r0(b.p), c: r0(b.c), f: r0(b.f), src: 'manual', source: 'entered by you' }; es.push(e); es.sort((a, c) => a.t.localeCompare(c.t));
       await env.KV.put(dayKey(date), JSON.stringify(es)); return reply({ added: [e] });
     }
     case 'update': case 'delete': {
       const es = await entries(env, date), i = es.findIndex((e) => e.id === b.id); if (i < 0) return { ok: false, error: 'notfound' };
-      if (b.action === 'delete') es.splice(i, 1); else { const e = es[i]; for (const k of ['cal', 'p', 'c', 'f']) if (b[k] != null) e[k] = r0(b[k]); if (b.name) e.name = String(b.name).slice(0, 120); if (/^\d{1,2}:\d{2}$/.test(b.time || '')) e.t = isoFor(date, b.time); es.sort((a, c) => a.t.localeCompare(c.t)); }
+      if (b.action === 'delete') es.splice(i, 1); else { const e = es[i]; for (const k of ['cal', 'p', 'c', 'f']) if (b[k] != null) e[k] = r0(b[k]); if (b.name) e.name = String(b.name).slice(0, 120); if (['cal', 'p', 'c', 'f'].some((k) => b[k] != null)) { delete e.est; e.source = 'edited by you'; } if (/^\d{1,2}:\d{2}$/.test(b.time || '')) e.t = isoFor(date, b.time); es.sort((a, c) => a.t.localeCompare(c.t)); }
       await env.KV.put(dayKey(date), JSON.stringify(es)); return reply();
+    }
+    case 'recheck': {   // re-look-up every entry of a day with real published numbers; unverifiable ones get the estimate tag
+      const es = await entries(env, date), out = [];
+      for (const e of es) { const r = await estimate(env, e.name).catch(() => null), i = r && r.items[0]; if (i && r.items.length === 1) { e.cal = i.cal; e.p = i.p; e.c = i.c; e.f = i.f; delete e.est; delete e.source; if (i.source) e.source = i.source; else e.est = true; } else { delete e.source; e.est = true; } out.push(e.name); }
+      await env.KV.put(dayKey(date), JSON.stringify(es)); return reply({ rechecked: out });
     }
     case 'goals': {
       const p = JSON.parse((await env.KV.get('profile')) || '{}');
       for (const [k, f] of [['calGoal', 'cal'], ['pGoal', 'p'], ['cGoal', 'c'], ['fGoal', 'f'], ['maint', 'maint']]) if (b[f] != null) { const v = r0(b[f]); if (b[f] === '' || v <= 0) delete p[k]; else p[k] = v; }
+      if (b.rate != null && b.rate !== '' && Number(b.rate) >= 0 && Number(b.rate) <= 4) { p.rate = Number(b.rate); if (b.cal == null) for (const k of ['calGoal', 'cGoal', 'fGoal']) delete p[k]; if (b.maint == null) delete p.maint; }   // new rate = recompute the day's goals from the math
+      for (const [k, lo, hi] of [['height', 40, 96], ['age', 10, 100], ['bf', 3, 60], ['act', 1.1, 2.2]]) if (b[k] != null) { const v = Number(b[k]); if (b[k] === '' || !(v >= lo && v <= hi)) delete p[k]; else p[k] = v; }
+      if (b.sex === 'm' || b.sex === 'f') p.sex = b.sex;
       await env.KV.put('profile', JSON.stringify(p)); Object.assign(g, await profile(env)); return reply();
     }
     case 'history': {

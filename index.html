@@ -7225,7 +7225,7 @@ function foodBody(){
   var d=FD.data; if(!d) return '<div class="foot">'+(FD.err?esc(FD.err):'Loading…')+'</div>';
   var t=d.totals, g=d.goals, left=g.cal-t.cal, today=!FD.date||FD.date===d.date&&d.now&&d.date===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
   var rows=(d.entries||[]).map(function(e){ var tm=new Date(e.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
-    return '<div class="kv-row" style="gap:8px"><span class="k" style="flex:1;min-width:0"><span style="color:var(--text-dim)">'+tm+'</span> · '+esc(e.name)+'</span><span class="v" style="white-space:nowrap">'+e.cal+' cal <small style="color:var(--text-dim)">'+e.p+'P '+e.c+'C '+e.f+'F</small> '
+    return '<div class="kv-row" style="gap:8px"><span class="k" style="flex:1;min-width:0"><span style="color:var(--text-dim)">'+tm+'</span> · '+esc(e.name)+(e.est?' <span class="tag" style="background:rgba(217,164,65,.2);color:var(--amber)">estimate</span>':(e.source&&/^https?:\/\//.test(e.source)?' <a href="'+esc(e.source)+'" target="_blank" rel="noopener" title="Source" style="color:var(--text-dim);text-decoration:none">↗</a>':(e.source?' <small style="color:var(--text-dim)" title="'+esc(e.source)+'">✓</small>':'')))+'</span><span class="v" style="white-space:nowrap">'+e.cal+' cal <small style="color:var(--text-dim)">'+e.p+'P '+e.c+'C '+e.f+'F</small> '
       +'<a href="#" onclick="foodEdit(\''+e.id+'\');return false" aria-label="Edit" style="text-decoration:none;color:inherit">✎</a> <a href="#" onclick="foodDel(\''+e.id+'\');return false" aria-label="Delete" style="text-decoration:none;color:inherit">🗑</a></span></div>'; }).join('');
   var hist=FD.hist&&FD.hist.days&&FD.hist.days.length?'<details class="bud-more"><summary>Last 7 days</summary>'+FD.hist.days.map(function(x){ return '<div class="kv-row"><span class="k">'+esc(x.date.slice(5))+'</span><span class="v">'+x.cal+' cal · '+x.p+'P '+x.c+'C '+x.f+'F</span></div>'; }).join('')+'</details>':'';
   return '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span style="font-size:30px;font-weight:600">'+t.cal+'</span><span style="color:var(--text-dim)">of '+g.cal+' cal · <b style="color:var(--'+(left>=0?'green':'amber')+')">'+(left>=0?left+' left':(-left)+' over')+'</b></span></div>'
@@ -7234,7 +7234,10 @@ function foodBody(){
     +(FD.ask?'<div class="foot" style="margin:-4px 0 10px;color:var(--amber)">'+esc(FD.ask)+' Answer in the box and tap Log.</div>':'')
     +(FD.err?'<div class="foot" style="color:var(--amber)">'+esc(FD.err)+'</div>':'')
     +(rows||'<div class="foot">Nothing logged yet today. You can also just tell Atlas what you ate.</div>')
-    +hist+'<div class="foot" style="margin-top:8px">Goal '+g.cal+' cal'+(g.custom?'':' (set from your weight, about 1 lb/week)')+' · maintenance ≈ '+g.maint+' · <a href="#" onclick="foodGoals();return false" style="color:inherit;text-decoration:underline">Edit goals</a></div>';
+    +hist+(function(){ var m=g.math||{}, a='style="color:inherit;text-decoration:underline"';
+      return '<div class="foot" style="margin-top:8px">Goal '+g.cal+' cal · P '+g.p+' / C '+g.c+' / F '+g.f+' g · maintenance '+g.maint+' · losing '+(m.weekLb!=null?m.weekLb:'?')+' lb/week (≈ '+(m.monthLb!=null?m.monthLb:'?')+' lb/month)'
+        +'<br>'+esc(m.text||'')+(m.missing&&m.missing.length?'<br><span style="color:var(--amber)">Missing input, assumed: '+esc(m.missing.join(', '))+'</span>':'')
+        +'<br><a href="#" onclick="foodRate();return false" '+a+'>Edit loss rate</a> · <a href="#" onclick="foodBody2();return false" '+a+'>Edit height / age / body fat</a> · <a href="#" onclick="foodGoals();return false" '+a+'>Edit goals</a> · <a href="#" onclick="foodRecheck();return false" '+a+'>Re-check today</a></div>'; })();
 }
 function foodPaint(){ var el=$('foodBody'); if(el) el.innerHTML=foodBody(); }
 function foodLog(f){ var txt=(f.t.value||'').trim(); if(!txt||FD.busy) return false; if(FD.ask){ txt=FD.askText+' — '+txt; }
@@ -7245,6 +7248,11 @@ function foodDel(id){ if(!confirm('Delete this entry?')) return; foodCall({actio
 function foodEdit(id){ var e=(FD.data.entries||[]).filter(function(x){return x.id===id;})[0]; if(!e) return;
   var v=prompt('Calories, protein, carbs, fat (grams) for "'+e.name+'":',e.cal+', '+e.p+', '+e.c+', '+e.f); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<4||n.some(isNaN)) return toast('Enter four numbers');
   foodCall({action:'update',id:id,cal:n[0],p:n[1],c:n[2],f:n[3]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+function foodRate(){ var m=FD.data.goals.math||{}; var v=prompt('Loss rate in lb per week (0 to 4). Maintenance is '+FD.data.goals.maint+' cal; each lb/week is a 500 cal/day deficit.',m.rate!=null?m.rate:1); if(v==null) return; var n=Number(v); if(isNaN(n)||n<0||n>4) return toast('Enter 0 to 4');
+  foodCall({action:'goals',rate:n}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+function foodBody2(){ var m=FD.data.goals.math||{}; var v=prompt('Height in inches, age, sex (m or f), body fat % (blank if unknown), activity multiplier (1.2 to 2.0)',[m.height,m.age,m.sex,m.bf||'',m.act].join(', ')); if(v==null) return; var n=v.split(/\s*,\s*/);
+  foodCall({action:'goals',height:n[0],age:n[1],sex:(n[2]||'m').toLowerCase().charAt(0),bf:n[3]||'',act:n[4]||'',rate:m.rate,maint:''}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+function foodRecheck(){ toast('Looking up real numbers…'); foodCall({action:'recheck'}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
 function foodGoals(){ var g=FD.data.goals; var v=prompt('Daily goal: calories, protein, carbs, fat (g), and maintenance calories',g.cal+', '+g.p+', '+g.c+', '+g.f+', '+g.maint); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<5||n.some(isNaN)) return toast('Enter five numbers');
   foodCall({action:'goals',cal:n[0],p:n[1],c:n[2],f:n[3],maint:n[4]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
 function foodCard(){ if(ROLE==='chelsea') return ''; setTimeout(foodLoad,0); return card('Food log','Calories and macros today. Tell Atlas or type it here.','<div id="foodBody">'+foodBody()+'</div>','--pink'); }
