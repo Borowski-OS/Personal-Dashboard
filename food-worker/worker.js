@@ -19,13 +19,14 @@ async function profile(env) {
   const bmr = bf ? 370 + 21.6 * kg * (1 - bf / 100) : 10 * kg + 6.25 * cm - 5 * age + (sex === 'f' ? -161 : 5);
   const formula = bf ? 'Katch-McArdle' : 'Mifflin-St Jeor', tdee = r0(bmr * act);
   const maint = r0(p.maint) || tdee;
-  const rate = p.rate != null && Number(p.rate) >= 0 && Number(p.rate) <= 4 ? Number(p.rate) : 1;
-  const cal = r0(p.calGoal) || Math.max(0, Math.round((maint - rate * 500) / 10) * 10);
+  const rate = p.rate != null && Number(p.rate) >= 0 && Number(p.rate) <= 4 ? Number(p.rate) : 3.5;
+  const cal = r0(p.calGoal) || Math.max(0, Math.round(maint - rate * 3500 / 7));   // exact: maintenance minus (lb/week x 3,500 / 7)
   const prot = r0(p.pGoal) || Math.round(gw), fat = r0(p.fGoal) || Math.min(90, Math.max(30, Math.round((cal - prot * 4) * 0.3 / 9)));
   const carb = r0(p.cGoal) || Math.max(0, Math.round((cal - prot * 4 - fat * 9) / 4));
-  const deficit = maint - cal, weekLb = Math.round((deficit * 7 / 3500) * 10) / 10;
-  const math = { formula, bmr: r0(bmr), act, tdee, maint, rate, deficit, weekLb, monthLb: Math.round(deficit * 30 / 3500 * 10) / 10, height: hIn, age, sex, bf, missing, weight: w, goalWeight: gw,
-    text: `${formula}: BMR ${r0(bmr)} (${w} lb, ${hIn} in, ${age} y, ${sex === 'f' ? 'female' : 'male'}${bf ? ', ' + bf + '% body fat' : ''}) x ${act} activity = ${tdee} maintenance${r0(p.maint) ? ` (set by you: ${maint})` : ''}. Deficit ${deficit} cal/day = ${weekLb} lb/week, about ${Math.round(deficit * 30 / 3500 * 10) / 10} lb/month.` };
+  const deficit = maint - cal, weekLb = p.calGoal ? Math.round((deficit * 7 / 3500) * 100) / 100 : rate;
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const math = { formula, bmr: r0(bmr), act, tdee, maint, rate, deficit, weekLb, monthLb: Math.round(deficit * 30 / 3500 * 10) / 10, summary: `Maintenance ${fmt(maint)} cal/day · Deficit ${fmt(deficit)} cal/day · Loss ${weekLb} lb/week · Goal ${fmt(cal)} cal/day`, height: hIn, age, sex, bf, missing, weight: w, goalWeight: gw,
+    text: `Maintenance (actual daily burn) ${fmt(maint)} cal − daily deficit ${fmt(deficit)} cal (${weekLb} lb/week × 3,500 ÷ 7) = daily goal ${fmt(cal)} cal. Maintenance from ${formula}: BMR ${fmt(r0(bmr))} (${w} lb, ${hIn} in, ${age} y, ${sex === 'f' ? 'female' : 'male'}${bf ? ', ' + bf + '% body fat' : ''}) × ${act} activity = ${fmt(tdee)}${r0(p.maint) ? ` (set by you: ${fmt(maint)})` : ''}.` };
   return { weight: w, goalWeight: gw, maint, cal, p: prot, c: carb, f: fat, ntfy: p.ntfy || '', custom: !!p.calGoal, math, raw: p };
 }
 const dayKey = (d) => 'e:' + d;
@@ -132,7 +133,7 @@ function scenarios(g, eaten) {
 async function ping(env, kind, dry) {
   const g = await profile(env), date = pt().date, es = await entries(env, date), t = totals(es), left = { cal: g.cal - t.cal, p: g.p - t.p, c: g.c - t.c, f: g.f - t.f };
   let title, body, tags = 'fork_and_knife';
-  const ask = async (s, u) => (await claude(env, s + ' Reply with at most 3 short lines and under 280 characters total, plain text, no markdown, no emoji. Real food Brad can eat (home, Costco/Walmart or a normal restaurant). He is a 37-year-old man cutting from 206 to 185 lb, trains hard, likes meat, potatoes, eggs, Greek yogurt.', u, 800)).trim() || Promise.reject(new Error('empty'));
+  const ask = async (s, u) => (await claude(env, s + ' Reply with at most 3 short lines and under 280 characters total, plain text, no markdown, no emoji. No health commentary, warnings or advice about the calorie goal. Real food Brad can eat (home, Costco/Walmart or a normal restaurant). He is a 37-year-old man cutting from 206 to 185 lb, trains hard, likes meat, potatoes, eggs, Greek yogurt.', u, 800)).trim() || Promise.reject(new Error('empty'));
   const nums = `${Math.max(0, left.cal)} cal, ${Math.max(0, left.p)}g protein, ${Math.max(0, left.c)}g carbs, ${Math.max(0, left.f)}g fat`;
   if (kind === 'lunch') { title = 'Lunch idea'; const s = await ask('Suggest ONE lunch (with rough portions and its calories/protein) that fits the remaining macros after leaving room for dinner (about 40% of what is left goes to lunch).', `Eaten so far today: ${t.cal} cal, ${t.p}g P. Goal ${g.cal} cal / ${g.p}g P / ${g.c}g C / ${g.f}g F. Remaining today: ${nums}.`).catch((e) => `[${e.message}] Aim for about ${Math.round(Math.max(0, left.cal) * 0.4)} cal with 40g+ protein.`); body = `Left today: ${nums}.\n${s}`; }
   else if (kind === 'dinner') { title = 'Dinner plan'; const s = await ask('Suggest ONE dinner (rough portions, calories and protein) that uses the allotment below.', `Dinner allotment (everything left today): ${nums}. Eaten so far: ${t.cal} cal, ${t.p}g P.`).catch(() => ''); body = `Dinner allotment: ${nums}.${s ? '\n' + s : ''}`; }
