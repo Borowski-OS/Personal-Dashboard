@@ -1,5 +1,10 @@
 # Life OS dashboard — notes for Claude sessions
 
+- ONE ADDRESS (Dec 21, Brad): the dashboard lives ONLY at https://bradborowski.com/lifeos/ (password gate, then the dashboard).
+  The old github.io address just forwards there (redirect script at the top of index.html; keep it).
+  Publishing: edit `index.html` here, push to `main`, then run `node /home/atlas/atlas/scripts/publish-lifeos.mjs` on the Atlas server
+  (encrypts the page and copies the assets into the bradborowski-site repo's lifeos/ folder; cron also runs it every 10 min, so it
+  catches pushes made from anywhere). `--check` tells you if the live copy is behind main. Never hand-edit bradborowski-site/lifeos.
 - `index.html` in this repo IS the dashboard page and the source of truth. Edit it here and push to `main`;
   the Pages workflow publishes it (a newer run cancels a stuck one). No Google sign-in is needed for page changes.
 - The Apps Script's `syncSite()` is disabled on purpose (it used to overwrite index.html). Don't re-enable it.
