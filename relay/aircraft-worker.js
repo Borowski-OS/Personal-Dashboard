@@ -35,6 +35,7 @@ const ALLOWED_TAILS = ["N51207", "N6058A", "N3207A", "N6489X", "N272GX", "N13GX"
 
 const ALLOWED_ORIGINS = [
   /^https:\/\/borowski-os\.github\.io$/i,
+  /^https:\/\/bradborowski\.com$/i,   // the one Life OS address (Dec 21)
   /^https:\/\/([a-z0-9-]+\.)?freedom-air[a-z0-9-]*\.pages\.dev$/i,
   /^http:\/\/localhost(:\d+)?$/,
   /^http:\/\/127\.0\.0\.1(:\d+)?$/,
