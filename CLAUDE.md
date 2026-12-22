@@ -5,8 +5,8 @@
   Publishing: edit `index.html` here, push to `main`, then run `node /home/atlas/atlas/scripts/publish-lifeos.mjs` on the Atlas server
   (encrypts the page and copies the assets into the bradborowski-site repo's lifeos/ folder; cron also runs it every 10 min, so it
   catches pushes made from anywhere). `--check` tells you if the live copy is behind main. Never hand-edit bradborowski-site/lifeos.
-- `index.html` in this repo IS the dashboard page and the source of truth. Edit it here and push to `main`;
-  the Pages workflow publishes it (a newer run cancels a stuck one). No Google sign-in is needed for page changes.
+- `index.html` in this repo IS the dashboard page and the source of truth. Edit it here and push to `main`; the github.io Pages
+  copy only forwards, the live page is the publish-lifeos.mjs copy above. No Google sign-in is needed for page changes.
 - The Apps Script's `syncSite()` is disabled on purpose (it used to overwrite index.html). Don't re-enable it.
 - Data lives in Brad's Life OS Google Sheet, read/written through the Apps Script web app (password-gated JSONP).
   Backend files (Apps Script project, edited with clasp — never committed here): Code.js, Ventures.js (crypto value,
