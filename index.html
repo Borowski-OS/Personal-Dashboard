@@ -408,6 +408,8 @@
   .fh-svg{width:100%;height:auto;display:block} .fh-ax{font-size:10px;fill:var(--text-dim)} .fh-ul{margin:6px 0 0 18px;font-size:13px;color:var(--text-muted)} .fh-chips{display:flex;flex-wrap:wrap;gap:2px}
   .fh-step{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--card-border);cursor:pointer} .fh-step input{margin-top:4px;width:18px;height:18px;flex:none} .fh-step b{display:block;font-size:14px} .fh-step small{display:block;color:var(--text-muted);font-size:12.5px;margin-top:3px;line-height:1.4}
   .fh-step.done b{text-decoration:line-through;color:var(--text-dim)} .fh-step.plain{cursor:default}
+  #finBody,.fh-more{--fgold:#9C7A26;--fbronze:#b07a3f} /* Brad: Finances stays on the brand gold/bronze */
+  #finBody .fh-bar2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px} #finBody .fh-bar2 .fh-in{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px} #finBody .fh-bar2 .fh-in:first-child{grid-column:1/-1}
   [id^="sec-"] { scroll-margin-top:calc(var(--nav-h) + 62px); }
 
   /* monthly review print */
@@ -8775,7 +8777,7 @@ function finLoad(){
     .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
     .catch(function(){ FIN.loading=false; FIN.err='Could not reach the Finances data. Showing the last copy if there is one.'; finPaint(); });
 }
-function finPaint(){ var el=$('finBody'); if(el) el.innerHTML=finBody(); }
+function finPaint(){ var el=$('finBody'); if(el){ el.innerHTML=finBody(); var t=el.querySelector('.fh-tab.on'), c=t&&t.parentNode; if(c) c.scrollLeft=Math.max(0,t.offsetLeft-24); } }
 function finIdx(){
   if(FIN.ix) return FIN.ix; var d=FIN.d, cols=d.txCols, ix={}; cols.forEach(function(c,i){ ix[c]=i; });
   var cats={}, catType={}, catRoll={}, catList=[];
@@ -8787,13 +8789,12 @@ function finIdx(){
 }
 function finT(t){ var o=FIN.ov[t.id]; if(!o) return t; var c={}; for(var k in t) c[k]=t[k]; for(k in o) c[k]=o[k]; return c; }
 function finBody(){
-  var h='';
-  if(!FIN.d) return '<div class="empty">'+(FIN.err?esc(FIN.err):'Loading your finances…')+'</div>';
-  var d=FIN.d;
+  var h='', d=FIN.d||{};
   h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+(ROLE==='chelsea'?'':'<button class="fh-tab fh-guide" onclick="finGuideOpen()">Switch off Monarch</button>')+'</div></div>';
-  h+='<div class="fh-top"><span class="foot foot-dim">Updated '+fAgo(d.syncedAt)+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span>'+(ROLE==='chelsea'?'':'<button class="fh-gbtn" onclick="finGuideOpen()">Switch off Monarch</button> ')+'<button class="ebtn" onclick="finLoad()">Refresh</button></div>';
+  h+='<div class="fh-top"><span class="foot foot-dim">'+(FIN.d?'Updated '+fAgo(d.syncedAt):'Loading…')+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finLoad()">Refresh</button></div>';
 
   if(FIN.msg) h+='<div class="fh-msg">'+esc(FIN.msg)+'</div>';
+  if(!FIN.d&&FIN.tab!=='cards') return h+'<div class="empty">'+(FIN.err?esc(FIN.err):'Loading your finances…')+'</div>';
   try{ h+=({dash:finDash,cards:finCards,tx:finTx,budget:finBudget,cash:finCash,rec:finRec,acct:finAccts,nw:finNw,inv:finInv,goals:finGoals,credit:finCredit,rules:finRules})[FIN.tab](); }catch(e){ h+='<div class="empty">This view hit a snag: '+esc(e.message)+'</div>'; }
   return h;
 }
@@ -8905,6 +8906,7 @@ function finDash(){
   var r=d.recurring||{}, up=[]; ['recurring_expense_streams','recurring_credit_card_streams'].forEach(function(k){ ((r[k]||{}).recurring_transaction_streams||[]).forEach(function(s){ if(s.next_forecasted_date&&s.next_forecasted_date>=today) up.push(s); }); });
   up.sort(function(a,c){ return a.next_forecasted_date<c.next_forecasted_date?-1:1; });
   if(up.length) h+='<div class="fh-cardx"><div class="fh-ch"><b>Coming up</b><a href="javascript:void(0)" onclick="finGo(\'rec\')">Recurring →</a></div>'+up.slice(0,7).map(function(s){ return '<div class="fh-brow"><span class="fh-bn">'+finIcon(s.category)+' '+esc(s.name||s.merchant)+'<small> '+esc(fDay(s.next_forecasted_date))+'</small></span><span class="fh-bl">'+fm(Math.abs(s.amount||0),1)+'</span></div>'; }).join('')+'</div>';
+  if(ROLE!=='chelsea') h+='<div class="fh-cardx" onclick="finGuideOpen()" style="cursor:pointer"><div class="fh-ch"><b>Switch off Monarch</b><a href="javascript:void(0)">Step by step →</a></div><span class="foot foot-dim">Connect your banks directly (Plaid) and cancel Monarch safely, one tick at a time.</span></div>';
   h+='<div class="fh-chips2">'+FIN_TABS2.map(function(t){ return '<button class="fh-tab" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
   return h;
 }
