@@ -1990,7 +1990,7 @@ var TABS = {
   mail:{title:'Mail', sub:'Every inbox, sorted: what needs you, what matters, and what got weeded out.'},
   trading:{title:'Trading Desk', sub:'Luke and the paper-trading agents: balances, positions, watch lists and every trade. Paper money only.'},
   open:{title:'Open conversations', sub:'Every email and text still open: who is waiting on you, and who you are waiting on.'},
-  home:{title:'Money', sub:'Net worth, cash flow, budget, accounts, bills and giving.'},
+  home:{title:'Finances', sub:'Net worth, cash flow, budget, accounts, bills and giving.'},
   taxes:{title:'Taxes', sub:'2026 estimate, housing allowance, the rental, and moves for tax efficiency.'},
   ventures:{title:'Ventures', sub:'Buy boxes, capital plan, and the live deal pipeline.'},
   flying:{title:'Flying', sub:'Weather, go/no-go, training progress, and your aircraft.'},
@@ -2001,7 +2001,7 @@ var TABS = {
 /* Six main tabs; each holds the old tabs as sub-pages (nothing removed). sub = navGo key; Chelsea only sees the ones her role can open. */
 var GROUPS = {
   overview:[['overview','Today'],['mail','Mail'],['open','Open']],
-  home:[['home','Money'],['bills','Bills'],['trading','Trading Desk'],['taxes','Taxes']],
+  home:[['home','Finances'],['bills','Bills'],['trading','Trading Desk'],['taxes','Taxes']],
   faith:[['faith','Faith & Rhythm']],
   life:[['life','Family & Home'],['travel','Travel'],['vehicles','Vehicles'],['hobbies','Hunting & Hobbies']],
   ventures:[['ventures','Ventures'],['projects','Projects']],
@@ -2813,8 +2813,8 @@ function upcomingAlerts(){
    OVERVIEW
    ============================================================ */
 var DOMAIN={overview:['Life','--gold','🧭'],bills:['Home','--teal','🏠'],family:['Family','--amber','👨‍👩‍👧'],projects:['Projects','--orange','🛠️'],
-  flying:['Flying','--sky','✈️'],money:['Money','--emerald','💵'],ventures:['Ventures','--indigo','📈'],hobbies:['Hobbies','--violet','🎯'],vehicles:['Vehicles','--rose','🚗'],
-  health:['Health','--pink','💪'],travel:['Travel','--cyan','✈️'],home:['Money','--emerald','💵'],life:['Home & Life','--orange','🏡'],faith:['Faith','--gold','✝️'],mail:['Mail','--sky','📬']};
+  flying:['Flying','--sky','✈️'],money:['Finances','--emerald','💵'],ventures:['Ventures','--indigo','📈'],hobbies:['Hobbies','--violet','🎯'],vehicles:['Vehicles','--rose','🚗'],
+  health:['Health','--pink','💪'],travel:['Travel','--cyan','✈️'],home:['Finances','--emerald','💵'],life:['Home & Life','--orange','🏡'],faith:['Faith','--gold','✝️'],mail:['Mail','--sky','📬']};
 function domIcon(tab){ var d=DOMAIN[tab]; return d&&d[2]?d[2]+' ':''; }
 function domChip(tab){ var d=DOMAIN[tab]||DOMAIN.overview; return '<span class="chip dchip" style="background:transparent;border:1px solid var('+d[1]+');color:var('+d[1]+');padding:1px 7px;margin:0">'+d[0]+'</span>'; }
 function weekWorkouts(){ var now=Date.now(); return arr('Workouts').filter(function(w){var m=String(w.Date||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]).getTime(); return (now-d)<=7.5*864e5 && d<=now+864e5;}).length; }
@@ -3572,7 +3572,7 @@ function printBinder(){
    ============================================================ */
 function secDivider(t,id){ return '<div id="'+id+'" style="height:30px;scroll-margin-top:70px"></div><div class="section-title domain-sec">'+t+'</div>'; }
 function subnavHtml(items){ return '<div class="subnav">'+items.map(function(s){return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+s[1]+'\');if(e)e.scrollIntoView({behavior:\'smooth\'})">'+s[0]+'</a>';}).join('')+'</div>'; }
-function renderHome(){   // Money tab. Bills, contacts and receipts now live in renderMoney's "More on Money" drawer; jumps open it first
+function renderHome(){   // Finances tab (Brad sees "Finances"; code still says home/Money; never label it "Money"). Bills, contacts and receipts now live in renderMoney's "More on Money" drawer; jumps open it first
   var go=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e){moreReveal(e);e.scrollIntoView({behavior:\'smooth\'})}">'+t+'</a>'; };
   return '<div class="subnav">'+go('Raise &amp; Roth plan','sec-plan')+go('Accounts','sec-accts')+go('Bills &amp; contacts','sec-bills')+'<a class="subpill" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes →</a></div>'
     + '<div id="sec-money"></div>' + renderMoney();
@@ -5372,9 +5372,9 @@ function moneyNeedsCard(plan, yourRates){
   if(rothOn) rothMoves().forEach(function(m){ if(m[0]==='move_403b'||m[0]==='move_housing'||truthy(t[m[0]])) return; steps.push(line(box(m[0]), m[1], '')); });
   var taxOpen=0; try{ if(rothOn&&Object.keys(t).length) taxOpen=taxPlaybook(taxCalc()).filter(function(m){ return !truthy(t['move_'+m.id]); }).length; }catch(e){}
   if(taxOpen) steps.push(line('<span class="chk chk-auto" style="margin-top:2px">→</span>', '<a class="tel" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes: '+taxOpen+' year-end move'+(taxOpen===1?'':'s')+' open →</a>', '', '403(b), housing allowance and the rest are checked off on the Taxes tab.'));
-  if(!rows.length&&!steps.length) return '<div class="foot" style="margin:-8px 0 22px;color:var(--text-dim)">✓ Nothing needs you on Money right now.</div>';
+  if(!rows.length&&!steps.length) return '<div class="foot" style="margin:-8px 0 22px;color:var(--text-dim)">✓ Nothing needs you on Finances right now.</div>';
   var jump='var e=document.getElementById(\'sec-plan\');if(e){moreReveal(e);e.scrollIntoView({behavior:\'smooth\'})}';
-  var body=rows.join('')+(steps.length?'<div class="section-title" style="margin:'+(rows.length?'14px':'0')+' 0 2px">Money plan — still to set up</div>'+steps.join('')
+  var body=rows.join('')+(steps.length?'<div class="section-title" style="margin:'+(rows.length?'14px':'0')+' 0 2px">Finances plan — still to set up</div>'+steps.join('')
     +'<div class="foot" style="margin-top:8px"><a class="tel" href="javascript:void(0)" onclick="'+jump+'">Full plan and the why ↓</a></div>':'');
   return card('Needs you', '', body, '--amber') + '<div style="height:22px"></div>';
 }
@@ -5521,7 +5521,7 @@ function renderMoney(){
     + card('This month: spend vs. budget','Spent, left, average and month-end forecast per line.', budgetHtml, '--emerald')
     + (moneyBucketsHtml()?'<div style="height:22px"></div>'+card('Needs, wants, saving & investing','Where each month’s income goes (from Monarch).', moneyBucketsHtml(), '--gold'):'')
     + '<div style="height:22px"></div>'
-    + moreDrawer('home', more, 'More on Money');
+    + moreDrawer('home', more, 'More on Finances');
 }
 function drawMoneyCharts(){
   if(!window.Chart) return;
