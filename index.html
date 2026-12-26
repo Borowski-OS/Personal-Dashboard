@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>try{ if(/^#cards\b/.test(location.hash)) sessionStorage.setItem('lifeos_hash','cards'); }catch(e){}</script>
 <script>/* ONE address (Dec 21): the old github.io copy forwards to bradborowski.com/lifeos, where publish-lifeos.mjs puts this page */if(/\.github\.io$/i.test(location.hostname))location.replace('https://bradborowski.com/lifeos/'+location.hash);</script>
 <meta name="referrer" content="no-referrer"><!-- listing sites (businessbroker.net) answer 403 when the referrer is this dashboard -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
@@ -2301,7 +2302,7 @@ function debugWide(){
 }
 function showApp(res){
   try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
-  DATA = dropPrivate(res.data); ROLE = res.role || 'brad'; applyRole();
+  DATA = dropPrivate(res.data); ROLE = res.role || 'brad'; applyRole(); if(ROLE==='chelsea'&&DATA.Config) Object.keys(DATA.Config).forEach(function(k){ if(/^card_/.test(k)) delete DATA.Config[k]; });
   try{ localStorage.setItem(LS_DATA, JSON.stringify({data:DATA, updated:res.updated, role:ROLE})); }catch(e){}
   $('gate').classList.add('hidden');
   $('topNav').classList.remove('hidden');
@@ -2310,7 +2311,9 @@ function showApp(res){
   applyBranding();
   $('stamp').textContent = fmtStamp(res.updated);
   $('loading').classList.add('hidden');
-  if(!CURRENT || CURRENT==='overview'){ var hashTab=(location.hash||'').replace('#',''); navGo(TABS[hashTab]||TAB_ALIAS[hashTab]?hashTab:'overview'); }   // old addresses (#bills, #vehicles…) resolve through navGo
+  var wantCards=/^#cards\b/.test(location.hash||'')||sessionStorage.getItem('lifeos_hash')==='cards'; try{ sessionStorage.removeItem('lifeos_hash'); }catch(e){}
+  if(wantCards&&ROLE!=='chelsea'&&(!CURRENT||CURRENT==='overview')){ cardsDeepLink(); }
+  else if(!CURRENT || CURRENT==='overview'){ var hashTab=(location.hash||'').replace('#',''); navGo(TABS[hashTab]||TAB_ALIAS[hashTab]?hashTab:'overview'); }   // old addresses (#bills, #vehicles…) resolve through navGo
   else render(CURRENT);
   fetchLive(); debugWide();
   try{ document.querySelectorAll('button[title]:not([aria-label])').forEach(function(b){ b.setAttribute('aria-label', b.getAttribute('title').replace(/\s*\(.*\)$/,'')); }); }catch(e){}
@@ -2411,7 +2414,7 @@ function navGo(tab){
   window.scrollTo(0,0);
   if(sec){ setTimeout(function(){ var el=$(sec); if(el){ moreReveal(el); el.scrollIntoView({behavior:'smooth'}); } }, 60); }
 }
-window.addEventListener('hashchange', function(){ var t=(location.hash||'').replace('#',''); t=TAB_ALIAS[t]||t; if(TABS[t]&&t!==CURRENT) navGo(t); });
+window.addEventListener('hashchange', function(){ if(/^#cards\b/.test(location.hash||'')){ if(DATA) cardsDeepLink(); return; } var t=(location.hash||'').replace('#',''); t=TAB_ALIAS[t]||t; if(TABS[t]&&t!==CURRENT) navGo(t); });
 
 /* ============================================================
    Render dispatch
@@ -2805,6 +2808,7 @@ function upcomingAlerts(){
   try{ var kx=knowledgeExpiry(); if(kx&&kx.days<=120) out.push({d:kx.days, label:'Knowledge test report expires', sub:'finish the PPL checkride first', tab:'flying'}); }catch(e){}
   try{ out=out.concat(maintAlerts()); }catch(e){}
   try{ out=out.concat(taxAlerts()); }catch(e){}
+  try{ out=out.concat(cardAlerts()); }catch(e){}
   out.sort(function(a,b){return a.d-b.d;});
   return out;
 }
@@ -3587,13 +3591,13 @@ function pointsPlanCard(points){
     + '<div class="section-title" style="margin:0 0 4px">By trip</div>'
     + goal('✈️ Florida family visits (RNO → Orlando / Tampa)',
         '<b>Chase → Southwest</b> for simple, flexible trips (free bags, free changes) — you already have Southwest'+bal(/southwest/i)+'. <b>Chase, Amex or Capital One → Air Canada Aeroplan</b> to book <b>United</b> saver seats: ~12,500 pts one-way for this distance.',
-        'Aeroplan usually beats paying cash-value for United. Chase has a 20% Aeroplan transfer bonus through Sep 30, 2026. Always check seats are available before you transfer — transfers can’t be undone.')
+        'Aeroplan usually beats paying cash-value for United.  Always check seats are available before you transfer — transfers can’t be undone.')
     + goal('🎣 Alaska fishing / hunting trip',
         'Use your Alaska Atmos miles'+bal(/alaska|atmos/i)+' first, then cover the rest with <b>Capital One “Purchase Eraser”</b> (1¢/mile against any Alaska fare) — or <b>Chase/Amex/Capital One → British Airways Avios</b> to book Alaska-operated flights if the Avios price is low.',
         'Chase, Amex and Capital One no longer transfer to Alaska Atmos (only Bilt and Marriott do), so the eraser is the simplest route.')
     + goal('⛷️ Tahoe skiing & hotel nights anywhere',
-        '<b>Chase → World of Hyatt</b> (1:1). Hyatt properties around Tahoe and in ski towns often price at 2¢+ per point.',
-        'The single best use of Chase points. Don’t transfer Chase to Marriott even with bonuses — Marriott points are worth ~0.7¢.')
+        '<b>Chase → World of Hyatt</b>: 1:1 from the Sapphire <b>Reserve</b>, but only 4:3 (4 Chase points = 3 Hyatt) from the Sapphire <b>Preferred</b> since Oct 1, 2026. Hyatt properties around Tahoe and in ski towns often price at 2¢+ per point.',
+        'Still a top use of Chase points, but the Preferred’s 4:3 cuts it about 25%. Reported by several card sites; confirm the ratio in the Chase app before you transfer. Don’t transfer Chase to Marriott even with bonuses — Marriott points are worth ~0.7¢.')
     + goal('🦌 Western hunting trips (WY / CO / ID / MT) — rental cars, small-town motels',
         '<b>Capital One miles via Purchase Eraser or Capital One Travel</b> at 1¢ — works on any travel charge, no award availability needed.',
         'Venture X also gives a $300 yearly credit through Capital One Travel + 10,000 anniversary miles — use the credit on these trips.')
@@ -5370,6 +5374,7 @@ function moneyNeedsCard(plan, yourRates){
   if(plan) plan.steps.forEach(function(s){ if(s.done||s.opts.auto!=null||s.opts.dim||s.id==='paystub'||(s.id==='roth'&&rothOn)) return;   // Roth panel lists the two Roths separately
     steps.push(line(box('raise_move_'+s.id), s.title, s.amt!=null?(s.amt>=0?'+':'−')+money(Math.abs(s.amt))+'/mo':'')); });
   if(rothOn) rothMoves().forEach(function(m){ if(m[0]==='move_403b'||m[0]==='move_housing'||truthy(t[m[0]])) return; steps.push(line(box(m[0]), m[1], '')); });
+  if(ROLE!=='chelsea') cardMovesOpenList().forEach(function(m){ steps.push(line('<label class="tm-chk"><input type="checkbox" onchange="cardMoveCheck(\''+esc(m.id)+'\',this.checked)"></label>', '<a class="tel" href="javascript:void(0)" onclick="cardsDeepLink()">'+esc(m.title)+'</a> <span class="foot foot-dim">'+esc(m.who)+'</span>', '', esc(m.why||''))); });
   var taxOpen=0; try{ if(rothOn&&Object.keys(t).length) taxOpen=taxPlaybook(taxCalc()).filter(function(m){ return !truthy(t['move_'+m.id]); }).length; }catch(e){}
   if(taxOpen) steps.push(line('<span class="chk chk-auto" style="margin-top:2px">→</span>', '<a class="tel" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes: '+taxOpen+' year-end move'+(taxOpen===1?'':'s')+' open →</a>', '', '403(b), housing allowance and the rest are checked off on the Taxes tab.'));
   if(!rows.length&&!steps.length) return '<div class="foot" style="margin:-8px 0 22px;color:var(--text-dim)">✓ Nothing needs you on Finances right now.</div>';
@@ -5377,6 +5382,116 @@ function moneyNeedsCard(plan, yourRates){
   var body=rows.join('')+(steps.length?'<div class="section-title" style="margin:'+(rows.length?'14px':'0')+' 0 2px">Finances plan — still to set up</div>'+steps.join('')
     +'<div class="foot" style="margin-top:8px"><a class="tel" href="javascript:void(0)" onclick="'+jump+'">Full plan and the why ↓</a></div>':'');
   return card('Needs you', '', body, '--amber') + '<div style="height:22px"></div>';
+}
+/* ---------- Cards (Finances tab, Dec 26 2026): card tracker, 5/24, annual fees, moves, perks, daily offers.
+   All data is private Config kv: card_plan (JSON: cards, moves), card_move_<id>=yes (check-offs), card_offers (the scanner's list;
+   status new/interested/dismissed). Nothing from these keys belongs in this repo. Chelsea's login never shows this section. ---------- */
+var CARD_WHO = (function(){ try{ return localStorage.getItem('lifeos_cardwho')||'All'; }catch(e){ return 'All'; } })();
+function cardPlan(){ var o=null; try{ o=JSON.parse(kv('Config').card_plan||'null'); }catch(e){} if(!o||typeof o!=='object') o={}; o.cards=o.cards||[]; o.moves=o.moves||[]; return o; }
+function cardOffers(){ try{ var a=JSON.parse(kv('Config').card_offers||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function cardSaveKv(o){ DATA.Config=DATA.Config||{}; Object.keys(o).forEach(function(k){ DATA.Config[k]=o[k]; }); return apiWrite({action:'setkv',tab:'Config',row:JSON.stringify(o)}).then(function(r){ if(!(r&&r.ok)) toast('Couldn’t save that. Try again.'); return r; }); }
+function cardSavePlan(p){ return cardSaveKv({card_plan:JSON.stringify(p)}); }
+function cDay(s){ s=String(s||''); var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return null; return new Date(+m[1],+m[2]-1,+m[3],12); }
+function cDays(s){ var d=cDay(s); return d?Math.round((d-new Date())/864e5):null; }
+function cFmt(s){ var d=cDay(s); if(d) return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); var m=String(s||'').match(/^(\d{4})-(\d{2})$/); if(m) return new Date(+m[1],+m[2]-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}); return ''; }
+function cardMine(c){ return CARD_WHO==='All'||c.who===CARD_WHO||c.who==='Either'; }
+/* 5/24: personal cards opened in the last 24 months, business cards left out; a card with no open date makes it "at least N" */
+function cardFiveTwentyFour(who){
+  var cut=new Date(), n=0, unknown=0; cut.setMonth(cut.getMonth()-24);
+  cardPlan().cards.forEach(function(c){ if(c.who!==who||c.business) return; var d=cDay(c.opened); if(!d){ unknown++; return; } if(d>cut) n++; });
+  return {n:n, unknown:unknown};
+}
+function cardFeeTotals(){
+  var p=cardPlan(), now=0, after=0, afterNoPlat=0;
+  p.cards.forEach(function(c){ if(!cardMine(c)) return; var f=num(c.fee)||0; now+=f; if(c.decision==='Keep'||c.decision==='Unknown'){ after+=f; afterNoPlat+=f; } });
+  p.moves.forEach(function(m){ if(!m.add||m.optional||!(m.who===CARD_WHO||CARD_WHO==='All'||m.who==='Either')) return; after+=num(m.fee)||0; });
+  return {now:now, after:after, noPlat:afterNoPlat};
+}
+function cardMoveOpen(m){ var cfg=kv('Config'); if(truthy(cfg['card_move_'+m.id])) return false; var d=cDays(m.from); return d==null||d<=0; }
+function cardMovesOpenList(){ return cardPlan().moves.filter(cardMoveOpen); }
+function cardWho(w){ CARD_WHO=w; try{ localStorage.setItem('lifeos_cardwho',w); }catch(e){} render(CURRENT); setTimeout(jumpCards,60); }
+function cardMoveCheck(id,on){ var o={}; o['card_move_'+id]=on?'yes':''; cardSaveKv(o).then(function(){ render(CURRENT); }); }
+function cardOfferSet(id,st){ var l=cardOffers(); l.forEach(function(o){ if(o.id===id) o.status=st; }); cardSaveKv({card_offers:JSON.stringify(l)}).then(function(){ render(CURRENT); }); }
+function cardCreditTick(ci,k,on){ var p=cardPlan(); var c=p.cards[ci]; if(!c||!c.credits||!c.credits[k]) return; c.credits[k].used=on?c.credits[k].reset||'yes':''; cardSavePlan(p).then(function(){ render(CURRENT); }); }
+function jumpCards(){ var c=$('sec-cards'); if(!c) return; moreReveal(c); c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'}); }
+function cardsDeepLink(){ if(ROLE==='chelsea') return; navGo('home'); setTimeout(jumpCards,400); setTimeout(jumpCards,1400); }
+function cardOfferHtml(o){
+  var st=o.status||'new', tag=st==='interested'?'<span class="foot" style="color:var(--green)">★ Interested</span>':'';
+  return '<div class="tax-move"><div class="tm-body"><div class="tm-t" style="display:flex;justify-content:space-between;gap:10px"><span>'+(o.url?'<a class="tel" href="'+esc(o.url)+'" target="_blank" rel="noopener">'+esc(o.title)+'</a>':esc(o.title))+' '+tag+'</span><span class="mono" style="white-space:nowrap">'+esc(o.value||'')+'</span></div>'
+    +'<div class="tm-s">'+[o.who?'for '+esc(o.who):'', has(o.fee)?'fee '+money(o.fee):'', o.spend?'spend '+esc(typeof o.spend==='number'?money(o.spend):o.spend):'', o.ends?'ends '+esc(cFmt(o.ends)):'', o.beats?'beats your baseline':''].filter(Boolean).join(' · ')+'</div>'
+    +'<div style="margin-top:6px;display:flex;gap:8px"><button class="ebtn" onclick="cardOfferSet(\''+esc(o.id)+'\',\'interested\')">Interested</button><button class="ebtn" onclick="cardOfferSet(\''+esc(o.id)+'\',\'dismissed\')">Dismiss</button></div></div></div>';
+}
+function cardStrategyCard(){
+  if(ROLE==='chelsea') return '';
+  var p=cardPlan(), cfg=kv('Config'), who=CARD_WHO;
+  var seg='<div style="display:flex;gap:8px;margin:0 0 12px">'+['Brad','Chelsea','All'].map(function(w){ return '<button class="ebtn'+(w===who?' pri':'')+'" onclick="cardWho(\''+w+'\')">'+w+'</button>'; }).join('')+'</div>';
+  if(!p.cards.length) return '<div id="sec-cards" style="scroll-margin-top:70px"></div>'+card('Cards','Annual fees, 5/24, planned moves and perks.', seg+'<div class="empty">No cards yet.</div><div class="editbar"><button class="ebtn pri" onclick="cardEdit(-1)">+ Add a card</button></div>','--gold')+'<div style="height:22px"></div>';
+  var t=cardFeeTotals(), body=seg, pw=who==='Chelsea'?'Chelsea':'Brad', pr=cardFiveTwentyFour(pw);
+  var f24=['Brad','Chelsea'].filter(function(w){ return who==='All'||who===w; }).map(function(w){ var r=cardFiveTwentyFour(w); return w+': '+(r.unknown?'at least ':'')+r.n+' of 5 in the last 24 months'; }).join(' · ');
+  body+='<div class="grid cols-3" style="margin-bottom:14px">'+statTile('Annual fees now', money(t.now), 'all cards in view')+statTile('After the plan', money(t.after), 'with the Platinum; '+money(t.noPlat)+' without')+statTile('5/24 ('+pw+')', (pr.unknown?'at least ':'')+pr.n, 'of 5 in 24 months')+'</div>';
+  body+='<div class="foot" style="margin:-6px 0 12px;color:var(--text-dim)">'+esc(f24)+'. Business cards don’t count. A card with no open date makes it “at least”.</div>';
+  // cards
+  body+='<div class="section-title" style="margin:6px 0 2px">Your cards</div>';
+  p.cards.forEach(function(c,i){ if(!cardMine(c)) return;
+    var fd=cDays(c.feeDate), feeLine=c.feeDate?(cFmt(c.feeDate)+(fd!=null&&fd>=0&&fd<=30?' (in '+fd+' days)':'')):'date missing';
+    var bl=''; if(c.bonusDeadline){ var bd=cDays(c.bonusDeadline); bl='Bonus by '+cFmt(c.bonusDeadline)+(bd!=null&&bd>=0?' ('+bd+' days)':'')+(num(c.bonusSpend)?' · spent '+money(num(c.bonusSpent)||0)+' of '+money(c.bonusSpend)+' ('+Math.min(100,Math.round((num(c.bonusSpent)||0)/num(c.bonusSpend)*100))+'%)':''); }
+    var cr=(c.credits||[]).map(function(x,k){ var used=x.used&&x.used===(x.reset||'yes'); return '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:4px"><input type="checkbox" '+(used?'checked ':'')+'onchange="cardCreditTick('+i+','+k+',this.checked)" style="margin-top:3px;accent-color:var(--accent)"><span class="foot" style="color:var(--text)">'+esc(x.n)+(x.reset?' <span style="color:var(--text-dim)">· resets '+esc(cFmt(x.reset))+'</span>':'')+(used?' ✓ used':'')+'</span></label>'; }).join('');
+    body+='<div class="tax-move"><div class="tm-body"><div class="tm-t" style="display:flex;justify-content:space-between;gap:10px"><span><b>'+esc(c.name)+'</b> <span class="foot foot-dim">'+esc(c.who)+(c.business?' · business':'')+'</span></span><span class="mono" style="white-space:nowrap">'+(has(c.fee)?money(c.fee):'—')+'</span></div>'
+      +'<div class="tm-s">Opened '+(c.opened?esc(cFmt(c.opened)):'date missing')+' · next fee '+esc(feeLine)+' · <b>'+esc(c.decision||'Unknown')+'</b>'+(c.note?' · '+esc(c.note):'')+'</div>'
+      +(bl?'<div class="tm-s">'+bl+'</div>':'')+cr
+      +'<div style="margin-top:6px"><button class="ebtn" onclick="cardEdit('+i+')">Edit</button></div></div></div>'; });
+  body+='<div class="editbar" style="margin-top:8px"><button class="ebtn pri" onclick="cardEdit(-1)">+ Add a card</button></div>';
+  // moves
+  var moves=p.moves.filter(function(m){ return who==='All'||m.who===who||m.who==='Either'; });
+  if(moves.length){ body+='<div class="section-title" style="margin:16px 0 2px">Moves, in order</div>';
+    moves.slice().sort(function(a,b){ return String(a.from||'').localeCompare(String(b.from||'')); }).forEach(function(m){
+      var done=truthy(cfg['card_move_'+m.id]), dd=cDays(m.from), when=m.from?(dd!=null&&dd>0?'starts '+cFmt(m.from):'now')+(m.to?' to '+cFmt(m.to):''):'';
+      body+='<div class="tax-move'+(done?' done':'')+'"><label class="tm-chk"><input type="checkbox" '+(done?'checked ':'')+'onchange="cardMoveCheck(\''+esc(m.id)+'\',this.checked)"></label><div class="tm-body"><div class="tm-t" style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(m.title)+' <span class="foot foot-dim">'+esc(m.who)+'</span></span></div><div class="tm-s">'+(when?'<b>'+esc(when)+'</b> · ':'')+esc(m.why||'')+'</div></div></div>'; }); }
+  // offers
+  var offers=cardOffers().filter(function(o){ return o.status!=='dismissed'; });
+  body+='<div class="section-title" style="margin:16px 0 2px">Offers (scanned daily)</div>'+(offers.length?offers.slice(0,10).map(cardOfferHtml).join(''):'<div class="foot" style="color:var(--text-dim)">Nothing new. The scanner checks every morning'+(cfg.card_offers_scan?' (last '+esc(cFmt(cfg.card_offers_scan))+')':'')+' and pings you only when an offer beats your baseline.</div>');
+  body+='<p class="foot foot-dim foot-gap">Planning notes, not advice. Atlas never applies for a card or contacts an issuer. Offers are read from issuer pages and card-news sites: confirm terms on the issuer’s page.</p>';
+  return '<div id="sec-cards" style="scroll-margin-top:70px"></div>'+card('Cards','Annual fees, 5/24, planned moves, perks and offers.', body, '--gold')+'<div style="height:22px"></div>';
+}
+function cardField(id,label,val,ph){ return '<div class="efield"><label>'+label+'</label><input id="'+id+'" type="text" value="'+esc(val==null?'':val)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>'; }
+function cardEdit(i){
+  var p=cardPlan(), c=i>=0?p.cards[i]:{who:CARD_WHO==='Chelsea'?'Chelsea':'Brad',decision:'Keep'};
+  var sel=function(id,opts,v){ return '<select id="'+id+'">'+opts.map(function(o){ return '<option'+(o===v?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; };
+  var credits=(c.credits||[]).map(function(x){ return x.n+(x.reset?' | '+x.reset:''); }).join('\n');
+  $('modalSheet').innerHTML='<button class="mclose" onclick="closeModal()">×</button><div class="mhead"><h2>'+(i>=0?'Edit card':'Add a card')+'</h2></div><div id="eform">'
+    +'<div class="efield"><label>Whose</label>'+sel('cd_who',['Brad','Chelsea'],c.who)+'</div>'+cardField('cd_name','Card name',c.name,'Chase Sapphire Preferred')
+    +'<div class="efield"><label>Business card</label>'+sel('cd_biz',['No','Yes'],c.business?'Yes':'No')+'</div>'
+    +cardField('cd_opened','Opened (YYYY-MM-DD)',c.opened)+cardField('cd_feedate','Next fee date (YYYY-MM-DD)',c.feeDate)+cardField('cd_fee','Annual fee ($)',c.fee)
+    +'<div class="efield"><label>Decision</label>'+sel('cd_dec',['Keep','Downgrade','Drop','Unknown'],c.decision||'Unknown')+'</div>'
+    +cardField('cd_bdl','Bonus deadline (YYYY-MM-DD, optional)',c.bonusDeadline)+cardField('cd_bsp','Bonus spend needed ($, optional)',c.bonusSpend)+cardField('cd_bsd','Spent so far ($)',c.bonusSpent)
+    +cardField('cd_note','Note',c.note)
+    +'<div class="efield"><label>Credits and perks (one per line: name | next reset date)</label><textarea id="cd_cr">'+esc(credits)+'</textarea></div></div>'
+    +'<div class="eactions">'+(i>=0?'<button class="ebtn" style="color:var(--rose)" onclick="cardDelete('+i+')">Delete</button>':'')+'<span class="spacer"></span><button class="ebtn" onclick="closeModal()">Cancel</button><button class="ebtn pri" onclick="cardSaveForm('+i+')">Save</button></div>';
+  $('modal').classList.remove('hidden');
+}
+function cardSaveForm(i){
+  var v=function(id){ return ($(id).value||'').trim(); }, p=cardPlan();
+  var name=v('cd_name'); if(!name){ toast('Add a card name.'); return; }
+  var c={id:(i>=0&&p.cards[i].id)||('c'+Date.now().toString(36)), who:v('cd_who'), name:name, decision:v('cd_dec')};
+  if(v('cd_biz')==='Yes') c.business=true;
+  ['opened:cd_opened','feeDate:cd_feedate','bonusDeadline:cd_bdl','note:cd_note'].forEach(function(x){ var k=x.split(':'); if(v(k[1])) c[k[0]]=v(k[1]); });
+  [['fee','cd_fee'],['bonusSpend','cd_bsp'],['bonusSpent','cd_bsd']].forEach(function(k){ if(v(k[1])!==''){ var n=num(v(k[1])); if(!isNaN(n)) c[k[0]]=n; } });
+  var old=i>=0?(p.cards[i].credits||[]):[];
+  var cr=($('cd_cr').value||'').split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){ var a=l.split('|'), n=a[0].trim(), r=(a[1]||'').trim(), o=old.filter(function(x){ return x.n===n; })[0]; var e={n:n}; if(r) e.reset=r; if(o&&o.used&&o.reset===r) e.used=o.used; return e; });
+  if(cr.length) c.credits=cr;
+  if(i>=0) p.cards[i]=c; else p.cards.push(c);
+  cardSavePlan(p).then(function(){ closeModal(); render(CURRENT); setTimeout(jumpCards,60); });
+}
+function cardDelete(i){ if(!confirm('Remove this card from the tracker?')) return; var p=cardPlan(); p.cards.splice(i,1); cardSavePlan(p).then(function(){ closeModal(); render(CURRENT); }); }
+/* alerts: fees and bonus deadlines inside 30 days, unused credits about to reset, open moves */
+function cardAlerts(){
+  var out=[]; if(ROLE==='chelsea') return out;
+  cardPlan().cards.forEach(function(c){
+    var fd=cDays(c.feeDate); if(fd!=null&&fd>=0&&fd<=30&&num(c.fee)>0&&c.decision!=='Drop') out.push({d:fd, label:esc(c.name)+' fee posts', sub:money(c.fee)+' · plan: '+esc(c.decision||'Unknown'), tab:'home'});
+    var bd=cDays(c.bonusDeadline); if(bd!=null&&bd>=0&&bd<=30) out.push({d:bd, label:esc(c.name)+' bonus deadline', sub:num(c.bonusSpend)?'spent '+money(num(c.bonusSpent)||0)+' of '+money(c.bonusSpend):'', tab:'home'});
+    (c.credits||[]).forEach(function(x){ var d=cDays(x.reset); if(d!=null&&d>=0&&d<=30&&!(x.used&&x.used===x.reset)) out.push({d:d, label:esc(x.n)+' resets', sub:esc(c.name)+' · not used yet', tab:'home'}); });
+  });
+  return out;
 }
 function renderMoney(){
   var bt=budgetTotals(), nw=netWorth();
@@ -5495,8 +5610,8 @@ function renderMoney(){
   // one "More on Money" drawer (moreDrawer). Nothing removed. Bitcoin ladder + thesis live on the Ventures tab.
   var plan=raisePlan(), movers=biggestMoversCard();
   var jump=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e)e.scrollIntoView({behavior:\'smooth\'})">'+t+'</a>'; };
-  var more='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px">'+jump('Accounts &amp; investments','sec-accts')+jump('Giving &amp; rental','sec-giving')+jump('Bills &amp; contacts','sec-bills')+jump('Receipts','sec-receipts')+'</div>'
-    + '<div id="sec-plan" style="scroll-margin-top:70px"></div>' + raisePlanCard(plan) + rothEligibilityCard()
+  var more='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px">'+jump('Accounts &amp; investments','sec-accts')+jump('Giving &amp; rental','sec-giving')+jump('Bills &amp; contacts','sec-bills')+jump('Receipts','sec-receipts')+(ROLE==='chelsea'?'':jump('Cards','sec-cards'))+'</div>'
+    + cardStrategyCard() + '<div id="sec-plan" style="scroll-margin-top:70px"></div>' + raisePlanCard(plan) + rothEligibilityCard()
     + nwCard
     + '<div id="sec-accts" style="scroll-margin-top:70px"></div><div class="grid cols-2">'
     + card('Accounts', '', tableEl(acctCols, accounts, {empty:'Add accounts in the Accounts tab.',editTab:'Accounts'}), '--emerald')
