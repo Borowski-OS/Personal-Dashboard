@@ -362,6 +362,36 @@
   .subpill { text-decoration:none; font-size:12.5px; font-weight:600; color:var(--text-muted);
     border:1px solid var(--card-border-2); border-radius:20px; padding:6px 15px; transition:all .15s; }
   .subpill:hover { color:var(--text); border-color:#5c6470; background:#21252c; }
+  /* Finances hub (Dec 26) */
+  .fh-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}
+  .fh-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px} .fh-top .spacer{flex:1}
+  .fh-pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--emerald);border:1px solid var(--card-border);border-radius:99px;padding:3px 9px}
+  .fh-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+  .fh-tab{flex:none;border:1px solid var(--card-border);background:transparent;color:var(--text-muted);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .fh-tab.on{background:var(--emerald);color:#0c1014;border-color:var(--emerald)}
+  .fh-bar2{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .fh-in{background:var(--card-bg,#14171c);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:8px 10px;font-size:13px;min-width:0;max-width:100%}
+  .fh-bar2 .fh-in:first-child{flex:1 1 220px} .fh-sm{width:90px}
+  .fh-sum{font-size:13px;color:var(--text-muted);margin:4px 0 8px} .fh-up{color:var(--emerald)} .fh-dn{color:var(--rose)}
+  .fh-row{border-bottom:1px solid var(--card-border)} .fh-row.open{background:rgba(255,255,255,.03)}
+  .fh-r1{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;cursor:pointer}
+  .fh-d{flex:none;width:52px;font-size:12px;color:var(--text-dim);padding-top:2px} .fh-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .fh-m b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .fh-m small,.fh-bn small{color:var(--text-dim);font-size:11.5px;font-weight:400}
+  .fh-a{flex:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .fh-tag{display:inline-block;font-size:10.5px;border:1px solid var(--card-border);border-radius:99px;padding:1px 7px;margin:2px 4px 0 0;color:var(--text-muted)} .fh-rv{color:var(--gold);border-color:var(--gold)}
+  .fh-ed{padding:6px 4px 12px} .fh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px} .fh-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-dim)}
+  .fh-chk{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px} .fh-chk label{display:flex;gap:5px;align-items:center}
+  .fh-act{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .fh-split{font-size:12.5px;color:var(--text-muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fh-msg{background:rgba(52,211,153,.1);border:1px solid var(--emerald);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+  .fh-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+  .fh-tiles>div{border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px} .fh-tiles small{font-size:11px;color:var(--text-dim)} .fh-tiles b{font-size:20px} .fh-tiles span{font-size:11px;color:var(--text-dim)}
+  .fh-gh{display:flex;justify-content:space-between;gap:10px;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--card-border);font-size:13px} .fh-gh span{color:var(--text-muted)}
+  .fh-brow{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;flex-wrap:wrap} .fh-bn{flex:1 1 180px;min-width:0} .fh-brow .fh-bar{flex:1 1 90px} .fh-bv{flex:none;color:var(--text-muted);font-size:12px;font-variant-numeric:tabular-nums} .fh-bl{flex:none;min-width:80px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .fh-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden} .fh-bar i{display:block;height:100%;border-radius:99px}
+  .fh-card2{border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;margin:10px 0} .fh-card2 h3{margin:0 0 6px;font-size:14px}
+  .fh-svg{width:100%;height:auto;display:block} .fh-ax{font-size:10px;fill:var(--text-dim)} .fh-ul{margin:6px 0 0 18px;font-size:13px;color:var(--text-muted)} .fh-chips{display:flex;flex-wrap:wrap;gap:2px}
+  .fh-step{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--card-border);cursor:pointer} .fh-step input{margin-top:4px;width:18px;height:18px;flex:none} .fh-step b{display:block;font-size:14px} .fh-step small{display:block;color:var(--text-muted);font-size:12.5px;margin-top:3px;line-height:1.4}
+  .fh-step.done b{text-decoration:line-through;color:var(--text-dim)} .fh-step.plain{cursor:default}
   [id^="sec-"] { scroll-margin-top:calc(var(--nav-h) + 62px); }
 
   /* monthly review print */
@@ -3578,8 +3608,8 @@ function secDivider(t,id){ return '<div id="'+id+'" style="height:30px;scroll-ma
 function subnavHtml(items){ return '<div class="subnav">'+items.map(function(s){return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+s[1]+'\');if(e)e.scrollIntoView({behavior:\'smooth\'})">'+s[0]+'</a>';}).join('')+'</div>'; }
 function renderHome(){   // Finances tab (Brad sees "Finances"; code still says home/Money; never label it "Money"). Bills, contacts and receipts now live in renderMoney's "More on Money" drawer; jumps open it first
   var go=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e){moreReveal(e);e.scrollIntoView({behavior:\'smooth\'})}">'+t+'</a>'; };
-  return '<div class="subnav">'+go('Raise &amp; Roth plan','sec-plan')+go('Accounts','sec-accts')+go('Bills &amp; contacts','sec-bills')+'<a class="subpill" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes →</a></div>'
-    + '<div id="sec-money"></div>' + renderMoney();
+  return '<div class="subnav">'+go('Raise &amp; Roth plan','sec-plan')+go('Accounts','sec-accts')+go('Bills &amp; contacts','sec-bills')+'<a class="subpill" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes →</a>'+(ROLE==='chelsea'?'':'<a class="subpill" href="javascript:void(0)" onclick="finGuideOpen()" style="color:var(--gold)">Switch off Monarch</a>')+'</div>'
+    + finHub() + '<div id="sec-money"></div>' + renderMoney();
 }
 /* Home & Life: everything about the household that isn't money */
 /* ---------- Points game plan: best transfer partners for Brad's actual trips (RNO home; FL family, AK trip, Tahoe, western hunts) ---------- */
@@ -8574,6 +8604,263 @@ function openList(){
   }
   return sect('me','Waiting on me','Someone wrote last and you owe a reply. Grouped by topic, oldest first.','Nothing here. You are caught up.')
     +sect('them','Waiting on them','You wrote last and asked something. They have not answered. Grouped by topic, oldest first.','Nothing here. No one owes you an answer.');
+}
+/* ============================================================
+   Finances hub (Dec 26 2026): everything Monarch shows, rebuilt inside the Finances tab. Data = Atlas's own finances database, pushed to the
+   Cloudflare relay as the 'finances' feed (reads work with Atlas down); edits go to Monarch through Atlas. No keys, balances or bank details live in this file.
+   ============================================================ */
+var FIN={d:null,err:'',loading:false,tried:0,tab:'tx',q:'',cat:'',acct:'',range:'90',flag:'',open:null,shown:60,month:'',ov:{},busy:'',msg:'',gq:'',rq:'',sp:{},ix:null};
+var FIN_TABS=[['tx','Transactions'],['budget','Budget'],['cash','Cash flow'],['rec','Recurring'],['acct','Accounts'],['nw','Net worth'],['inv','Investments'],['goals','Goals'],['credit','Credit score'],['rules','Rules & tags']];
+function fm(n,dec){ n=Number(n)||0; var s='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:dec?2:0,maximumFractionDigits:dec?2:0}); return n<0?'-'+s:s; }
+function fmS(n,dec){ n=Number(n)||0; return (n>0?'+':'')+fm(n,dec); }
+function fCls(n){ return n>0?'fh-up':n<0?'fh-dn':''; }
+function fMon(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+p[1]||1)-1]+" '"+String(p[0]).slice(2); }
+function fDay(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+p[1]||1)-1]+' '+(+p[2]||''); }
+function fAgo(ms){ if(!ms) return 'never'; var m=Math.round((Date.now()-ms)/60000); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; }
+function finKick(){ if(ROLE==='chelsea') return; if(!FIN.loading && (!FIN.d || Date.now()-FIN.tried>120000)) finLoad(); }
+function finLoad(){
+  if(FIN.loading) return; FIN.loading=true; FIN.tried=Date.now();
+  var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },30000):0;
+  fetch(ATLAS_URL+'/finances',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl?ctl.signal:undefined,cache:'no-store'})
+    .then(function(r){ clearTimeout(tm); return r.json(); })
+    .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
+    .catch(function(){ FIN.loading=false; FIN.err='Could not reach the Finances data. Showing the last copy if there is one.'; finPaint(); });
+}
+function finPaint(){ var el=$('finBody'); if(el) el.innerHTML=finBody(); }
+function finIdx(){
+  if(FIN.ix) return FIN.ix; var d=FIN.d, cols=d.txCols, ix={}; cols.forEach(function(c,i){ ix[c]=i; });
+  var cats={}, catType={}, catRoll={}, catList=[];
+  ((d.categories&&d.categories.category_groups)||[]).forEach(function(g){ (g.categories||[]).forEach(function(c){ cats[c.id]=c.name; catType[c.name]=g.type; catRoll[c.name]=!!c.has_rollover; if(!c.is_disabled) catList.push({id:c.id,name:c.name,group:g.name,type:g.type}); }); });
+  var tags={}; ((d.tags&&d.tags.tags)||[]).forEach(function(t){ tags[t.id]=t.name; });
+  var tx=d.tx.map(function(r){ var f=r[ix.flags]; return {id:r[ix.id],date:r[ix.date],amt:r[ix.amount],mer:r[ix.merchant]||'',mid:r[ix.merchant_id],cat:r[ix.category]||'',cid:r[ix.category_id],acct:r[ix.account]||'',aid:r[ix.account_id],pend:!!(f&1),hide:!!(f&2),rec:!!(f&4),split:!!(f&8),rev:!!(f&16),notes:r[ix.notes]||'',tags:r[11]||[]}; });
+  FIN.ix={tx:tx,cats:cats,catType:catType,catRoll:catRoll,catList:catList.sort(function(a,b){ return (a.group+a.name)<(b.group+b.name)?-1:1; }),tags:tags,accts:Object.keys(tx.reduce(function(o,t){ o[t.acct]=1; return o; },{})).sort()};
+  return FIN.ix;
+}
+function finT(t){ var o=FIN.ov[t.id]; if(!o) return t; var c={}; for(var k in t) c[k]=t[k]; for(k in o) c[k]=o[k]; return c; }
+function finBody(){
+  var h='';
+  if(!FIN.d) return '<div class="empty">'+(FIN.err?esc(FIN.err):'Loading your finances…')+'</div>';
+  var d=FIN.d;
+  h+='<div class="fh-top"><span class="fh-pill">Everything from Monarch, live in Atlas</span><span class="foot foot-dim">Updated '+fAgo(d.syncedAt)+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finLoad()">Refresh</button></div>';
+  h+='<div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="FIN.tab=\''+t[0]+'\';finPaint()">'+t[1]+'</button>'; }).join('')+'</div>';
+  if(FIN.msg) h+='<div class="fh-msg">'+esc(FIN.msg)+'</div>';
+  try{ h+=({tx:finTx,budget:finBudget,cash:finCash,rec:finRec,acct:finAccts,nw:finNw,inv:finInv,goals:finGoals,credit:finCredit,rules:finRules})[FIN.tab](); }catch(e){ h+='<div class="empty">This view hit a snag: '+esc(e.message)+'</div>'; }
+  return h;
+}
+/* ---- small charts ---- */
+function finLine(pts,w,h,col){ if(pts.length<2) return '<div class="empty">Not enough history yet.</div>'; var mn=Math.min.apply(null,pts.map(function(p){return p[1];})), mx=Math.max.apply(null,pts.map(function(p){return p[1];})); if(mx===mn){ mx+=1; mn-=1; }
+  var X=function(i){ return 8+(w-16)*i/(pts.length-1); }, Y=function(v){ return 10+(h-30)*(1-(v-mn)/(mx-mn)); };
+  var path=pts.map(function(p,i){ return (i?'L':'M')+X(i).toFixed(1)+','+Y(p[1]).toFixed(1); }).join('');
+  return '<svg class="fh-svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+path+'L'+X(pts.length-1).toFixed(1)+','+(h-20)+'L8,'+(h-20)+'Z" fill="'+col+'" opacity=".12"/><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2"/>'
+    +'<text x="8" y="'+(h-4)+'" class="fh-ax">'+esc(pts[0][0])+'</text><text x="'+(w-8)+'" y="'+(h-4)+'" text-anchor="end" class="fh-ax">'+esc(pts[pts.length-1][0])+'</text></svg>'
+    +'<div class="foot foot-dim" style="display:flex;justify-content:space-between"><span>Low '+fm(mn)+'</span><span>High '+fm(mx)+'</span></div>'; }
+function finBars(rows,w,h){ /* rows: [label, income(+), expense(+ magnitude)] */ var mx=Math.max.apply(null,rows.map(function(r){ return Math.max(r[1],r[2]); }).concat([1])), bw=(w-16)/rows.length;
+  return '<svg class="fh-svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+rows.map(function(r,i){ var x=8+i*bw, hi=(h-30)*r[1]/mx, he=(h-30)*r[2]/mx;
+    return '<rect x="'+(x+bw*.1).toFixed(1)+'" y="'+(h-20-hi).toFixed(1)+'" width="'+(bw*.38).toFixed(1)+'" height="'+hi.toFixed(1)+'" fill="var(--emerald)"><title>'+esc(r[0])+' in '+fm(r[1])+'</title></rect><rect x="'+(x+bw*.5).toFixed(1)+'" y="'+(h-20-he).toFixed(1)+'" width="'+(bw*.38).toFixed(1)+'" height="'+he.toFixed(1)+'" fill="var(--rose)"><title>'+esc(r[0])+' out '+fm(r[2])+'</title></rect>'+(i%Math.ceil(rows.length/6)===0?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(h-4)+'" text-anchor="middle" class="fh-ax">'+esc(r[0])+'</text>':''); }).join('')+'</svg><div class="foot foot-dim"><span class="fh-up">■</span> Money in &nbsp; <span class="fh-dn">■</span> Money out</div>'; }
+function finBar(p,col){ p=Math.max(0,Math.min(1,p)); return '<div class="fh-bar"><i style="width:'+(p*100).toFixed(0)+'%;background:'+(col||'var(--emerald)')+'"></i></div>'; }
+/* ---- Transactions ---- */
+function finFiltered(){
+  var ix=finIdx(), q=FIN.q.toLowerCase().trim(), days=FIN.range==='all'?99999:+FIN.range, from=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
+  return ix.tx.map(finT).filter(function(t){
+    if(t.date<from&&FIN.flag!=='review'&&FIN.flag!=='uncat') return false; if(FIN.cat&&t.cat!==FIN.cat) return false; if(FIN.acct&&t.acct!==FIN.acct) return false;
+    var f=FIN.flag; if(f==='review'&&!t.rev) return false; if(f==='pending'&&!t.pend) return false; if(f==='rec'&&!t.rec) return false; if(f==='split'&&!t.split) return false; if(f==='hidden'&&!t.hide) return false; if(f==='notes'&&!t.notes) return false; if(f==='income'&&t.amt<=0) return false; if(f==='spend'&&t.amt>=0) return false; if(f==='uncat'&&t.cat!=='Uncategorized') return false;
+    if(q&&(t.mer+' '+t.cat+' '+t.acct+' '+t.notes+' '+t.tags.join(' ')+' '+Math.abs(t.amt)).toLowerCase().indexOf(q)<0) return false; return true; });
+}
+function finTx(){
+  var ix=finIdx(), rows=finFiltered(), inn=0,out=0; rows.forEach(function(t){ if(t.hide) return; if(FIN.ix.catType[t.cat]==='transfer') return; if(t.amt>0) inn+=t.amt; else out-=t.amt; });
+  var opt=function(list,v,all){ return '<option value="">'+all+'</option>'+list.map(function(x){ return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'; }).join(''); };
+  var cats=ix.catList.map(function(c){ return c.name; });
+  var h='<div class="fh-bar2"><input class="fh-in" id="finQ" placeholder="Search merchant, note, amount, category…" value="'+esc(FIN.q)+'" oninput="FIN.q=this.value;FIN.shown=60;finPaintKeep()">'
+    +'<select class="fh-in" onchange="FIN.range=this.value;FIN.shown=60;finPaint()">'+[['30','Last 30 days'],['90','Last 90 days'],['365','Last year'],['all','All (2 years)']].map(function(r){ return '<option value="'+r[0]+'"'+(FIN.range===r[0]?' selected':'')+'>'+r[1]+'</option>'; }).join('')+'</select>'
+    +'<select class="fh-in" onchange="FIN.cat=this.value;FIN.shown=60;finPaint()">'+opt(cats,FIN.cat,'All categories')+'</select>'
+    +'<select class="fh-in" onchange="FIN.acct=this.value;FIN.shown=60;finPaint()">'+opt(ix.accts,FIN.acct,'All accounts')+'</select>'
+    +'<select class="fh-in" onchange="FIN.flag=this.value;FIN.shown=60;finPaint()">'+[['','Everything'],['review','Needs review'],['uncat','Uncategorized'],['pending','Pending'],['rec','Recurring'],['split','Split'],['hidden','Hidden'],['notes','Has notes'],['spend','Spending only'],['income','Income only']].map(function(r){ return '<option value="'+r[0]+'"'+(FIN.flag===r[0]?' selected':'')+'>'+r[1]+'</option>'; }).join('')+'</select></div>';
+  h+='<div class="fh-sum">'+rows.length.toLocaleString()+' transactions · in <b class="fh-up">'+fm(inn)+'</b> · out <b class="fh-dn">'+fm(out)+'</b> · net <b class="'+fCls(inn-out)+'">'+fmS(inn-out)+'</b>'+(FIN.flag!=='review'?' · <a href="javascript:void(0)" onclick="FIN.flag=\'review\';finPaint()">'+ix.tx.filter(function(t){ return finT(t).rev; }).length+' need review</a>':'')+'</div>';
+  h+='<div class="fh-list">'+rows.slice(0,FIN.shown).map(finTxRow).join('')+'</div>';
+  if(rows.length>FIN.shown) h+='<button class="td-more" onclick="FIN.shown+=100;finPaint()">Show more ('+(rows.length-FIN.shown)+' left)</button>';
+  if(!rows.length) h+='<div class="empty">No transactions match.</div>';
+  return h;
+}
+function finPaintKeep(){ var el=$('finBody'), pos=($('finQ')||{}).selectionStart; finPaint(); var q=$('finQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){} } }
+function finTxRow(t){
+  var open=FIN.open===t.id, b=(t.rev?'<span class="fh-tag fh-rv">review</span>':'')+(t.pend?'<span class="fh-tag">pending</span>':'')+(t.rec?'<span class="fh-tag">recurring</span>':'')+(t.split?'<span class="fh-tag">split</span>':'')+(t.hide?'<span class="fh-tag">hidden</span>':'')+t.tags.map(function(g){ return '<span class="fh-tag">#'+esc(FIN.ix.tags[g]||g)+'</span>'; }).join('');
+  return '<div class="fh-row'+(open?' open':'')+'"><div class="fh-r1" onclick="FIN.open='+(open?'null':'\''+esc(t.id)+'\'')+';FIN.sp={};finPaint()"><span class="fh-d">'+esc(fDay(t.date))+'</span><span class="fh-m"><b>'+esc(t.mer||'(no name)')+'</b><small>'+esc(t.cat)+' · '+esc(t.acct)+'</small>'+(b?'<span>'+b+'</span>':'')+'</span><span class="fh-a '+(t.amt>0?'fh-up':'')+'">'+fmS(t.amt,1).replace('+','+')+'</span></div>'+(open?finEditor(t):'')+'</div>';
+}
+function finEditor(t){
+  var ix=FIN.ix, sel='<select class="fh-in" id="fe-cat">'+ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===t.cid?' selected':'')+'>'+esc(c.group+' › '+c.name)+'</option>'; }).join('')+'</select>';
+  var sameMer=ix.tx.filter(function(x){ return x.mid&&x.mid===t.mid; }).length, busy=FIN.busy===t.id;
+  return '<div class="fh-ed"><div class="fh-grid"><label>Category'+sel+'</label><label>Note<input class="fh-in" id="fe-notes" value="'+esc(t.notes)+'" placeholder="Add a note"></label></div>'
+    +'<div class="fh-chk"><label><input type="checkbox" id="fe-rev"'+(t.rev?' checked':'')+'> Needs review</label><label><input type="checkbox" id="fe-hide"'+(t.hide?' checked':'')+'> Hide from reports</label><label><input type="checkbox" id="fe-rec"'+(t.rec?' checked':'')+'> Recurring</label></div>'
+    +((ix.tags&&Object.keys(ix.tags).length)?'<div class="fh-chk">Tags: '+Object.keys(ix.tags).map(function(g){ return '<label><input type="checkbox" class="fe-tag" value="'+esc(g)+'"'+(t.tags.indexOf(g)>=0?' checked':'')+'> '+esc(ix.tags[g])+'</label>'; }).join('')+'</div>':'')
+    +'<div class="fh-act"><button class="ebtn pri" '+(busy?'disabled':'')+' onclick="finSave(\''+esc(t.id)+'\')">'+(busy?'Saving…':'Save changes')+'</button>'
+    +(t.rev?'<button class="ebtn" onclick="finMark(\''+esc(t.id)+'\')">Mark reviewed</button>':'')
+    +(t.mid&&sameMer>1?'<button class="ebtn" onclick="finBulk(\''+esc(t.id)+'\')">Use this category for all '+sameMer+' '+esc(t.mer)+' charges</button>':'')
+    +(t.mer?'<button class="ebtn" onclick="finRuleFrom(\''+esc(t.id)+'\')">Always put '+esc(t.mer)+' here (new rule)</button>':'')+'</div>'
+    +'<div class="fh-split"><b>Split</b> '+(t.split?'(already split; enter amounts below to redo, or 0 to unsplit)':'')+' move <input class="fh-in fh-sm" id="fe-spa" type="number" step="0.01" min="0" placeholder="$ amount"> to '
+    +'<select class="fh-in" id="fe-spc">'+ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join('')+'</select> <button class="ebtn" onclick="finSplit(\''+esc(t.id)+'\')">Split it</button></div></div>';
+}
+function finFind(id){ var t=finIdx().tx.filter(function(x){ return x.id===id; })[0]; return t?finT(t):null; }
+function finPost(body){ body.pw=sessionStorage.getItem(SS_PW); return fetch(ATLAS_URL+'/finances-edit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }).catch(function(){ return {ok:false,error:'Atlas did not answer. Try again in a minute.'}; }); }
+function finSay(m){ FIN.msg=m; finPaint(); clearTimeout(finSay.t); finSay.t=setTimeout(function(){ FIN.msg=''; finPaint(); },6000); }
+function finSave(id){
+  var t=finFind(id); if(!t) return; var cid=$('fe-cat').value, body={action:'update',id:id}, ov={}, ix=FIN.ix;
+  if(cid!==t.cid){ body.category_id=cid; body.category_name=ix.cats[cid]; ov.cid=cid; ov.cat=ix.cats[cid]; }
+  var notes=$('fe-notes').value; if(notes!==t.notes){ body.notes=notes; ov.notes=notes; }
+  var rev=$('fe-rev').checked; if(rev!==t.rev){ body.review_status=rev?'needs_review':'reviewed'; ov.rev=rev; }
+  var hide=$('fe-hide').checked; if(hide!==t.hide){ body.hide_from_reports=hide; ov.hide=hide; }
+  var rec=$('fe-rec').checked; if(rec!==t.rec){ body.is_recurring=rec; ov.rec=rec; }
+  var tg=[].slice.call(document.querySelectorAll('.fe-tag:checked')).map(function(c){ return c.value; }); if(JSON.stringify(tg.slice().sort())!==JSON.stringify(t.tags.slice().sort())){ body.tag_ids=tg; body.tag_names=tg.map(function(g){ return ix.tags[g]; }); ov.tags=tg; }
+  if(Object.keys(body).length<=2){ finSay('Nothing changed.'); return; }
+  FIN.busy=id; finPaint();
+  finPost(body).then(function(r){ FIN.busy=''; if(r&&r.ok){ FIN.ov[id]=Object.assign(FIN.ov[id]||{},ov); FIN.open=null; finSay('Saved to Monarch ✓'); } else { finSay('Not saved: '+((r&&r.error)||'try again')); } });
+}
+function finMark(id){ FIN.busy=id; finPaint(); finPost({action:'update',id:id,review_status:'reviewed'}).then(function(r){ FIN.busy=''; if(r&&r.ok){ FIN.ov[id]=Object.assign(FIN.ov[id]||{},{rev:false}); FIN.open=null; finSay('Marked reviewed ✓'); } else finSay('Not saved: '+((r&&r.error)||'try again')); }); }
+function finSplit(id){
+  var t=finFind(id), a=parseFloat($('fe-spa').value), cid=$('fe-spc').value; if(!t) return;
+  var sgn=t.amt<0?-1:1, splits=[];
+  if(isNaN(a)||a===0){ if(!confirm('Remove the split on this transaction?')) return; } else { if(a>=Math.abs(t.amt)){ finSay('Split amount must be less than '+fm(Math.abs(t.amt),1)+'.'); return; }
+    splits=[{amount:+(t.amt-sgn*a).toFixed(2),category_id:t.cid},{amount:+(sgn*a).toFixed(2),category_id:cid}]; }
+  finPost({action:'splits',id:id,splits:splits}).then(function(r){ if(r&&r.ok){ FIN.ov[id]=Object.assign(FIN.ov[id]||{},{split:splits.length>0}); FIN.open=null; finSay(splits.length?'Split saved to Monarch ✓':'Split removed ✓'); } else finSay('Not saved: '+((r&&r.error)||'try again')); });
+}
+function finBulk(id){
+  var t=finFind(id), ix=FIN.ix, cid=$('fe-cat').value; var ids=ix.tx.filter(function(x){ return x.mid===t.mid; }).map(function(x){ return x.id; }).slice(0,500);
+  if(!confirm('Put all '+ids.length+' '+t.mer+' transactions in "'+ix.cats[cid]+'"?')) return;
+  finPost({action:'do',tool:'BulkRecategorizeTransactions',args:{category_id:cid,transaction_ids:ids}}).then(function(r){ if(r&&r.ok){ ids.forEach(function(i){ FIN.ov[i]=Object.assign(FIN.ov[i]||{},{cid:cid,cat:ix.cats[cid]}); }); FIN.open=null; finSay('Moved '+ids.length+' to '+ix.cats[cid]+' ✓'); } else finSay('Not saved: '+((r&&r.error)||'try again')); });
+}
+function finRuleFrom(id){
+  var t=finFind(id), cid=$('fe-cat').value; if(!confirm('Make a rule: every future "'+t.mer+'" goes to "'+FIN.ix.cats[cid]+'"?')) return;
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule created in Monarch ✓':'Not saved: '+((r&&r.error)||'try again')); });
+}
+/* ---- Budget ---- */
+function finBudget(){
+  var b=FIN.d.budget||{}, data=b.data||[], months=Object.keys(data.reduce(function(o,r){ o[r.month]=1; return o; },{})).sort(), cm=new Date().toISOString().slice(0,7)+'-01';
+  if(!FIN.month) FIN.month=months.indexOf(cm)>=0?cm:months[months.length-1]; var m=FIN.month, ix=finIdx();
+  var tot=(b.totals_by_month||[]).filter(function(x){ return x.month===m; })[0]||{}, rows=data.filter(function(r){ return r.month===m; });
+  var h='<div class="fh-bar2"><select class="fh-in" onchange="FIN.month=this.value;finPaint()">'+months.map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+fMon(x)+'</option>'; }).join('')+'</select></div>';
+  h+='<div class="fh-tiles"><div><small>Income (actual / planned)</small><b>'+fm(tot.actual_income)+'</b><span>of '+fm(tot.budgeted_income)+'</span></div><div><small>Spent (actual / planned)</small><b>'+fm(tot.actual_expenses)+'</b><span>of '+fm(tot.budgeted_expenses)+'</span></div><div><small>Rolled over into this month</small><b class="'+fCls(tot.expense_rollover)+'">'+fm(tot.expense_rollover)+'</b><span>categories with rollover on</span></div><div><small>Goals set aside</small><b>'+fm(tot.goal_contributions)+'</b><span>unallocated '+fm(tot.unallocated)+'</span></div></div>';
+  var groups={}; rows.filter(function(r){ return !r.is_group_budget&&r.category_type==='expense'||(r.is_group_budget&&r.category_type==='expense'); }).forEach(function(r){ (groups[r.category_group]=groups[r.category_group]||[]).push(r); });
+  var inc=rows.filter(function(r){ return r.category_type==='income'; });
+  var sect=function(name,list){ var pl=0,ac=0; list.forEach(function(r){ pl+=r.budget_amount||0; ac+=r.actual_amount||0; });
+    return '<div class="fh-gh"><b>'+esc(name)+'</b><span>'+fm(ac)+' of '+fm(pl)+'</span></div>'+list.sort(function(a,c){ return (c.actual_amount||0)-(a.actual_amount||0); }).map(function(r){ var left=(r.budget_amount||0)-(r.actual_amount||0), over=left<0;
+      return '<div class="fh-brow"><span class="fh-bn">'+esc(r.category)+(ix.catRoll[r.category]?' <span class="fh-tag" title="Unused money rolls into next month">rollover</span>':'')+'</span>'+finBar(r.budget_amount?(r.actual_amount||0)/r.budget_amount:(r.actual_amount?1:0),over?'var(--rose)':'var(--emerald)')+'<span class="fh-bv">'+fm(r.actual_amount)+' / '+fm(r.budget_amount)+'</span><span class="fh-bl '+(over?'fh-dn':'fh-up')+'">'+(over?fm(-left)+' over':fm(left)+' left')+'</span></div>'; }).join(''); };
+  Object.keys(groups).sort().forEach(function(g){ h+=sect(g,groups[g]); });
+  if(inc.length) h+=sect('Income',inc);
+  h+='<div class="foot foot-dim" style="margin-top:10px">Budget amounts are changed in Monarch for now (Atlas can read them but Monarch does not let it set them). Rollover and “left” update here as soon as Monarch does.</div>';
+  return h;
+}
+/* ---- Cash flow ---- */
+function finCash(){
+  var d=FIN.d, ix=finIdx(), rows=(d.cashflow&&d.cashflow.data)||[], by={};
+  rows.forEach(function(r){ var o=by[r.month]=by[r.month]||{i:0,e:0,cats:{}}, ty=ix.catType[r.entity_name]; if(ty==='transfer') return; if(ty==='income'){ o.i+=r.amount; } else { o.e-=r.amount; o.cats[r.entity_name]=(o.cats[r.entity_name]||0)-r.amount; } });
+  var ms=Object.keys(by).sort(), cm=FIN.month&&by[FIN.month]?FIN.month:ms[ms.length-1];
+  var h='<div class="fh-card2"><h3>Money in and out, by month</h3>'+finBars(ms.slice(-18).map(function(m){ return [fMon(m),by[m].i,by[m].e]; }),600,170)+'</div>';
+  var net=ms.slice(-12).reduce(function(s,m){ return s+by[m].i-by[m].e; },0), inc12=ms.slice(-12).reduce(function(s,m){ return s+by[m].i; },0);
+  h+='<div class="fh-tiles"><div><small>Last 12 months in</small><b>'+fm(inc12)+'</b></div><div><small>Saved</small><b class="'+fCls(net)+'">'+fmS(net)+'</b></div><div><small>Savings rate</small><b>'+(inc12?Math.round(net/inc12*100):0)+'%</b></div></div>';
+  h+='<div class="fh-bar2"><select class="fh-in" onchange="FIN.month=this.value;finPaint()">'+ms.slice().reverse().map(function(x){ return '<option value="'+x+'"'+(x===cm?' selected':'')+'>'+fMon(x)+'</option>'; }).join('')+'</select></div>';
+  var o=by[cm]||{i:0,e:0,cats:{}}, cs=Object.keys(o.cats).map(function(k){ return [k,o.cats[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,25), mx=cs.length?cs[0][1]:1;
+  h+='<div class="fh-gh"><b>Where '+fMon(cm)+' went</b><span>in '+fm(o.i)+' · out '+fm(o.e)+' · net '+fmS(o.i-o.e)+'</span></div>'+cs.map(function(c){ return '<div class="fh-brow"><span class="fh-bn">'+esc(c[0])+'</span>'+finBar(c[1]/mx,'var(--amber,#f59e0b)')+'<span class="fh-bv">'+fm(c[1])+'</span></div>'; }).join('');
+  return h;
+}
+/* ---- Recurring ---- */
+function finRec(){
+  var r=FIN.d.recurring||{}, per={weekly:52/12,biweekly:26/12,twice_a_month:2,monthly:1,quarterly:1/3,semiyearly:1/6,yearly:1/12}, mo=0;
+  var bucket=function(title,key,sgn){ var list=((r[key]||{}).recurring_transaction_streams||[]).slice().sort(function(a,b){ return String(a.next_forecasted_date||'9')<String(b.next_forecasted_date||'9')?-1:1; }); if(!list.length) return '';
+    var sum=0; list.forEach(function(s){ sum+=Math.abs(s.amount||0)*(per[String(s.frequency).replace(/[- ]/g,'_')]||1); });
+    return '<div class="fh-gh"><b>'+title+'</b><span>about '+fm(sum)+' a month</span></div>'+list.map(function(s){ return '<div class="fh-brow"><span class="fh-bn">'+esc(s.name||s.merchant)+'<small> '+esc(s.frequency||'')+' · '+esc(s.category||'')+'</small></span><span class="fh-bv">next '+esc(s.next_forecasted_date?fDay(s.next_forecasted_date):'—')+'</span><span class="fh-bl '+(s.amount>0?'fh-up':'')+'">'+fm(Math.abs(s.amount||0),1)+'</span></div>'; }).join(''); };
+  return bucket('Paychecks and income','recurring_income_streams')+bucket('Bills and subscriptions','recurring_expense_streams')+bucket('Credit card payments','recurring_credit_card_streams')+bucket('Transfers','recurring_transfer_streams')||'<div class="empty">No recurring items found.</div>';
+}
+/* ---- Accounts ---- */
+function finAccts(){
+  var a=FIN.d.accounts||{}, list=a.accounts||[], by={}; list.forEach(function(x){ (by[x.type]=by[x.type]||[]).push(x); });
+  var h='<div class="fh-tiles"><div><small>Net worth</small><b>'+fm(a.total_balance)+'</b></div><div><small>Assets</small><b class="fh-up">'+fm(a.total_asset_balance)+'</b></div><div><small>Debts</small><b class="fh-dn">'+fm(a.total_liabilities_balance)+'</b></div></div>';
+  Object.keys(by).sort().forEach(function(t){ var tot=by[t].reduce(function(s,x){ return s+x.balance; },0);
+    h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl '+fCls(x.balance)+'">'+fm(x.balance,1)+'</span></div>'; }).join(''); });
+  return h;
+}
+function finNw(){
+  var n=(FIN.d.networth||{}).snapshots||[]; if(!n.length) return '<div class="empty">No history yet.</div>';
+  var last=n[n.length-1], yr=n.filter(function(s){ return s.date<=new Date(Date.now()-365*86400000).toISOString().slice(0,10); }).pop()||n[0];
+  return '<div class="fh-tiles"><div><small>Net worth</small><b>'+fm(last.net_worth)+'</b></div><div><small>Past year</small><b class="'+fCls(last.net_worth-yr.net_worth)+'">'+fmS(last.net_worth-yr.net_worth)+'</b></div><div><small>Assets</small><b>'+fm(last.assets_balance)+'</b></div><div><small>Debts</small><b>'+fm(last.liabilities_balance)+'</b></div></div>'
+    +'<div class="fh-card2"><h3>Net worth over time</h3>'+finLine(n.map(function(s){ return [fMon(s.date),s.net_worth]; }),600,170,'var(--emerald)')+'</div>'
+    +'<div class="fh-card2"><h3>Assets</h3>'+finLine(n.map(function(s){ return [fMon(s.date),s.assets_balance]; }),600,120,'var(--cyan,#22d3ee)')+'</div>'
+    +'<div class="fh-card2"><h3>Debts</h3>'+finLine(n.map(function(s){ return [fMon(s.date),Math.abs(s.liabilities_balance)]; }),600,120,'var(--rose)')+'</div>';
+}
+/* ---- Investments ---- */
+function finInv(){
+  var hs=((FIN.d.investments||{}).investments||[]).slice().sort(function(a,b){ return b.value-a.value; }), tv=0,ch=0; hs.forEach(function(x){ tv+=x.value; ch+=x.variation_dollars||0; });
+  var al=((FIN.d.allocation||{}).allocation||[]);
+  var h='<div class="fh-tiles"><div><small>Invested</small><b>'+fm(tv)+'</b></div><div><small>Gain / loss shown</small><b class="'+fCls(ch)+'">'+fmS(ch)+'</b></div><div><small>Holdings</small><b>'+hs.length+'</b></div></div>';
+  if(al.length) h+='<div class="fh-gh"><b>Allocation</b></div>'+al.map(function(a){ return '<div class="fh-brow"><span class="fh-bn">'+esc(a.type_display||a.type)+'</span>'+finBar(parseFloat(a.allocation_percent)/100)+'<span class="fh-bv">'+parseFloat(a.allocation_percent).toFixed(1)+'%</span><span class="fh-bl">'+fm(parseFloat(a.total_value))+'</span></div>'; }).join('');
+  h+='<div class="fh-gh"><b>Holdings</b></div>'+hs.map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.ticker)+'<small> '+esc((x.account_holdings||[]).map(function(a){ return a.account_name; }).join(', '))+' · '+(+x.quantity).toLocaleString('en-US',{maximumFractionDigits:4})+' @ '+fm(x.price,2)+'</small></span><span class="fh-bv '+fCls(x.variation_percent)+'">'+(x.variation_percent>0?'+':'')+(x.variation_percent||0)+'%</span><span class="fh-bl">'+fm(x.value)+'</span></div>'; }).join('');
+  return h;
+}
+function finGoals(){
+  var g=(FIN.d.goals||{}).goals||[]; if(!g.length) return '<div class="empty">No goals set up in Monarch.</div>';
+  return g.map(function(x){ var p=x.target_amount?x.current_amount/x.target_amount:0;
+    return '<div class="fh-card2"><div class="fh-gh"><b>'+esc(x.name)+'</b><span>'+fm(x.current_amount)+' of '+fm(x.target_amount)+'</span></div>'+finBar(p)+'<div class="foot foot-dim">'+Math.round(p*100)+'% · '+(x.target_date?'target '+esc(fMon(x.target_date))+' · ':'')+(x.forecasted_completion_date?'on pace for '+esc(fMon(x.forecasted_completion_date))+' · ':'')+esc(x.status||'')+(x.current_month_planned_contribution?' · plan '+fm(x.current_month_planned_contribution)+' this month':'')+'</div></div>'; }).join('');
+}
+function finCredit(){
+  var s=((FIN.d.credit||{}).snapshots||[]).slice().sort(function(a,b){ return a.reported_date<b.reported_date?-1:1; }); if(!s.length) return '<div class="empty">No credit score connected in Monarch.</div>';
+  var last=s[s.length-1], prev=s[s.length-2];
+  return '<div class="fh-tiles"><div><small>Latest score</small><b>'+last.score+'</b><span>'+esc(last.score_category||'')+' · '+esc(last.reported_date)+'</span></div>'+(prev?'<div><small>Change</small><b class="'+fCls(last.score-prev.score)+'">'+(last.score-prev.score>0?'+':'')+(last.score-prev.score)+'</b><span>since last reading</span></div>':'')+'</div>'
+    +'<div class="fh-card2"><h3>Score history</h3>'+finLine(s.map(function(x){ return [fMon(x.reported_date),x.score]; }),600,150,'var(--gold,#d4a017)')+'</div>'
+    +((last.factors||[]).length?'<div class="fh-gh"><b>What is affecting it</b></div><ul class="fh-ul">'+last.factors.map(function(f){ return '<li>'+esc(f.description||f)+'</li>'; }).join('')+'</ul>':'');
+}
+/* ---- Rules, tags, merchants ---- */
+function finRuleText(r){
+  var c=r.criteria||{}, a=r.actions||{}, w=[];
+  if(c.merchant_names_legacy&&c.merchant_names_legacy.length) w.push('merchant contains '+c.merchant_names_legacy.join(' / ')); if(c.merchant_names&&c.merchant_names.length) w.push('merchant is '+c.merchant_names.join(' / '));
+  if(c.category_names&&c.category_names.length) w.push('category '+c.category_names.join(' / ')); if(c.account_names&&c.account_names.length) w.push('account '+c.account_names.join(' / '));
+  if(c.amount&&c.amount.operator) w.push('amount '+(c.amount.is_expense?'spent ':'received ')+({gt:'over',lt:'under',eq:'exactly',between:'between'}[c.amount.operator]||c.amount.operator)+' '+(c.amount.value_range?c.amount.value_range.join('–'):c.amount.value));
+  var d=[]; if(a.set_category_name) d.push('category → '+a.set_category_name); if(a.set_merchant_name) d.push('rename → '+a.set_merchant_name); if(a.add_tag_names&&a.add_tag_names.length) d.push('add tag '+a.add_tag_names.join(', ')); if(a.set_hide_from_reports) d.push('hide'); if(a.review_status||a.mark_as_reviewed) d.push('mark reviewed'); if(a.set_notes) d.push('note: '+a.set_notes);
+  return (w.length?w.join(' and '):'any transaction')+'  ⟶  '+(d.length?d.join(', '):'(other change)');
+}
+function finRules(){
+  var rs=((FIN.d.rules||{}).rules||[]), q=FIN.rq.toLowerCase(), ix=finIdx(), shown=rs.filter(function(r){ return !q||(finRuleText(r)+(r.name||'')).toLowerCase().indexOf(q)>=0; });
+  var h='<div class="fh-bar2"><input class="fh-in" placeholder="Search '+rs.length+' rules" value="'+esc(FIN.rq)+'" oninput="FIN.rq=this.value;finPaintKeepR()" id="finRq"></div>';
+  h+='<div class="fh-card2"><h3>New rule</h3><div class="fh-bar2"><input class="fh-in" id="nr-m" placeholder="Merchant name contains…"><select class="fh-in" id="nr-c">'+ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join('')+'</select><button class="ebtn pri" onclick="finNewRule()">Create rule</button></div><div class="foot foot-dim">New rules apply to future transactions. Use “Use this category for all…” on a transaction to fix past ones.</div></div>';
+  h+='<div class="fh-gh"><b>Rules</b><span>'+shown.length+'</span></div>'+shown.slice(0,150).map(function(r){ return '<div class="fh-brow"><span class="fh-bn">'+esc(finRuleText(r))+'</span></div>'; }).join('');
+  var tg=((FIN.d.tags||{}).tags||[]); h+='<div class="fh-gh"><b>Tags</b></div><div class="fh-chips">'+tg.map(function(t){ return '<span class="fh-tag">#'+esc(t.name)+' · '+t.transaction_count+'</span>'; }).join('')+'</div>';
+  var mr=((FIN.d.merchants||{}).merchants||[]).slice(0,40); h+='<div class="fh-gh"><b>Top merchants</b></div><div class="fh-chips">'+mr.map(function(t){ return '<span class="fh-tag">'+esc(t.name)+' · '+t.transaction_count+'</span>'; }).join('')+'</div>';
+  return h;
+}
+function finPaintKeepR(){ var pos=($('finRq')||{}).selectionStart; finPaint(); var q=$('finRq'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){} } }
+function finNewRule(){ var m=$('nr-m').value.trim(), c=$('nr-c').value; if(!m){ finSay('Type the merchant name first.'); return; }
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[m],set_category_id:c}}).then(function(r){ finSay(r&&r.ok?'Rule created in Monarch ✓':'Not saved: '+((r&&r.error)||'try again')); }); }
+/* ---- "Switch off Monarch" guide (steps tick off and are remembered here and on Atlas) ---- */
+var FIN_STEPS=[
+ ['acct','1. Create your Plaid account','Go to dashboard.plaid.com and sign up with your email. Plaid is the service that lets Atlas read your banks directly. It is the same plumbing Monarch uses.'],
+ ['terms','2. Accept the terms and pick the Trial plan','Accept the developer terms. Choose the Trial plan (free, enough for your own accounts). Turn on only read-only products: Transactions, Balances and Investments. Do not turn on anything that moves money.'],
+ ['keys','3. Give Atlas the keys (not this page)','Plaid shows a client ID and a secret. Tell Atlas “Plaid keys are ready” and it will give you a private spot to paste them. Never type them into this page, an email or a text.'],
+ ['chase','4a. Connect Chase','Atlas sends a one-time connect link. Plaid opens Chase’s own sign-in screen; you sign in there and pick accounts. Atlas never sees your bank password. If Plaid says Chase needs approval, answer its short form with “personal finances for myself” and wait; use the SimpleFIN backup below meanwhile.'],
+ ['cap1','4b. Connect Capital One','Same thing: connect link, Capital One’s own sign-in, pick accounts.'],
+ ['amex','4c. Connect Amex','Same thing for Amex.'],
+ ['robinhood','4d. Connect Robinhood','Same thing for Robinhood. This brings in your holdings so Investments keeps working.'],
+ ['others','4e. Connect everything else','Any remaining bank, credit union, loan or brokerage Monarch shows today. Atlas lists what is still missing against your Monarch accounts so nothing is forgotten.'],
+ ['auto','5. Let Atlas do the rest (nothing for you to do)','Atlas pulls balances and transactions every night into its own database, runs your Monarch rules and categories on new ones, flags what needs review, and keeps this Finances tab current. Your history from Monarch stays here.'],
+ ['side','6. Run both side by side for 60 days','Keep Monarch paid and running. Atlas compares the two every week: account balances, transaction counts and spending by category. The day count starts when you tick step 5.'],
+ ['match','7. Check the comparison is clean','At the end of the 60 days, the weekly comparison should show matching balances and nearly all transactions. Atlas will tell you in one line when it does. If anything is off, stay on Monarch and Atlas fixes the gap first.'],
+ ['backup','8. Save a last backup from Monarch','In Monarch, export all transactions and balances once as a safety copy. Atlas already holds its own copy; this is belt and suspenders.'],
+ ['cancel','9. Cancel Monarch','Only now. Monarch → Settings → Subscription → Cancel. Once you cancel, the live copy of Monarch stops updating; Finances keeps running on Plaid.']];
+function finGuideState(){ var s={}; try{ s=JSON.parse(localStorage.getItem('lifeos_fin_steps')||'{}'); }catch(e){} var g=(FIN.d&&FIN.d.guide)||{}; for(var k in g) if(!(k in s)) s[k]=g[k]; return s; }
+function finGuideOpen(){
+  var s=finGuideState(), done=FIN_STEPS.filter(function(x){ return s[x[0]]; }).length, side=s.auto, days=side?Math.floor((Date.now()-side)/86400000):0;
+  $('modalSheet').innerHTML='<button class="mclose" onclick="closeModal()" aria-label="Close">×</button><div class="mhead"><h2>Switch off Monarch</h2></div>'
+    +'<p style="color:var(--text-muted);font-size:14px">A step-by-step plan to connect your banks directly through Plaid (read-only) so you can cancel Monarch safely. '+done+' of '+FIN_STEPS.length+' steps done.</p>'+finBar(done/FIN_STEPS.length)
+    +(side?'<div class="fh-msg">Side-by-side check: day '+Math.min(days,60)+' of 60'+(days>=60?' — time to compare and decide (steps 7–9).':'.')+'</div>':'')
+    +FIN_STEPS.map(function(x){ return '<label class="fh-step'+(s[x[0]]?' done':'')+'"><input type="checkbox"'+(s[x[0]]?' checked':'')+' onchange="finGuideTick(\''+x[0]+'\',this.checked)"><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></label>'; }).join('')
+    +'<div class="fh-gh"><b>Backup plans</b></div><div class="fh-step plain"><span><b>If Plaid can’t reach a bank: SimpleFIN Bridge</b><small>A small paid service (about $15 a year) that connects to many banks read-only. Atlas can read from it the same way. Use it only for the banks Plaid won’t connect.</small></span></div>'
+    +'<div class="fh-step plain"><span><b>Last resort: CSV downloads</b><small>Download the bank’s transaction file and drop it on Atlas. Works for any bank, just not automatic.</small></span></div>'
+    +'<p class="foot foot-dim">Don’t cancel Monarch before step 7 is clean: this tab runs on Monarch’s data until Plaid is feeding it. Never put keys, passwords or account numbers on this page.</p>';
+  $('modal').classList.remove('hidden');
+}
+function finGuideTick(step,on){
+  var s=finGuideState(); if(on) s[step]=Date.now(); else delete s[step]; try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(s)); }catch(e){}
+  if(FIN.d) FIN.d.guide=s; finPost({action:'guide',step:step,done:!!on}); finGuideOpen();
+}
+function finHub(){
+  if(ROLE==='chelsea') return ''; finKick();
+  return '<div class="fh-wrap">'+card('Finances','Everything you had in Monarch: transactions, budget, cash flow, recurring, accounts, net worth, investments, goals, credit and rules.','<div class="fh-ctl"><button class="ebtn pri" onclick="finGuideOpen()">Switch off Monarch →</button><span class="foot foot-dim">Step-by-step plan to connect banks directly (Plaid) and cancel Monarch safely.</span></div><div id="finBody">'+finBody()+'</div>','--emerald')+'</div><div style="height:22px"></div>';
 }
 /* ============================================================
    Trading Desk (Dec 20 2026): Luke + the four paper traders, live from Atlas (read-only; paper money only).
