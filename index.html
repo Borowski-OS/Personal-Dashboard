@@ -1449,7 +1449,7 @@
   .ml-late { display:inline-block; font-size:11.5px; font-weight:600; color:var(--amber); background:rgba(220,179,94,.1); border-radius:20px; padding:0 8px; line-height:19px; vertical-align:1px; }
   .ml-brief-r { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:11px; }
   .ml-chip { appearance:none; font:500 12.5px Montserrat,sans-serif; color:var(--text-muted); background:var(--card-2); border:1px solid var(--card-border); border-radius:999px; padding:5px 11px; cursor:pointer; min-height:30px; }
-  .ml-chip b { color:#eef1f6; font-weight:650; margin-right:2px; } .ml-chip:hover { border-color:var(--card-border-2); color:var(--text); }
+  .ml-chip b { color:var(--text); font-weight:650; margin-right:2px; } .ml-chip:hover { border-color:var(--card-border-2); color:var(--text); }
   .ml-chip.hot { border-color:rgba(220,179,94,.45); } .ml-chip.hot b { color:var(--amber); } .ml-chip.zero { opacity:.55; }
   .ml-health { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); margin-left:auto; cursor:pointer; white-space:nowrap; }
   .ml-health i { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 6px rgba(107,196,138,.6); } .ml-health.warn i { background:var(--amber); box-shadow:0 0 6px rgba(220,179,94,.6); }
@@ -1482,12 +1482,19 @@
   .ml-row.is-sent { opacity:.62; }
   .ml-main { flex:1 1 320px; min-width:0; }
   .ml-top { display:flex; align-items:baseline; gap:8px; min-width:0; }
-  .ml-from { font-size:14px; font-weight:600; color:#e6e9ee; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ml-from { font-size:14px; font-weight:600; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ml-acct { flex:0 0 auto; font-size:10.5px; font-weight:600; letter-spacing:.02em; color:var(--text-dim); border:1px solid var(--card-border-2); border-radius:20px; padding:0 7px; line-height:17px; }
   .ml-age { margin-left:auto; flex:0 0 auto; padding-left:6px; font-size:12px; color:var(--text-dim); }
   .ml-subj { margin-top:2px; font-size:13.5px; color:var(--text); overflow-wrap:anywhere; }
   .ml-subj .tag { margin-right:6px; font-size:10.5px; padding:1px 7px; vertical-align:1px; }
   .ml-sum { margin-top:3px; font-size:13px; line-height:1.45; color:var(--text-muted); overflow-wrap:anywhere; }
+  .ml-vd { flex:0 0 auto; font-size:10.5px; font-weight:700; border-radius:20px; padding:0 8px; line-height:17px; border:1px solid var(--card-border-2); color:var(--text-dim); }
+  .ml-vd.vd-needs { color:#b4501c; border-color:rgba(217,119,6,.5); background:rgba(217,119,6,.10); }
+  .ml-vd.vd-waiting { color:#1d6fa5; border-color:rgba(37,99,235,.4); background:rgba(37,99,235,.08); }
+  .ml-vd.vd-done { color:#2f855a; border-color:rgba(47,133,90,.45); background:rgba(47,133,90,.09); }
+  .ml-replied, .ml-again { flex:0 0 auto; font-size:10.5px; font-weight:600; line-height:17px; color:#2f855a; }
+  .ml-again { color:#b4501c; }
+  .ml-asm { margin-top:3px; font-size:12px; font-weight:600; color:var(--text-muted); overflow-wrap:anywhere; }
   .ml-why { margin-top:3px; font-size:11.5px; color:var(--text-dim); overflow-wrap:anywhere; }
   .ml-acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex:0 1 auto; max-width:100%; }
   .ml-acts .ebtn { padding:5px 10px; font-size:12.5px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; min-height:30px; }
@@ -2108,6 +2115,9 @@
   html[data-theme="dark"] .tag, html[data-theme="dark"] .chip, html[data-theme="dark"] .at-pill, html[data-theme="dark"] .fh-tag, html[data-theme="dark"] .fh-pill { background:#223047; color:var(--text-muted); }
   html[data-theme="dark"] .tag.wants, html[data-theme="dark"] .fh-ic, html[data-theme="dark"] .deck-gauges .bchip-i { background:rgba(255,122,66,.16) !important; }
   html[data-theme="dark"] .tag.planning { background:rgba(163,151,255,.15); }
+  html[data-theme="dark"] .ml-vd.vd-needs, html[data-theme="dark"] .ml-again { color:#ffa36b; }
+  html[data-theme="dark"] .ml-vd.vd-waiting { color:#8ec5f5; }
+  html[data-theme="dark"] .ml-vd.vd-done, html[data-theme="dark"] .ml-replied { color:#6fd29a; }
   html[data-theme="dark"] .at-pill.crit { color:#fff; background:var(--red); }
   html[data-theme="dark"] .fh-row, html[data-theme="dark"] .fh-brow, html[data-theme="dark"] table.tbl td { border-bottom-color:var(--card-border); }
   html[data-theme="dark"] .fh-r1:hover, html[data-theme="dark"] .palrow:hover, html[data-theme="dark"] .palrow.sel { background:var(--dk-hover); }
@@ -8241,7 +8251,7 @@ function mailLoad(force){
     MAIL.loading=false;
     if(MAIL.acts || started<MAIL.actAt){ if(MAIL.acts) MAIL.wantLoad=true; else mailLoad(force); return; }   // a Done/Teach/Send landed meanwhile: this copy may predate it
     var prev=MAIL.data;
-    if(r&&r.ok){ (r.items||[]).forEach(function(x){ if(x && x.Category==='spam') x.Category='junk'; }); MAIL.data=r; MAIL.at=Date.now(); MAIL.err=''; try{ mailBadge(); if(prev) mailHeadsUp(prev, r); }catch(e){ console.error('mail heads-up', e); } } else MAIL.err=mailErr(r);
+    if(r&&r.ok){ (r.items||[]).forEach(function(x){ if(x && x.Category==='spam') x.Category='junk'; }); MAIL.data=r; MAIL.at=Date.now(); MAIL.err=''; if(Date.now()-MS.tried>9e4) msLoad(); try{ mailBadge(); if(prev) mailHeadsUp(prev, r); }catch(e){ console.error('mail heads-up', e); } } else MAIL.err=mailErr(r);
     mailRepaint();
     if(force && !(r&&r.ok)) toast('Couldn’t check mail — '+MAIL.err);
   });
@@ -8358,8 +8368,30 @@ function mailLink(x){ var u=String(x.Link||''); if(/^https:\/\/mail\.google\.com
 function mailById(id){ return ((MAIL.data&&MAIL.data.items)||[]).filter(function(x){ return x.Id===id; })[0]; }
 function mailItem(el){ var r=el&&el.closest&&el.closest('[data-id]'); return r?mailById(r.getAttribute('data-id')):null; }
 function mailThread(x){ var route=x.Via||x.Account; return MAIL.data.items.filter(function(y){ return y===x || (x.ThreadId && y.ThreadId===x.ThreadId && (y.Via||y.Account)===route); }); }
-function mailOpen(x){ return !/^(done|sent)$/i.test(String(x.Status||'')); }
-function mailWaiting(x){ return !/^(done|sent|sending)$/i.test(String(x.Status||'')); }   // still on Brad (a queued send isn't)
+/* Reply detection + needs-me verdicts (Dec 26 2026). Atlas reads Brad's Sent mail and every thread (any client, any inbox it can reach),
+   decides per email: Needs reply / Waiting on them / FYI / Done, and pushes the answer to the Cloudflare relay as the 'mailstate' feed (no
+   mail text stored here; the page reads it like Finances does). An email Brad already answered drops off the needs-attention lists and
+   shows under "You replied"; if they write again after his reply it comes back with a note. Old or missing feed = the page behaves as before. */
+var MS={d:null, tried:0, loading:false, keep:(function(){ try{ return JSON.parse(localStorage.getItem('lifeos_ms_keep')||'{}')||{}; }catch(e){ return {}; } })()};
+function msLoad(){
+  if(MS.loading || ROLE==='chelsea' || !sessionStorage.getItem(SS_PW)) return; MS.loading=true; MS.tried=Date.now();
+  var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },20000):0;
+  fetch(ATLAS_URL+'/mailstate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl?ctl.signal:undefined,cache:'no-store'})
+    .then(function(r){ clearTimeout(tm); return r.json(); })
+    .then(function(r){ MS.loading=false; if(r&&r.ok&&r.items){ MS.d=r; try{ mailBadge(); }catch(e){} mailRepaint(); } })
+    .catch(function(){ MS.loading=false; });
+}
+function msFresh(){ return !!(MS.d && Date.now()-(Number(MS.d.at)||0)<6*36e5); }   // an old copy (Atlas down for hours) is ignored, not trusted
+function msOf(x){ return msFresh() && MS.d.items ? MS.d.items[x.Id]||null : null; }
+function msHandled(x){ var v=msOf(x); return !!(v && (v.s==='done'||v.s==='waiting') && (x.Category==='reply'||x.Category==='important') && !MS.keep[x.Id] && !/^(done|sent|sending)$/i.test(String(x.Status||''))); }
+function msKeep(el){ var x=mailItem(el); if(!x) return; MS.keep[x.Id]=Date.now(); try{ localStorage.setItem('lifeos_ms_keep', JSON.stringify(MS.keep)); }catch(e){} try{ mailBadge(); }catch(e){} mailRepaint(); }
+function msDay(t){ return t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''; }
+var MS_LBL={needs:'Needs reply', waiting:'Waiting on them', fyi:'FYI', done:'Done'};
+function msChip(x){ var v=msOf(x); if(!v) return ''; var s=MS.keep[x.Id]&&v.s!=='needs'?'needs':v.s;
+  return '<span class="ml-vd vd-'+s+'">'+MS_LBL[s]+'</span>'+(v.r?'<span class="ml-replied" title="You answered this thread">You replied '+esc(msDay(v.r))+'</span>':'')+(v.re&&s==='needs'?'<span class="ml-again" title="They wrote again after your reply">They answered again '+esc(msDay(v.re))+'</span>':''); }
+function msWhy(x){ var v=msOf(x); return v&&v.w?'<div class="ml-asm">'+esc(v.w)+'</div>':''; }
+function mailOpen(x){ return !/^(done|sent)$/i.test(String(x.Status||'')) && !msHandled(x); }
+function mailWaiting(x){ return !/^(done|sent|sending)$/i.test(String(x.Status||'')) && !msHandled(x); }   // still on Brad (a queued send isn't)
 function mailRecent(x, days){ return Date.now()-mailT(x.Date)<=days*864e5; }
 /* order and age always come from when the email ARRIVED (Date), never from when Life OS last touched it (Updated): a re-sorted or
    moved-back email keeps its real age. Over a week old = stale: listed after this week's mail, never "Urgent", never "Start with" */
@@ -8379,12 +8411,14 @@ function mailRow(x, kind){
   if(weed) acts+='<button class="ebtn" onclick="mailNotJunk(this)">Not junk</button>';
   if(link) acts+='<a class="ebtn" href="'+esc(link)+'"'+(/^message:/.test(link)?' title="Opens in Mail on your Mac"':' target="_blank" rel="noopener"')+'>Open ↗</a>';
   if(!weed && st!=='sent') acts+='<button class="ebtn" onclick="mailDone(this)" aria-label="Mark done">Done ✓</button>';
+  if(kind==='replied') acts='<button class="ebtn" onclick="msKeep(this)" title="Put it back on your needs-reply list">Still needs me</button>'+acts;
   acts+='<button class="ebtn" onclick="mailTeach(this)" aria-haspopup="menu" aria-label="Teach: sort this email">Teach ▾</button>';
   return '<div class="ml-row'+(st==='sent'?' is-sent':'')+'" data-id="'+esc(x.Id)+'" tabindex="-1"><div class="ml-main">'
-    +'<div class="ml-top"><span class="ml-from" title="'+esc(em)+'">'+esc(mailName(x.From))+'</span>'+mailChip(x)+'<span class="ml-age'+(kind==='reply' && mailWaiting(x) && Date.now()-mailT(x.Date)>48*36e5?' late':'')+'" title="'+esc(mailWhen(x.Date))+'">'+esc(mailAge(x.Date))+'</span></div>'
+    +'<div class="ml-top"><span class="ml-from" title="'+esc(em)+'">'+esc(mailName(x.From))+'</span>'+mailChip(x)+(weed||kind==='fyi'?'':msChip(x))+'<span class="ml-age'+(kind==='reply' && mailWaiting(x) && Date.now()-mailT(x.Date)>48*36e5?' late':'')+'" title="'+esc(mailWhen(x.Date))+'">'+esc(mailAge(x.Date))+'</span></div>'
     +'<div class="ml-subj">'+tags+esc(x.Subject||'(no subject)')+'</div>'
     +((has(x.Summary)||has(x.Snippet))?'<div class="ml-sum">'+esc(has(x.Summary)?x.Summary:x.Snippet)+'</div>':'')
-    +(has(x.Why)&&kind!=='fyi'?'<div class="ml-why">'+esc(x.Why)+'</div>':'')
+    +(weed||kind==='fyi'?'':msWhy(x))
+    +(has(x.Why)&&kind!=='fyi'&&!(msOf(x)&&!weed)?'<div class="ml-why">'+esc(x.Why)+'</div>':'')
     +'</div><div class="ml-acts">'+acts+'</div></div>';
 }
 function mailList(list, kind, max, uiKey, noun){
@@ -8496,6 +8530,7 @@ function renderMail(){
   var junk=items.filter(function(x){ return (x.Category==='junk'||x.Category==='spam') && x.Status!=='done' && mailRecent(x,7); });
   var nReply=reply.filter(mailWaiting).length, urgent=reply.filter(function(x){ return mailWaiting(x) && Number(x.Priority)===1 && !mailStale(x); }).length;
   var ck=mailChecked();   // when the agents last checked the inboxes (MailAccounts LastSync)
+  var handled=items.filter(function(x){ return msHandled(x) && mailRecent(x,14); }).sort(function(a,b){ return mailT(b.Date)-mailT(a.Date); });
   var weed=unimp.concat(junk), none=!on.length;   // Weeded out = Unimportant + Spam / Junk
   // Brief bar: one plain sentence on what to do first, compact counts (tap to jump), inbox health, and the triage button.
   // Replaced the four big stat tiles (Oct 2026): same numbers in a third of the height.
@@ -8525,9 +8560,10 @@ function renderMail(){
   var meta='';
   var none=!on.length;
   var replyCard=mailCard('mlReply','Needs a reply','Most urgent first. Draft reply writes it in your voice; nothing sends until you say so.',
-    reply.length?mailList(reply,'reply'):'<div class="empty">'+(none?'Connect an inbox below and new mail shows up here within about 10 minutes.':'No one is waiting on a reply.')+'</div>');
+    reply.length?mailList(reply,'reply'):'<div class="empty">'+(none?'Connect an inbox below and new mail shows up here within about 10 minutes.':'No one is waiting on a reply.'+(handled.length?' '+handled.length+' you already answered are under “You replied”.':''))+'</div>');
   var impCard=mailCard('mlImp','Worth knowing','No reply needed: bills, appointments, flight school, family, church, money.',
     imp.length?mailList(imp,'imp',12,'imp','emails'):'<div class="empty">Nothing important waiting.</div>');
+  var doneCard=handled.length?mailCard('mlReplied','You replied','Already answered, so they are off your list. If they write again it comes back. Last 14 days.','<details class="ml-fold"'+(MAIL.ui.repliedOpen?' open':'')+' ontoggle="MAIL.ui.repliedOpen=this.open"><summary><b>'+handled.length+'</b> handled <span style="color:var(--text-dim)">· '+handled.filter(function(x){ return msOf(x).s==='waiting'; }).length+' waiting on them</span></summary>'+mailList(handled,'replied',8,'replied','emails')+'</details>'):'';
   var fyiCard=mailCard('mlFyi','FYI','Receipts and routine notices, filed under Life OS/FYI. Last 7 days.',
     fyi.length?'<details class="ml-fold"'+(MAIL.ui.fyi?' open':'')+' ontoggle="MAIL.ui.fyi=this.open"><summary>'+fyi.length+' email'+(fyi.length===1?'':'s')+' this week</summary>'+mailList(fyi,'fyi',40,'fyiAll','emails')+'</details>'
       :'<div class="empty">No FYI mail this week.</div>');
@@ -8545,7 +8581,7 @@ function renderMail(){
       hits.length?'<div class="ml-list">'+hits.slice(0,60).map(function(x){ return mailRow(x, kindOf[x.Category]||'fyi'); }).join('')+'</div>':'<div class="empty">Nothing matches. Older mail isn’t loaded here — search it in Mail or Gmail.</div>')+'</div>';
   }
   return tiles+meta+mailOutbox(d)
-    +'<div class="ml-stack">'+(none||cold?connect:'')+(reply.length||none?replyCard:'')+(imp.length||none?impCard:'')+fyiCard+weedCard+(none?mailTeachCard(d):'')+'</div>'
+    +'<div class="ml-stack">'+(none||cold?connect:'')+(reply.length||none?replyCard:'')+(imp.length||none?impCard:'')+doneCard+fyiCard+weedCard+(none?mailTeachCard(d):'')+'</div>'
     +(none?'':moreDrawer('mail', cold?mailTeachCard(d):'<div class="grid cols-2">'+mailTeachCard(d)+connect+'</div>', 'More on Mail'));   // Teach + Connect: set-up, one tap away (up front until an inbox is connected)
 }
 /* queued sends (reply / compose) and Gmail moves the agents haven't picked up yet */
