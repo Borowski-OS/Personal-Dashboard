@@ -394,6 +394,17 @@
   .fh-tab{flex:none;border:1px solid var(--card-border);background:transparent;color:var(--text-muted);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
   .fh-tab.on{background:var(--emerald);color:#0c1014;border-color:var(--emerald)}
   .fh-bar2{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+
+  /* Finances > transaction editor category picker */
+  .fcp-wrap{display:flex;flex-direction:column;gap:4px;min-width:0} .fcp-lbl{font-size:12px;color:var(--text-muted)} .fcp{position:relative;min-width:0}
+  .fcp-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;font:inherit;font-size:14px}
+  .fcp-cur{display:flex;flex-direction:column;min-width:0} .fcp-cur small{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em} .fcp-cur b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .fcp-ar{color:var(--text-dim);font-style:normal}
+  .fcp-pn{margin-top:6px;border:1px solid var(--card-border-2,var(--card-border));border-radius:10px;background:var(--card-bg);padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)} .fcp-pn[hidden]{display:none}
+  .fcp-q{width:100%;box-sizing:border-box;font-size:16px;padding:9px 10px;margin-bottom:6px}
+  .fcp-ls{position:relative;max-height:min(46vh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .fcp-g{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text);padding:10px 6px 4px;border-bottom:1px solid var(--card-border)} .fcp-g[hidden],.fcp-o[hidden]{display:none}
+  .fcp-o{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;background:none;border:0;color:var(--text);font:inherit;font-size:14.5px;text-align:left;padding:9px 6px 9px 22px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .fcp-o span{overflow:hidden;text-overflow:ellipsis} .fcp-o:hover,.fcp-o:focus-visible{background:var(--card-2,rgba(128,128,128,.12))} .fcp-o.on{font-weight:600} .fcp-ck{display:none;font-style:normal;color:var(--gold)} .fcp-o.on .fcp-ck{display:inline}
   .fh-in{background:var(--card-bg,#14171c);color:var(--text);border:1px solid var(--card-border);border-radius:8px;padding:8px 10px;font-size:13px;min-width:0;max-width:100%}
   .fh-bar2 .fh-in:first-child{flex:1 1 220px} .fh-sm{width:90px}
   .fh-sum{font-size:13px;color:var(--text-muted);margin:4px 0 8px} .fh-up{color:var(--emerald)} .fh-dn{color:var(--rose)}
@@ -8912,10 +8923,27 @@ function finTxRow(t,showDate){
   var open=FIN.open===t.id, b=(t.rev?'<span class="fh-tag fh-rv">review</span>':'')+(t.pend?'<span class="fh-tag">pending</span>':'')+(t.rec?'<span class="fh-tag">recurring</span>':'')+(t.split?'<span class="fh-tag">split</span>':'')+(t.hide?'<span class="fh-tag">hidden</span>':'')+t.tags.map(function(g){ return '<span class="fh-tag">#'+esc(FIN.ix.tags[g]||g)+'</span>'; }).join('');
   return '<div class="fh-row'+(open?' open':'')+'"><div class="fh-r1" onclick="FIN.open='+(open?'null':'\''+esc(t.id)+'\'')+';FIN.sp={};finPaint()"><span class="fh-ic">'+finIcon(t.cat)+'</span><span class="fh-m"><b>'+esc(t.mer||'(no name)')+'</b><small>'+(showDate?esc(fDay(t.date))+' · ':'')+esc(t.cat||'Uncategorized')+' · '+esc(t.acct)+'</small>'+(b?'<span>'+b+'</span>':'')+'</span><span class="fh-a '+(t.amt>0?'fh-up':'')+'">'+fmS(t.amt,1)+'</span></div>'+(open?finEditor(t):'')+'</div>';
 }
+
+/* Category picker for the transaction editor only: search, bold group headers, indented sub-category rows, check on the current pick. Keeps a hidden #fe-cat so finSave/finBulk/finRuleFrom read .value as before. */
+function finCatPicker(t){
+  var ix=FIN.ix, cur=ix.catList.filter(function(c){ return c.id===t.cid; })[0], h='', g=null;
+  ix.catList.forEach(function(c){ if(c.group!==g){ g=c.group; h+='<div class="fcp-g" data-g="'+esc(g)+'">'+esc(g)+'</div>'; }
+    h+='<button type="button" class="fcp-o'+(c.id===t.cid?' on':'')+'" data-id="'+esc(c.id)+'" data-n="'+esc((c.group+' '+c.name).toLowerCase())+'" data-g="'+esc(c.group)+'" onclick="finCatPick(this)"><span>'+esc(c.name)+'</span><i class="fcp-ck">✓</i></button>'; });
+  return '<div class="fcp"><input type="hidden" id="fe-cat" value="'+esc(t.cid||'')+'">'
+    +'<button type="button" class="fh-in fcp-btn" onclick="finCatToggle(this)" aria-haspopup="listbox"><span class="fcp-cur">'+(cur?'<small>'+esc(cur.group)+'</small><b>'+esc(cur.name)+'</b>':'<b>Uncategorized</b>')+'</span><i class="fcp-ar">▾</i></button>'
+    +'<div class="fcp-pn" hidden><input type="search" class="fh-in fcp-q" placeholder="Search categories" oninput="finCatFilter(this)" aria-label="Search categories"><div class="fcp-ls" role="listbox">'+h+'</div></div></div>';
+}
+function finCatToggle(b){ var pn=b.parentNode.querySelector('.fcp-pn'); pn.hidden=!pn.hidden; if(!pn.hidden){ var q=pn.querySelector('.fcp-q'); q.value=''; finCatFilter(q); var on=pn.querySelector('.fcp-o.on'); if(on){ var h=on.previousElementSibling; while(h&&h.className.indexOf('fcp-g')<0) h=h.previousElementSibling; pn.querySelector('.fcp-ls').scrollTop=Math.max(0,(h||on).offsetTop-6); } } }
+function finCatFilter(q){ var v=q.value.trim().toLowerCase(), ls=q.parentNode.querySelector('.fcp-ls'), seen={};
+  Array.prototype.forEach.call(ls.querySelectorAll('.fcp-o'),function(o){ var m=!v||o.getAttribute('data-n').indexOf(v)>=0; o.hidden=!m; if(m) seen[o.getAttribute('data-g')]=1; });
+  Array.prototype.forEach.call(ls.querySelectorAll('.fcp-g'),function(g){ g.hidden=!seen[g.getAttribute('data-g')]; }); }
+function finCatPick(o){ var w=o.closest('.fcp'); w.querySelector('#fe-cat').value=o.getAttribute('data-id');
+  Array.prototype.forEach.call(w.querySelectorAll('.fcp-o'),function(x){ x.classList.remove('on'); }); o.classList.add('on');
+  w.querySelector('.fcp-cur').innerHTML='<small>'+o.getAttribute('data-g')+'</small><b>'+o.firstChild.innerHTML+'</b>'; w.querySelector('.fcp-pn').hidden=true; }
 function finEditor(t){
-  var ix=FIN.ix, sel='<select class="fh-in" id="fe-cat">'+ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===t.cid?' selected':'')+'>'+esc(c.group+' › '+c.name)+'</option>'; }).join('')+'</select>';
+  var ix=FIN.ix, sel=finCatPicker(t);
   var sameMer=ix.tx.filter(function(x){ return x.mid&&x.mid===t.mid; }).length, busy=FIN.busy===t.id;
-  return '<div class="fh-ed"><div class="fh-grid"><label>Category'+sel+'</label><label>Note<input class="fh-in" id="fe-notes" value="'+esc(t.notes)+'" placeholder="Add a note"></label></div>'
+  return '<div class="fh-ed"><div class="fh-grid"><div class="fcp-wrap"><span class="fcp-lbl">Category</span>'+sel+'</div><label>Note<input class="fh-in" id="fe-notes" value="'+esc(t.notes)+'" placeholder="Add a note"></label></div>'
     +'<div class="fh-chk"><label><input type="checkbox" id="fe-rev"'+(t.rev?' checked':'')+'> Needs review</label><label><input type="checkbox" id="fe-hide"'+(t.hide?' checked':'')+'> Hide from reports</label><label><input type="checkbox" id="fe-rec"'+(t.rec?' checked':'')+'> Recurring</label></div>'
     +((ix.tags&&Object.keys(ix.tags).length)?'<div class="fh-chk">Tags: '+Object.keys(ix.tags).map(function(g){ return '<label><input type="checkbox" class="fe-tag" value="'+esc(g)+'"'+(t.tags.indexOf(g)>=0?' checked':'')+'> '+esc(ix.tags[g])+'</label>'; }).join('')+'</div>':'')
     +'<div class="fh-act"><button class="ebtn pri" '+(busy?'disabled':'')+' onclick="finSave(\''+esc(t.id)+'\')">'+(busy?'Saving…':'Save changes')+'</button>'
