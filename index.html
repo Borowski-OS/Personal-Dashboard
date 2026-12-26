@@ -9336,7 +9336,7 @@ function finNewRule(){ var m=$('nr-m').value.trim(), c=$('nr-c').value; if(!m){ 
 var FIN_STEPS=[
  ['acct','1. Create your Plaid account','Go to dashboard.plaid.com and sign up with your email. Plaid is the service that lets Atlas read your banks directly. It is the same plumbing Monarch uses.'],
  ['terms','2. Accept the terms and pick the Trial plan','Accept the developer terms. Choose the Trial plan (free, enough for your own accounts). Turn on only read-only products: Transactions, Balances and Investments. Do not turn on anything that moves money.'],
- ['keys','3. Give Atlas the keys (not this page)','Plaid shows a client ID and a secret. Tell Atlas “Plaid keys are ready” and it will give you a private spot to paste them. Never type them into this page, an email or a text.'],
+ ['keys','3. Enter the keys in Atlas’s private keys page','Plaid shows a client ID and a secret. Open Atlas, then its private page at atlas-front.lssr-api.workers.dev/plaid.html (only opens on your signed-in Atlas devices). Type both there and tap Save and check: Plaid confirms them, they go into Atlas’s locked store and are never shown again. Never paste them into chat, this page, an email or a text.'],
  ['chase','4a. Connect Chase','Atlas sends a one-time connect link. Plaid opens Chase’s own sign-in screen; you sign in there and pick accounts. Atlas never sees your bank password. If Plaid says Chase needs approval, answer its short form with “personal finances for myself” and wait; use the SimpleFIN backup below meanwhile.'],
  ['cap1','4b. Connect Capital One','Same thing: connect link, Capital One’s own sign-in, pick accounts.'],
  ['amex','4c. Connect Amex','Same thing for Amex.'],
