@@ -417,7 +417,7 @@
   .fh-svg{width:100%;height:auto;display:block} .fh-ax{font-size:10px;fill:var(--text-dim)} .fh-ul{margin:6px 0 0 18px;font-size:13px;color:var(--text-muted)} .fh-chips{display:flex;flex-wrap:wrap;gap:2px}
   .fh-step{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--card-border);cursor:pointer} .fh-step input{margin-top:4px;width:18px;height:18px;flex:none} .fh-step b{display:block;font-size:14px} .fh-step small{display:block;color:var(--text-muted);font-size:12.5px;margin-top:3px;line-height:1.4}
   .fh-step.done b{text-decoration:line-through;color:var(--text-dim)} .fh-step.plain{cursor:default}
-  #finBody,.fh-more{--fgold:#9C7A26;--fbronze:#b07a3f} /* Brad: Finances stays on the brand gold/bronze */
+  #finBody,.fh-more{--fgold:#9C7A26;--fbronze:#b07a3f} /* superseded Dec 26 by the 'Monarch match, Finances' block (orange like every other tab) */
   #finBody .fh-bar2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px} #finBody .fh-bar2 .fh-in{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px} #finBody .fh-bar2 .fh-in:first-child{grid-column:1/-1}
   [id^="sec-"] { scroll-margin-top:calc(var(--nav-h) + 62px); }
 
@@ -2221,6 +2221,46 @@
   .nd-u svg.ni { width:18px; height:18px; flex-basis:18px; color:rgba(255,255,255,.6); }
   .nd-u:active, .nd-u:hover { background:rgba(255,255,255,.08); color:#fff; }
   @media (prefers-reduced-motion:reduce){ #navDrawer, #navScrim, .ng-kids, .ng-c svg { transition:none !important; } }
+  /* ================= Monarch match, Finances (Dec 26 2026, Brad: "make the finances page look exactly like [Monarch] and the rest of the lifeos look like it too").
+     CSS only, nothing removed. Flat text sub-tabs with an orange underline, net worth in a card, gray date bands with day totals over flush white rows,
+     round merchant icons, neutral spending / green income, green budget bars (red when over), Monarch orange instead of the old Finances gold so it matches every other tab. ================= */
+  #finBody, .fh-more { --fgold:var(--accent); --fbronze:var(--mn-link,#c2410c); --mm-soft:#f3f3f1; --mm-green:#19a974; --mm-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06); }
+  html[data-theme="dark"] #finBody, html[data-theme="dark"] .fh-more { --mm-soft:#262a31; --mm-green:#3ccf91; --mm-shadow:none; }
+  #finBody .fh-nav { background:var(--bg) !important; border-bottom:1px solid var(--card-border) !important; padding:0 !important; margin:0 0 16px !important; }
+  #finBody .fh-nav .fh-tabs { gap:22px !important; padding:0 2px !important; }
+  #finBody .fh-nav .fh-tab, #finBody .fh-nav .fh-tab.on { background:transparent !important; border:0 !important; border-bottom:2px solid transparent !important; border-radius:0 !important; box-shadow:none !important;
+    color:var(--text-muted) !important; padding:13px 0 11px !important; font-size:14px !important; font-weight:600 !important; white-space:nowrap; }
+  #finBody .fh-nav .fh-tab:hover { color:var(--text) !important; }
+  #finBody .fh-nav .fh-tab.on { color:var(--text) !important; border-bottom-color:var(--accent) !important; }
+  #finBody .fh-chips2 .fh-tab.on { background:rgba(var(--accent-rgb),.12) !important; color:var(--fbronze) !important; border-color:var(--accent) !important; }
+  #finBody .fh-cardx { border-radius:14px !important; padding:18px 20px !important; margin:0 0 16px !important; box-shadow:var(--mm-shadow) !important; }
+  #finBody .fh-ch { font-size:16px !important; margin-bottom:14px !important; } #finBody .fh-ch b { font-weight:700; }
+  #finBody .fh-ch a, #finBody .fh-guide { color:var(--fbronze) !important; font-weight:600; font-size:13px; }
+  #finBody .fh-hero { text-align:left !important; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:18px 20px 14px !important; margin:0 0 16px; box-shadow:var(--mm-shadow); }
+  #finBody .fh-hero small { text-transform:none !important; letter-spacing:0 !important; font-size:14px !important; font-weight:600; color:var(--text-muted) !important; }
+  #finBody .fh-hero > b { font-size:34px !important; font-weight:700 !important; letter-spacing:-.03em; color:var(--text) !important; margin:2px 0; }
+  #finBody .fh-hero .fh-two { justify-content:flex-start !important; gap:28px; }
+  #finBody .fh-big { letter-spacing:-.02em; color:var(--text); }
+  #finBody .fh-dh { background:var(--mm-soft) !important; color:var(--text-muted) !important; text-transform:none !important; letter-spacing:0 !important; font-size:13px !important; font-weight:600;
+    padding:8px 14px !important; margin:14px 0 0 !important; border:1px solid var(--card-border); border-radius:10px 10px 0 0; }
+  #finBody .fh-dh b { font-weight:700 !important; color:var(--text); }
+  #finBody .fh-row { background:var(--card-bg); border:1px solid var(--card-border) !important; border-top:0 !important; margin:0 !important; border-radius:0 !important; }
+  #finBody .fh-row:has(+ .fh-dh), #finBody .fh-row:last-child { border-radius:0 0 10px 10px !important; }
+  #finBody .fh-r1 { padding:12px 14px !important; gap:12px !important; align-items:center !important; }
+  #finBody .fh-r1:hover { background:var(--mm-soft) !important; }
+  #finBody .fh-ic { width:34px !important; height:34px !important; flex:0 0 34px; border-radius:50% !important; background:var(--mm-soft) !important; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  #finBody .fh-m b { font-size:14px !important; font-weight:600 !important; } #finBody .fh-m small { font-size:12.5px !important; color:var(--text-muted) !important; }
+  #finBody .fh-a { font-size:14px !important; font-weight:600 !important; color:var(--text); white-space:nowrap; }
+  #finBody .fh-a.fh-up, #finBody .fh-up { color:var(--mm-green) !important; }
+  #finBody .fh-bar { height:8px !important; background:var(--mm-soft) !important; border-radius:99px !important; overflow:hidden; }
+  #finBody .fh-bar > i { border-radius:99px !important; }
+  #finBody .fh-bar > i[style*="--fbronze"], #finBody .fh-bar > i[style*="--fgold"] { background:var(--mm-green) !important; }
+  #finBody .fh-brow { padding:11px 2px !important; border-bottom:1px solid var(--card-border); } #finBody .fh-brow:last-child { border-bottom:0; }
+  #finBody .fh-in { border-radius:9px !important; } #finBody .fh-in:focus { outline:2px solid rgba(var(--accent-rgb),.45); outline-offset:1px; border-color:var(--accent) !important; }
+  #finBody .fh-ed { background:var(--mm-soft) !important; border-top:1px solid var(--card-border); padding:14px !important; }
+  #finBody .fh-msg { background:rgba(var(--accent-rgb),.1) !important; border:1px solid rgba(var(--accent-rgb),.35) !important; color:var(--text) !important; border-radius:10px !important; padding:10px 14px !important; font-weight:600; }
+  #finBody .fh-svg path[stroke] { stroke-width:2 !important; stroke-linejoin:round; stroke-linecap:round; }
+  @media (max-width:700px){ #finBody .fh-nav .fh-tabs { gap:18px !important; } #finBody .fh-hero > b { font-size:30px !important; } #finBody .fh-cardx { padding:14px 15px !important; } #finBody .fh-r1 { padding:11px 12px !important; } }
 </style>
 </head>
 <body>
