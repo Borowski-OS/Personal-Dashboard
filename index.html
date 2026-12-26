@@ -363,6 +363,22 @@
     border:1px solid var(--card-border-2); border-radius:20px; padding:6px 15px; transition:all .15s; }
   .subpill:hover { color:var(--text); border-color:#5c6470; background:#21252c; }
   /* Finances hub (Dec 26) */
+  :root{--fbronze:#a8672a;--fgold:#a57a2a}
+  .fh-nav{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top));z-index:20;background:var(--bg,#faf7f1);margin:0 -4px 8px;padding:6px 4px 2px;border-bottom:1px solid var(--card-border)}
+  .fh-tab{font-family:inherit} .fh-nav .fh-tab{padding:11px 16px;font-size:15px}
+  .fh-nav .fh-tab.on,.fh-chips2 .fh-tab.on{background:var(--fgold) !important;border-color:var(--fgold) !important;color:#fff !important} .fh-guide,.fh-gbtn{color:var(--fbronze);border-color:var(--fbronze)} .fh-gbtn{border:1px solid var(--fbronze);background:transparent;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+  .fh-bar2{display:grid;grid-template-columns:1fr 1fr;gap:8px} .fh-bar2 .fh-in{width:100%} .fh-bar2 .fh-in:first-child{grid-column:1/-1}
+  .fh-hero{text-align:center;padding:10px 0 6px} .fh-hero small{display:block;color:var(--text-dim);font-size:13px;letter-spacing:.08em;text-transform:uppercase} .fh-hero>b{display:block;font-size:40px;font-weight:700;margin:2px 0;color:var(--fgold)} .fh-hero>span{font-size:14px;font-weight:600} .fh-two{display:flex;justify-content:space-around;font-size:14px;color:var(--text-muted);margin-top:6px}
+  .fh-cardx{border:1px solid var(--card-border);border-radius:16px;padding:14px;margin:12px 0} .fh-ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px} .fh-ch a{font-size:13px;color:var(--fgold);text-decoration:none;font-weight:600}
+  .fh-big{font-size:28px;font-weight:700;margin-bottom:6px} .fh-big small{font-size:14px;font-weight:500;color:var(--text-dim)} .fh-rvbox{cursor:pointer;border-color:var(--fbronze)}
+  .fh-dh{display:flex;justify-content:space-between;padding:14px 4px 6px;font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em} .fh-dh b{font-weight:700}
+  .fh-ic{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(165,122,42,.16);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .fh-r1{align-items:center;padding:12px 4px} .fh-m b{font-size:16px} .fh-m small{font-size:13px} .fh-a{font-size:16px}
+  .fh-brow .fh-bn{flex:1 1 45%} .fh-brow .fh-bv,.fh-brow .fh-bl{flex:none} .fh-brow .fh-bar{order:5;flex:1 1 100%;height:9px}
+  .fh-cardx .fh-brow{flex-wrap:nowrap;gap:10px} .fh-cardx .fh-bn{flex:1 1 42%;min-width:0} .fh-cardx .fh-brow .fh-bar{flex:1 1 30%} .fh-cardx .fh-bv,.fh-cardx .fh-bl{flex:none}
+  .fh-chips2{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .fh-bar2 .fh-in{font-size:15px;padding:11px 12px} .fh-brow{font-size:14.5px;padding:9px 2px}
+  .fh-more{margin:18px 0} .fh-more>summary{cursor:pointer;list-style:none;padding:16px 18px;border:1px dashed var(--card-border);border-radius:14px;font-weight:700;font-size:15px;margin-bottom:14px} .fh-more>summary small{display:block;font-weight:500;color:var(--text-dim);font-size:12.5px;margin-top:2px}
   .fh-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}
   .fh-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px} .fh-top .spacer{flex:1}
   .fh-pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--emerald);border:1px solid var(--card-border);border-radius:99px;padding:3px 9px}
@@ -1913,6 +1929,134 @@
   .bar, .req-bar, .tb-bar, .xc-wbar, .tc-bar { border-radius:999px !important; } .bar > span, .tb-bar i { border-radius:999px; }
   #modal .sheet, #palette .palbox, #aiPanel, #gate .box { border-radius:26px !important; }
   #aiFab { border-radius:22px !important; }
+
+  /* ================= Monarch look (Dec 26 2026, Brad: "make the whole dashboard's aesthetic match Monarch's"): one shared final layer for every tab.
+     Soft off-white page, white cards, dark navy sidebar, orange accent, bold numbers, green/red deltas. Colours only + light shape; no content changes. ================= */
+  :root {
+    color-scheme:light;
+    --bg:#f5f5f3; --side:#0b2341; --card-bg:#ffffff; --card-2:#f8f7f5; --card-border:#e6e4e0; --card-border-2:#dcd9d4;
+    --text:#1f2a37; --text-muted:#5b6575; --text-dim:#667085;
+    --accent:#ff692d; --accent-2:#ff692d; --accent-b:#ff692d; --accent-rgb:255,105,45; --accent-b-rgb:255,105,45; --steel:#3b6aa0;
+    --accent-grad:linear-gradient(#ff692d,#ff692d); --ring:0 0 0 3px rgba(255,105,45,.2);
+    --green:#1d9a5b; --red:#e0464f; --amber:#c27a12;
+    --gold:#ff692d; --bronze:#ff692d; --orange:#ff692d; --teal:#1f8a8a; --emerald:#1d9a5b; --indigo:#3b6aa0; --violet:#6b5bd2; --rose:#e0464f; --pink:#d4457e;
+    --sky:#2f80c9; --cyan:#1f8a8a;
+    --p-sage:#e7f5ec; --p-rose:#fdeced; --p-lav:#fff0e9; --p-peach:#fff0e9; --p-sky:#e9f2fb; --p-butter:#fdf4e3;
+    --soft-shadow:0 1px 2px rgba(16,24,40,.04), 0 2px 8px rgba(16,24,40,.05);
+    --soft-r:14px; --tab-hue:255,105,45;
+    --mn-link:#c2410c;
+  }
+  body[data-grp] { --tab-hue:255,105,45; }
+  html, body { background:var(--bg) !important; }
+  body { background-image:none !important; color:var(--text); font-variant-numeric:tabular-nums; }
+  ::selection { background:rgba(255,105,45,.2); }
+  * { scrollbar-color:#cfccc6 transparent; }
+
+  /* cards: white, thin border, light shadow, 14px corners */
+  .card, .stat, .hero, .refbox, .call-bar, .deal, .td-grp, .fh-cardx, .td, .deck-gauges .bchip { background:var(--card-bg) !important; border:1px solid var(--card-border) !important;
+    border-radius:var(--soft-r) !important; box-shadow:var(--soft-shadow) !important; }
+  .stat:hover, .stat.link:hover, .deck-gauges .bchip:hover, .at-row:hover { border-color:#cfcbc4 !important; box-shadow:0 2px 4px rgba(16,24,40,.05), 0 8px 20px -8px rgba(16,24,40,.14) !important; }
+  .deck-gauges .bchip:hover { transform:none; }
+  .hero { background:var(--card-bg) !important; }
+  .call-bar { border-left:3px solid var(--accent) !important; }
+
+  /* page header: plain bold title like Monarch (no tinted banner or ridgeline) */
+  .header { background:none !important; box-shadow:none !important; padding:4px 2px 0 !important; margin-bottom:20px !important; border-radius:0 !important; }
+  .header::after { display:none !important; }
+  .header h1 { color:var(--text) !important; font-weight:700 !important; letter-spacing:-.02em !important; }
+  .header .subtitle { color:var(--text-dim); }
+
+  /* type: bold big numbers, quiet labels */
+  .card > h2, .card h2 { color:var(--text) !important; font-size:17px !important; font-weight:700 !important; }
+  .card > h2::before, .fc-card > .fc-head h2::before { display:none !important; }
+  .stat .value, .fh-big, .fh-hero > b, .deck-gauges .bchip-v { color:var(--text) !important; font-weight:700 !important; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .stat .value { font-size:28px; }
+  .stat .label, .section-title, .deck-gauges .bchip-l { color:var(--text-dim) !important; }
+  .section-title::before { background:var(--accent) !important; }
+  .mit-n { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--accent); }
+  .fh-up, .td-up, .tc-d.up { color:var(--green) !important; } .fh-dn, .td-dn, .tc-d.dn { color:var(--red) !important; }
+  .tc-d.up { background:var(--p-sage); } .tc-d.dn { background:var(--p-rose); }
+
+  /* buttons: solid orange primary, white outlined secondary */
+  .ebtn.pri, #gate button, .xc-go, .faq-chip.on, .aiMsg.u .bub, .ai-send { background:var(--accent) !important; color:#fff !important; border:none !important; font-weight:600;
+    box-shadow:0 1px 2px rgba(16,24,40,.08) !important; }
+  .ebtn.pri:hover, #gate button:hover, .xc-go:hover { background:#f25a1d !important; filter:none; }
+  .refresh-btn, .ebtn:not(.pri), .subpill, .faq-chip:not(.on), .pipe-sel, .td-more, .td-rf { background:#fff; border:1px solid var(--card-border-2); color:var(--text); }
+  .ebtn:not(.pri):hover, .subpill:hover, .faq-chip:not(.on):hover, .td-more:hover { background:#fff6f1; border-color:#ffc9b3; color:var(--text); }
+  .ebtn, .refresh-btn, .faq-chip, .pipe-sel, .td-more { border-radius:10px !important; }
+  .subpill.on, .subpill.active, .sub-nav button.on, .td-tab.on, .pm-i.on, .fh-tab.on { background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
+  .fh-tab:not(.on), .sub-nav button:not(.on), .td-tab:not(.on) { background:#fff; border-color:var(--card-border-2); color:var(--text-muted); }
+  .fh-guide { color:var(--mn-link) !important; border-color:#ffc9b3 !important; }
+  .fh-nav { background:var(--bg) !important; border-bottom-color:var(--card-border) !important; }
+  .subnav { background:linear-gradient(var(--bg) 78%, transparent) !important; }
+  .ebtn.danger { color:var(--red); border-color:rgba(224,70,79,.35); }
+
+  /* tags and chips: soft fills */
+  .tag, .chip, .at-pill, .fh-tag, .fh-pill { background:#f1f0ed; border:1px solid transparent; color:var(--text-muted); }
+  .tag.active, .tag.savings { background:var(--p-sage); color:var(--green); } .tag.blocked { background:var(--p-rose); color:var(--red); }
+  .tag.needs { background:var(--p-sky); color:var(--sky); } .tag.wants { background:#fff0e9; color:var(--mn-link); }
+  .tag.tithe { background:var(--p-butter); color:var(--amber); } .tag.planning { background:#f0edfb; color:var(--violet); }
+  .fh-ic { background:#fff0e9 !important; }
+
+  /* list rows and tables: tidy, divided, hover tint */
+  .fh-row, .fh-brow { border-bottom:1px solid #efede9; }
+  .fh-r1:hover, .palrow:hover, .palrow.sel { background:#faf9f7; }
+  table.tbl th { background:#faf9f7 !important; color:var(--text-dim); font-weight:600; }
+  table.tbl tbody tr:nth-child(even) td { background:transparent !important; } table.tbl tbody tr:hover td { background:#faf9f7 !important; }
+  table.tbl td { border-bottom:1px solid #efede9; }
+  table.tbl a, .card a:not(.ebtn):not(.subpill), .aiMsg.a .bub a, .tax-alert a, .deal-notes a, .fh-ch a { color:var(--mn-link); }
+
+  /* meters and charts: orange fill on a light track */
+  .bar, .req-bar, .tb-bar, .xc-wbar, .tc-bar { background:#eeece8 !important; }
+  .bar > span, .tb-bar i { background:var(--accent) !important; } .bar.over > span { background:var(--red) !important; }
+  .deck-gauges .bchip-i { background:#fff0e9 !important; color:var(--accent) !important; border-radius:50% !important; }
+  .deck-gauges .bchip.good .bchip-i { background:var(--p-sage) !important; color:var(--green) !important; } .deck-gauges .bchip.bad .bchip-i { background:var(--p-rose) !important; color:var(--red) !important; }
+  .deck-gauges .ring { background:conic-gradient(var(--accent) 0 var(--p,0%), rgba(255,105,45,.14) 0) !important; }
+  .deck-gauges .bchip.good .ring { background:conic-gradient(var(--green) 0 var(--p,0%), rgba(29,154,91,.14) 0) !important; }
+  #syncBar { background:var(--accent) !important; }
+
+  /* inputs */
+  .efield input, .efield textarea, .efield select, #gate input, .xc-f input, .xc-f select, .xc-pf input, .an-row input, .wi-f input, .wi-f select, .fh-in,
+  .tax-form input, .tax-form select, #fcQ, #fcCity { background:#fff !important; border:1px solid var(--card-border-2) !important; color:var(--text) !important; border-radius:10px !important; }
+  input:focus, select:focus, textarea:focus { outline:none; box-shadow:var(--ring) !important; border-color:#ffb08f !important; }
+
+  /* overlays */
+  #modal .sheet, #palette .palbox, #aiPanel { background:#fff; border:1px solid var(--card-border); border-radius:16px !important; box-shadow:0 20px 50px -16px rgba(11,35,65,.35); }
+  #gate { background:var(--bg); } #gate .box { background:#fff; border:1px solid var(--card-border); border-radius:16px !important; box-shadow:var(--soft-shadow); }
+  #aiFab { background:var(--side) !important; border:none !important; border-radius:50% !important; }
+
+  /* desktop: dark navy sidebar, orange active item */
+  @media (min-width:900px){
+    #topNav { background:var(--side) !important; border-right:none !important; }
+    .nav-brand { border-bottom-color:rgba(255,255,255,.1) !important; }
+    #topNav .nav-title { color:#fff !important; }
+    .nav-tabs::before { color:rgba(255,255,255,.5) !important; }
+    #topNav .nav-tab { color:rgba(255,255,255,.72) !important; border-radius:10px !important; }
+    #topNav .nav-tab:hover { background:rgba(255,255,255,.07) !important; color:#fff !important; }
+    #topNav .nav-tab.active, #topNav .nav-tab[data-tab].active { background:rgba(255,255,255,.1) !important; color:#fff !important; box-shadow:none !important; }
+    #topNav .nav-tab.active::after { display:block !important; content:''; position:absolute; left:-14px; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:var(--accent) !important; }
+    #topNav .nav-tab.active svg.ni { color:var(--accent) !important; }
+    .nav-right { border-top-color:rgba(255,255,255,.1) !important; }
+    #topNav .nav-right .refresh-btn { background:none !important; border:none !important; color:rgba(255,255,255,.7) !important; }
+    #topNav .nav-right .refresh-btn:hover { background:rgba(255,255,255,.07) !important; color:#fff !important; }
+    #topNav .nav-right .pk { background:transparent !important; color:rgba(255,255,255,.55) !important; border-color:rgba(255,255,255,.2) !important; }
+    #topNav .nav-logo img { filter:none; }
+  }
+  /* tablet: navy top bar */
+  @media (min-width:641px) and (max-width:899px){
+    #topNav { background:var(--side) !important; border-bottom:none !important; }
+    #topNav .nav-title, #topNav .nav-tab, #topNav .refresh-btn { color:rgba(255,255,255,.78) !important; background:none !important; border-color:transparent !important; }
+    #topNav .nav-tab.active { color:#fff !important; box-shadow:inset 0 -3px 0 var(--accent) !important; }
+  }
+  /* phone: navy top strip, white bottom tab bar with orange active tab */
+  @media (max-width:640px){
+    #topNav { background:var(--side) !important; border-bottom:none !important; }
+    #topNav .refresh-btn { color:rgba(255,255,255,.8) !important; background:none !important; border:none !important; }
+    #navTabs { background:#fff !important; border:1px solid var(--card-border) !important; box-shadow:0 8px 28px -10px rgba(11,35,65,.3) !important; border-radius:20px !important; }
+    #navTabs .nav-tab { color:#7a8494 !important; background:none !important; }
+    #navTabs .nav-tab.active { color:var(--accent) !important; background:#fff0e9 !important; }
+    .card { padding:18px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -3606,10 +3750,10 @@ function printBinder(){
    ============================================================ */
 function secDivider(t,id){ return '<div id="'+id+'" style="height:30px;scroll-margin-top:70px"></div><div class="section-title domain-sec">'+t+'</div>'; }
 function subnavHtml(items){ return '<div class="subnav">'+items.map(function(s){return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+s[1]+'\');if(e)e.scrollIntoView({behavior:\'smooth\'})">'+s[0]+'</a>';}).join('')+'</div>'; }
-function renderHome(){   // Finances tab (Brad sees "Finances"; code still says home/Money; never label it "Money"). Bills, contacts and receipts now live in renderMoney's "More on Money" drawer; jumps open it first
-  var go=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e){moreReveal(e);e.scrollIntoView({behavior:\'smooth\'})}">'+t+'</a>'; };
-  return '<div class="subnav">'+go('Raise &amp; Roth plan','sec-plan')+go('Accounts','sec-accts')+go('Bills &amp; contacts','sec-bills')+'<a class="subpill" href="javascript:void(0)" onclick="navGo(\'taxes\')">Taxes →</a>'+(ROLE==='chelsea'?'':'<a class="subpill" href="javascript:void(0)" onclick="finGuideOpen()" style="color:var(--gold)">Switch off Monarch</a>')+'</div>'
-    + finHub() + '<div id="sec-money"></div>' + renderMoney();
+function renderHome(){   // Finances tab (Brad sees "Finances"; code still says home/Money; never label it "Money"). Opens on the Monarch-style hub (finHub); the older planner, bills, receipts, giving and rental sit in the closed "More" section below.
+  if(ROLE==='chelsea'){ var go=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e){moreReveal(e);e.scrollIntoView({behavior:\'smooth\'})}">'+t+'</a>'; };
+    return '<div class="subnav">'+go('Accounts','sec-accts')+go('Bills &amp; contacts','sec-bills')+'</div><div id="sec-money"></div>'+renderMoney(); }
+  return finHub()+'<details class="fh-more" id="sec-money"><summary>More on Finances <small>planner, bills, receipts, giving, rental</small></summary>'+renderMoney()+'</details>';
 }
 /* Home & Life: everything about the household that isn't money */
 /* ---------- Points game plan: best transfer partners for Brad's actual trips (RNO home; FL family, AK trip, Tahoe, western hunts) ---------- */
@@ -5443,7 +5587,7 @@ function cardWho(w){ CARD_WHO=w; try{ localStorage.setItem('lifeos_cardwho',w); 
 function cardMoveCheck(id,on){ var o={}; o['card_move_'+id]=on?'yes':''; cardSaveKv(o).then(function(){ render(CURRENT); }); }
 function cardOfferSet(id,st){ var l=cardOffers(); l.forEach(function(o){ if(o.id===id) o.status=st; }); cardSaveKv({card_offers:JSON.stringify(l)}).then(function(){ render(CURRENT); }); }
 function cardCreditTick(ci,k,on){ var p=cardPlan(); var c=p.cards[ci]; if(!c||!c.credits||!c.credits[k]) return; c.credits[k].used=on?c.credits[k].reset||'yes':''; cardSavePlan(p).then(function(){ render(CURRENT); }); }
-function jumpCards(){ var c=$('sec-cards'); if(!c) return; moreReveal(c); c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'}); }
+function jumpCards(){ if(ROLE==='chelsea') return; FIN.tab='cards'; finPaint(); var c=$('finBody'); if(c) c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'}); }
 function cardsDeepLink(){ if(ROLE==='chelsea') return; navGo('home'); setTimeout(jumpCards,400); setTimeout(jumpCards,1400); }
 function cardOfferHtml(o){
   var st=o.status||'new', tag=st==='interested'?'<span class="foot" style="color:var(--green)">★ Interested</span>':'';
@@ -5640,8 +5784,8 @@ function renderMoney(){
   // one "More on Money" drawer (moreDrawer). Nothing removed. Bitcoin ladder + thesis live on the Ventures tab.
   var plan=raisePlan(), movers=biggestMoversCard();
   var jump=function(t,id){ return '<a class="subpill" href="javascript:void(0)" onclick="var e=document.getElementById(\''+id+'\');if(e)e.scrollIntoView({behavior:\'smooth\'})">'+t+'</a>'; };
-  var more='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px">'+jump('Accounts &amp; investments','sec-accts')+jump('Giving &amp; rental','sec-giving')+jump('Bills &amp; contacts','sec-bills')+jump('Receipts','sec-receipts')+(ROLE==='chelsea'?'':jump('Cards','sec-cards'))+'</div>'
-    + cardStrategyCard() + '<div id="sec-plan" style="scroll-margin-top:70px"></div>' + raisePlanCard(plan) + rothEligibilityCard()
+  var more='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px">'+jump('Accounts &amp; investments','sec-accts')+jump('Giving &amp; rental','sec-giving')+jump('Bills &amp; contacts','sec-bills')+jump('Receipts','sec-receipts')+'</div>'
+    + '<div id="sec-plan" style="scroll-margin-top:70px"></div>' + raisePlanCard(plan) + rothEligibilityCard()
     + nwCard
     + '<div id="sec-accts" style="scroll-margin-top:70px"></div><div class="grid cols-2">'
     + card('Accounts', '', tableEl(acctCols, accounts, {empty:'Add accounts in the Accounts tab.',editTab:'Accounts'}), '--emerald')
@@ -8609,8 +8753,9 @@ function openList(){
    Finances hub (Dec 26 2026): everything Monarch shows, rebuilt inside the Finances tab. Data = Atlas's own finances database, pushed to the
    Cloudflare relay as the 'finances' feed (reads work with Atlas down); edits go to Monarch through Atlas. No keys, balances or bank details live in this file.
    ============================================================ */
-var FIN={d:null,err:'',loading:false,tried:0,tab:'tx',q:'',cat:'',acct:'',range:'90',flag:'',open:null,shown:60,month:'',ov:{},busy:'',msg:'',gq:'',rq:'',sp:{},ix:null};
-var FIN_TABS=[['tx','Transactions'],['budget','Budget'],['cash','Cash flow'],['rec','Recurring'],['acct','Accounts'],['nw','Net worth'],['inv','Investments'],['goals','Goals'],['credit','Credit score'],['rules','Rules & tags']];
+var FIN={d:null,err:'',loading:false,tried:0,tab:'dash',q:'',cat:'',acct:'',range:'90',flag:'',open:null,shown:60,month:'',ov:{},busy:'',msg:'',gq:'',rq:'',sp:{},ix:null};
+var FIN_TABS=[['dash','Dashboard'],['tx','Transactions'],['cash','Cash Flow'],['budget','Budget'],['rec','Recurring'],['acct','Accounts'],['inv','Investments'],['goals','Goals'],['cards','Cards']];
+var FIN_TABS2=[['nw','Net worth history'],['credit','Credit score'],['rules','Rules & tags']];
 function fm(n,dec){ n=Number(n)||0; var s='$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:dec?2:0,maximumFractionDigits:dec?2:0}); return n<0?'-'+s:s; }
 function fmS(n,dec){ n=Number(n)||0; return (n>0?'+':'')+fm(n,dec); }
 function fCls(n){ return n>0?'fh-up':n<0?'fh-dn':''; }
@@ -8641,10 +8786,11 @@ function finBody(){
   var h='';
   if(!FIN.d) return '<div class="empty">'+(FIN.err?esc(FIN.err):'Loading your finances…')+'</div>';
   var d=FIN.d;
-  h+='<div class="fh-top"><span class="fh-pill">Everything from Monarch, live in Atlas</span><span class="foot foot-dim">Updated '+fAgo(d.syncedAt)+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finLoad()">Refresh</button></div>';
-  h+='<div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="FIN.tab=\''+t[0]+'\';finPaint()">'+t[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+(ROLE==='chelsea'?'':'<button class="fh-tab fh-guide" onclick="finGuideOpen()">Switch off Monarch</button>')+'</div></div>';
+  h+='<div class="fh-top"><span class="foot foot-dim">Updated '+fAgo(d.syncedAt)+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span>'+(ROLE==='chelsea'?'':'<button class="fh-gbtn" onclick="finGuideOpen()">Switch off Monarch</button> ')+'<button class="ebtn" onclick="finLoad()">Refresh</button></div>';
+
   if(FIN.msg) h+='<div class="fh-msg">'+esc(FIN.msg)+'</div>';
-  try{ h+=({tx:finTx,budget:finBudget,cash:finCash,rec:finRec,acct:finAccts,nw:finNw,inv:finInv,goals:finGoals,credit:finCredit,rules:finRules})[FIN.tab](); }catch(e){ h+='<div class="empty">This view hit a snag: '+esc(e.message)+'</div>'; }
+  try{ h+=({dash:finDash,cards:finCards,tx:finTx,budget:finBudget,cash:finCash,rec:finRec,acct:finAccts,nw:finNw,inv:finInv,goals:finGoals,credit:finCredit,rules:finRules})[FIN.tab](); }catch(e){ h+='<div class="empty">This view hit a snag: '+esc(e.message)+'</div>'; }
   return h;
 }
 /* ---- small charts ---- */
@@ -8676,15 +8822,20 @@ function finTx(){
     +'<select class="fh-in" onchange="FIN.acct=this.value;FIN.shown=60;finPaint()">'+opt(ix.accts,FIN.acct,'All accounts')+'</select>'
     +'<select class="fh-in" onchange="FIN.flag=this.value;FIN.shown=60;finPaint()">'+[['','Everything'],['review','Needs review'],['uncat','Uncategorized'],['pending','Pending'],['rec','Recurring'],['split','Split'],['hidden','Hidden'],['notes','Has notes'],['spend','Spending only'],['income','Income only']].map(function(r){ return '<option value="'+r[0]+'"'+(FIN.flag===r[0]?' selected':'')+'>'+r[1]+'</option>'; }).join('')+'</select></div>';
   h+='<div class="fh-sum">'+rows.length.toLocaleString()+' transactions · in <b class="fh-up">'+fm(inn)+'</b> · out <b class="fh-dn">'+fm(out)+'</b> · net <b class="'+fCls(inn-out)+'">'+fmS(inn-out)+'</b>'+(FIN.flag!=='review'?' · <a href="javascript:void(0)" onclick="FIN.flag=\'review\';finPaint()">'+ix.tx.filter(function(t){ return finT(t).rev; }).length+' need review</a>':'')+'</div>';
-  h+='<div class="fh-list">'+rows.slice(0,FIN.shown).map(finTxRow).join('')+'</div>';
+  h+='<div class="fh-list">'+finGrouped(rows.slice(0,FIN.shown))+'</div>';
   if(rows.length>FIN.shown) h+='<button class="td-more" onclick="FIN.shown+=100;finPaint()">Show more ('+(rows.length-FIN.shown)+' left)</button>';
   if(!rows.length) h+='<div class="empty">No transactions match.</div>';
   return h;
 }
 function finPaintKeep(){ var el=$('finBody'), pos=($('finQ')||{}).selectionStart; finPaint(); var q=$('finQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){} } }
-function finTxRow(t){
+function finIcon(c){ c=String(c||'').toLowerCase(); var m=[[/grocer/,'🛒'],[/restaurant|dining|coffee|fast food|bars/,'🍽️'],[/gas|fuel|auto|parking|transport|taxi|rideshare/,'⛽'],[/travel|flight|airfare|hotel|vacation|lodging/,'✈️'],[/rent|mortgage|home|house|furnit|improve|repair|lawn/,'🏠'],[/utilit|internet|phone|electric|water|cable/,'💡'],[/insur/,'🛡️'],[/medic|doctor|health|pharm|dent|vision/,'⚕️'],[/shop|cloth|amazon|general merch/,'🛍️'],[/entertain|recreat|movie|subscr|hobb|sport|golf|fish|hunt/,'🎟️'],[/gift|donat|charit|church|tithe/,'🎁'],[/paycheck|income|salary|deposit|interest|dividend|refund/,'💵'],[/transfer|credit card|payment/,'🔁'],[/fee|tax|loan/,'🧾'],[/educat|book|school|tuition/,'📚'],[/pet|vet/,'🐾'],[/fit|gym/,'🏋️']]; for(var i=0;i<m.length;i++) if(m[i][0].test(c)) return m[i][1]; return '💳'; }
+function fDayLong(d){ var t=new Date(String(d)+'T12:00:00'); return isNaN(t)?String(d):t.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}); }
+function finGrouped(list){ var h='',cur='',sum=0,buf=''; var flush=function(){ if(buf) h+='<div class="fh-dh"><b>'+esc(fDayLong(cur))+'</b><span class="'+fCls(sum)+'">'+fmS(sum)+'</span></div>'+buf; buf=''; sum=0; };
+  list.forEach(function(t){ if(t.date!==cur){ flush(); cur=t.date; } if(!t.hide&&FIN.ix.catType[t.cat]!=='transfer') sum+=t.amt; buf+=finTxRow(t); }); flush(); return h; }
+function finGo(t){ FIN.tab=t; finPaint(); var n=$('finBody'); if(n&&n.scrollIntoView){ var r=n.getBoundingClientRect(); if(r.top<0) window.scrollTo({top:window.scrollY+r.top-4}); } }
+function finTxRow(t,showDate){
   var open=FIN.open===t.id, b=(t.rev?'<span class="fh-tag fh-rv">review</span>':'')+(t.pend?'<span class="fh-tag">pending</span>':'')+(t.rec?'<span class="fh-tag">recurring</span>':'')+(t.split?'<span class="fh-tag">split</span>':'')+(t.hide?'<span class="fh-tag">hidden</span>':'')+t.tags.map(function(g){ return '<span class="fh-tag">#'+esc(FIN.ix.tags[g]||g)+'</span>'; }).join('');
-  return '<div class="fh-row'+(open?' open':'')+'"><div class="fh-r1" onclick="FIN.open='+(open?'null':'\''+esc(t.id)+'\'')+';FIN.sp={};finPaint()"><span class="fh-d">'+esc(fDay(t.date))+'</span><span class="fh-m"><b>'+esc(t.mer||'(no name)')+'</b><small>'+esc(t.cat)+' · '+esc(t.acct)+'</small>'+(b?'<span>'+b+'</span>':'')+'</span><span class="fh-a '+(t.amt>0?'fh-up':'')+'">'+fmS(t.amt,1).replace('+','+')+'</span></div>'+(open?finEditor(t):'')+'</div>';
+  return '<div class="fh-row'+(open?' open':'')+'"><div class="fh-r1" onclick="FIN.open='+(open?'null':'\''+esc(t.id)+'\'')+';FIN.sp={};finPaint()"><span class="fh-ic">'+finIcon(t.cat)+'</span><span class="fh-m"><b>'+esc(t.mer||'(no name)')+'</b><small>'+(showDate?esc(fDay(t.date))+' · ':'')+esc(t.cat||'Uncategorized')+' · '+esc(t.acct)+'</small>'+(b?'<span>'+b+'</span>':'')+'</span><span class="fh-a '+(t.amt>0?'fh-up':'')+'">'+fmS(t.amt,1)+'</span></div>'+(open?finEditor(t):'')+'</div>';
 }
 function finEditor(t){
   var ix=FIN.ix, sel='<select class="fh-in" id="fe-cat">'+ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===t.cid?' selected':'')+'>'+esc(c.group+' › '+c.name)+'</option>'; }).join('')+'</select>';
@@ -8732,6 +8883,27 @@ function finRuleFrom(id){
   finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule created in Monarch ✓':'Not saved: '+((r&&r.error)||'try again')); });
 }
 /* ---- Budget ---- */
+function finCards(){ return typeof cardStrategyCard==='function'?cardStrategyCard():'<div class="empty">Cards are not available.</div>'; }
+function finDash(){
+  var d=FIN.d, ix=finIdx(), n=(d.networth||{}).snapshots||[], h='', today=new Date().toISOString().slice(0,10);
+  if(n.length){ var last=n[n.length-1], d30=new Date(Date.now()-30*86400000).toISOString().slice(0,10), p30=n.filter(function(x){ return x.date<=d30; }).pop()||n[0], ch=last.net_worth-p30.net_worth;
+    h+='<div class="fh-hero"><small>Net worth</small><b>'+fm(last.net_worth)+'</b><span class="'+fCls(ch)+'">'+fmS(ch)+' in the past 30 days</span>'+finLine(n.slice(-365).map(function(s){ return [fMon(s.date),s.net_worth]; }),600,150,'var(--fgold)')
+      +'<div class="fh-two"><span>Assets <b class="fh-up">'+fm(last.assets_balance)+'</b></span><span>Debts <b class="fh-dn">'+fm(Math.abs(last.liabilities_balance))+'</b></span></div></div>'; }
+  var b=d.budget||{}, tm=(b.totals_by_month||[]).slice().sort(function(a,c){ return a.month<c.month?-1:1; }), cm=today.slice(0,7)+'-01', cur=tm.filter(function(x){ return x.month===cm; })[0]||tm[tm.length-1];
+  if(cur){ var sp=cur.actual_expenses||0, pl=cur.budgeted_expenses||0, left=pl-sp, over=left<0;
+    var top=(b.data||[]).filter(function(r){ return r.month===cur.month&&r.category_type==='expense'&&!r.is_group_budget; }).sort(function(a,c){ return (c.actual_amount||0)-(a.actual_amount||0); }).slice(0,5);
+    h+='<div class="fh-cardx"><div class="fh-ch"><b>'+fMon(cur.month)+' spending vs budget</b><a href="javascript:void(0)" onclick="finGo(\'budget\')">Budget →</a></div><div class="fh-big">'+fm(sp)+' <small>of '+fm(pl)+'</small></div>'+finBar(pl?sp/pl:0,over?'var(--rose)':'var(--fgold)')+'<div class="foot '+(over?'fh-dn':'fh-up')+'" style="margin:6px 0 8px">'+(over?fm(-left)+' over budget':fm(left)+' left to spend')+'</div>'
+      +top.map(function(r){ var l=(r.budget_amount||0)-(r.actual_amount||0); return '<div class="fh-brow"><span class="fh-bn">'+finIcon(r.category)+' '+esc(r.category)+'</span>'+finBar(r.budget_amount?(r.actual_amount||0)/r.budget_amount:(r.actual_amount?1:0),l<0?'var(--rose)':'var(--fbronze)')+'<span class="fh-bv">'+fm(r.actual_amount)+'</span></div>'; }).join('')+'</div>'; }
+  var all=ix.tx.map(finT), rv=all.filter(function(t){ return t.rev&&!t.hide; }).length;
+  h+='<div class="fh-cardx fh-rvbox" onclick="FIN.flag=\'review\';FIN.q=\'\';FIN.shown=60;finGo(\'tx\')"><div class="fh-big">'+rv.toLocaleString()+' <small>transaction'+(rv===1?'':'s')+' need review</small></div><span class="foot foot-dim">Tap to go through them →</span></div>';
+  var rec=all.filter(function(t){ return !t.hide; }).sort(function(a,c){ return a.date<c.date?1:a.date>c.date?-1:0; }).slice(0,8);
+  h+='<div class="fh-cardx"><div class="fh-ch"><b>Recent transactions</b><a href="javascript:void(0)" onclick="FIN.flag=\'\';finGo(\'tx\')">See all →</a></div><div class="fh-list">'+rec.map(function(t){ return finTxRow(t,1); }).join('')+'</div></div>';
+  var r=d.recurring||{}, up=[]; ['recurring_expense_streams','recurring_credit_card_streams'].forEach(function(k){ ((r[k]||{}).recurring_transaction_streams||[]).forEach(function(s){ if(s.next_forecasted_date&&s.next_forecasted_date>=today) up.push(s); }); });
+  up.sort(function(a,c){ return a.next_forecasted_date<c.next_forecasted_date?-1:1; });
+  if(up.length) h+='<div class="fh-cardx"><div class="fh-ch"><b>Coming up</b><a href="javascript:void(0)" onclick="finGo(\'rec\')">Recurring →</a></div>'+up.slice(0,7).map(function(s){ return '<div class="fh-brow"><span class="fh-bn">'+finIcon(s.category)+' '+esc(s.name||s.merchant)+'<small> '+esc(fDay(s.next_forecasted_date))+'</small></span><span class="fh-bl">'+fm(Math.abs(s.amount||0),1)+'</span></div>'; }).join('')+'</div>';
+  h+='<div class="fh-chips2">'+FIN_TABS2.map(function(t){ return '<button class="fh-tab" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
+  return h;
+}
 function finBudget(){
   var b=FIN.d.budget||{}, data=b.data||[], months=Object.keys(data.reduce(function(o,r){ o[r.month]=1; return o; },{})).sort(), cm=new Date().toISOString().slice(0,7)+'-01';
   if(!FIN.month) FIN.month=months.indexOf(cm)>=0?cm:months[months.length-1]; var m=FIN.month, ix=finIdx();
@@ -8860,7 +9032,7 @@ function finGuideTick(step,on){
 }
 function finHub(){
   if(ROLE==='chelsea') return ''; finKick();
-  return '<div class="fh-wrap">'+card('Finances','Everything you had in Monarch: transactions, budget, cash flow, recurring, accounts, net worth, investments, goals, credit and rules.','<div class="fh-ctl"><button class="ebtn pri" onclick="finGuideOpen()">Switch off Monarch →</button><span class="foot foot-dim">Step-by-step plan to connect banks directly (Plaid) and cancel Monarch safely.</span></div><div id="finBody">'+finBody()+'</div>','--emerald')+'</div><div style="height:22px"></div>';
+  return '<div class="fh-wrap"><div id="finBody">'+finBody()+'</div></div><div style="height:14px"></div>';
 }
 /* ============================================================
    Trading Desk (Dec 20 2026): Luke + the four paper traders, live from Atlas (read-only; paper money only).
@@ -8951,5 +9123,6 @@ function openAct(idx,action,days){
 }
 function openSnooze(idx,sel){ var d=parseInt(sel.value,10); if(d) openAct(idx,'snooze',d); }
 </script>
+<script src="fin-drill.js?v=1"></script>
 </body>
 </html>
