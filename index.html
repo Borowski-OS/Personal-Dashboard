@@ -9000,15 +9000,18 @@ function finIdx(){
 var FIN_OVK=['cid','cat','notes','rev','hide','rec','tags','split'];
 function finStore(){ var o=null; try{ o=JSON.parse(kv('Config').fin_edits||'null'); }catch(e){} return (o&&typeof o==='object')?o:{}; }
 function finT(t){ var s=finStore()[t.id], o=FIN.ov[t.id]; if(!s&&!o) return t; var c={}, k; for(k in t) c[k]=t[k]; if(s) FIN_OVK.forEach(function(f){ if(s[f]!==undefined) c[f]=s[f]; }); if(o) for(k in o) c[k]=o[k]; return c; }
-function finKeep(ids,ov,pushed,extra){ var st=finStore(), now=new Date().toISOString().slice(0,16); ids.forEach(function(id){ var e=Object.assign(st[id]||{},ov,extra||{}); e.m=pushed?1:0; e.at=now; st[id]=e; FIN.ov[id]=Object.assign(FIN.ov[id]||{},ov); });
-  DATA.Config=DATA.Config||{}; DATA.Config.fin_edits=JSON.stringify(st); try{ localStorage.setItem(LS_DATA, JSON.stringify({data:DATA, updated:new Date().toISOString()})); }catch(e){}
-  return apiWrite({action:'setkv',tab:'Config',row:JSON.stringify({fin_edits:DATA.Config.fin_edits})}).then(function(r){ return !!(r&&r.ok); }).catch(function(){ return false; }); }
+function finSaveStore(st){ DATA.Config=DATA.Config||{}; DATA.Config.fin_edits=JSON.stringify(st); try{ localStorage.setItem(LS_DATA, JSON.stringify({data:DATA, updated:new Date().toISOString()})); }catch(e){}
+  var v=DATA.Config.fin_edits; finSaveStore.q=(finSaveStore.q||Promise.resolve()).then(function(){ return apiWrite({action:'setkv',tab:'Config',row:JSON.stringify({fin_edits:v})}); }).then(function(r){ return !!(r&&r.ok); }).catch(function(){ return false; });
+  return finSaveStore.q; }   /* writes are chained so an older copy can never land after a newer one */
+function finKeep(ids,ov,pushed,extra){ var st=finStore(), now=new Date().toISOString().slice(0,16); ids.forEach(function(id){ var e=Object.assign(st[id]||{},ov,extra||{}); if(pushed){ e.m=1; delete e.sp; } else e.m=0; e.at=now; st[id]=e; FIN.ov[id]=Object.assign(FIN.ov[id]||{},ov); });
+  return finSaveStore(st); }
 function finBodyOf(id,e){ var b={action:'update',id:id}; if(e.cid!==undefined){ b.category_id=e.cid; b.category_name=e.cat; } if(e.notes!==undefined) b.notes=e.notes; if(e.rev!==undefined) b.review_status=e.rev?'needs_review':'reviewed';
   if(e.hide!==undefined) b.hide_from_reports=e.hide; if(e.rec!==undefined) b.is_recurring=e.rec; if(e.tags!==undefined){ b.tag_ids=e.tags; } return b; }
 function finResult(saved,r,what){ var ok=r&&r.ok, m=saved&&ok?what+' ✓ Saved in your dashboard and Monarch.':saved?what+' ✓ Saved in your dashboard. Monarch didn’t take it yet ('+((r&&r.error)||'no answer')+'); it retries by itself.':ok?what+' ✓ Saved in Monarch (dashboard copy didn’t save, try again).':'Not saved: '+((r&&r.error)||'try again'); finSay(m); toast(m,4500); }
-function finRetry(){ if(finRetry.ran) return; finRetry.ran=1; var st=finStore(), ids=Object.keys(st).filter(function(i){ return st[i].m===0; }).slice(0,20); if(!ids.length) return;
-  Promise.all(ids.map(function(id){ var e=st[id]; return (e.sp?finPost({action:'splits',id:id,splits:e.sp}):finPost(finBodyOf(id,e))).then(function(r){ return r&&r.ok?id:null; }); })).then(function(done){
-    done=done.filter(Boolean); if(!done.length) return; var s2=finStore(); done.forEach(function(i){ if(s2[i]) s2[i].m=1; }); DATA.Config.fin_edits=JSON.stringify(s2); apiWrite({action:'setkv',tab:'Config',row:JSON.stringify({fin_edits:DATA.Config.fin_edits})}); }); }
+function finRetry(){ if(finRetry.ran) return; finRetry.ran=1; var st=finStore(), ids=Object.keys(st).filter(function(i){ return st[i].m===0; }).slice(0,150); if(!ids.length) return;
+  Promise.all(ids.map(function(id){ var e=st[id], b=finBodyOf(id,e), up=Object.keys(b).length>2;
+    return (e.sp?finPost({action:'splits',id:id,splits:e.sp}):Promise.resolve({ok:true})).then(function(r1){ if(!(r1&&r1.ok)) return null; return (up?finPost(b):Promise.resolve({ok:true})).then(function(r2){ return r2&&r2.ok?id:null; }); }); })).then(function(done){
+    done=done.filter(Boolean); if(done.length) finKeep(done,{},true); }); }
 function finBody(){
   var h='', d=FIN.d||{};
   h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+(ROLE==='chelsea'?'':'<button class="fh-tab fh-guide" onclick="finGuideOpen()">Switch off Monarch</button>')+'</div></div>';
