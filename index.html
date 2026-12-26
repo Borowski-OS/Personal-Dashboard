@@ -9,6 +9,14 @@
 <title>Life OS</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#181b21">
+<script>/* Theme (Dec 26, Brad: "switch to dark mode or give the option to in the menu"): lifeos_theme = auto|light|dark, set before first paint */
+(function(){ function pick(){ var t='auto'; try{ t=localStorage.getItem('lifeos_theme')||'auto'; }catch(e){}
+  var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches); var r=document.documentElement;
+  r.setAttribute('data-theme',d?'dark':'light'); r.setAttribute('data-theme-pref',t);
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',d?'#0a1019':'#0b2341'); return t; }
+  window.themeApply=pick; pick();
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ pick(); if(window.themeShow) themeShow(); }); }catch(e){} })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Life OS">
@@ -2065,6 +2073,65 @@
     .td-row .td-t { white-space:normal; width:auto; overflow-wrap:anywhere; }
     .td-row > .td-act { width:calc(100% - 48px) !important; flex:0 0 auto; box-sizing:border-box; }
   }
+
+  /* ================= Dark mode (Dec 26 2026, Brad: "switch to dark mode or give the option to in the menu"). Menu → Theme: Auto / Light / Dark
+     (localStorage lifeos_theme; head script sets html[data-theme] before paint). Same Monarch shapes and orange accent on navy/charcoal. ================= */
+  html[data-theme="dark"] {
+    color-scheme:dark;
+    --bg:#0e1520; --side:#0a1019; --card-bg:#162130; --card-2:#1b2738; --card-border:#26354a; --card-border-2:#304159;
+    --text:#e8edf4; --text-muted:#aab4c3; --text-dim:#8f9aab;
+    --accent:#ff7a42; --accent-2:#ff7a42; --accent-b:#ff7a42; --accent-rgb:255,122,66; --accent-b-rgb:255,122,66; --steel:#6d9bd1;
+    --accent-grad:linear-gradient(#ff7a42,#ff7a42); --ring:0 0 0 3px rgba(255,122,66,.3);
+    --green:#3ccf86; --red:#ff6b72; --amber:#f0b14a;
+    --gold:#ff7a42; --bronze:#ff7a42; --orange:#ff7a42; --teal:#45c4c4; --emerald:#3ccf86; --indigo:#7fa6e0; --violet:#a397ff; --rose:#ff6b72; --pink:#ef7aa8;
+    --sky:#62aeea; --cyan:#45c4c4;
+    --p-sage:rgba(60,207,134,.14); --p-rose:rgba(255,107,114,.14); --p-lav:rgba(255,122,66,.14); --p-peach:rgba(255,122,66,.14); --p-sky:rgba(98,174,234,.14); --p-butter:rgba(240,177,74,.14);
+    --soft-shadow:0 1px 2px rgba(0,0,0,.3), 0 2px 10px rgba(0,0,0,.25);
+    --tab-hue:255,122,66; --mn-link:#ff9a6b; --fgold:#ff7a42; --fbronze:#ff9a6b;
+    --dk-in:#101a27; --dk-hover:#1d2a3d; --dk-row:#22304a;
+  }
+  html[data-theme="dark"] body[data-grp] { --tab-hue:255,122,66; }
+  html[data-theme="dark"] * { scrollbar-color:#33445c transparent; }
+  html[data-theme="dark"] ::selection { background:rgba(255,122,66,.35); color:#fff; }
+  html[data-theme="dark"] .stat:hover, html[data-theme="dark"] .stat.link:hover, html[data-theme="dark"] .deck-gauges .bchip:hover, html[data-theme="dark"] .at-row:hover { border-color:#3b4e6a !important; box-shadow:0 2px 4px rgba(0,0,0,.3), 0 8px 20px -8px rgba(0,0,0,.5) !important; }
+  html[data-theme="dark"] .refresh-btn, html[data-theme="dark"] .ebtn:not(.pri), html[data-theme="dark"] .subpill, html[data-theme="dark"] .faq-chip:not(.on), html[data-theme="dark"] .pipe-sel, html[data-theme="dark"] .td-more, html[data-theme="dark"] .td-rf { background:var(--card-2); border-color:var(--card-border-2); color:var(--text); }
+  html[data-theme="dark"] .ebtn:not(.pri):hover, html[data-theme="dark"] .subpill:hover, html[data-theme="dark"] .faq-chip:not(.on):hover, html[data-theme="dark"] .td-more:hover { background:rgba(255,122,66,.12); border-color:rgba(255,122,66,.45); color:var(--text); }
+  html[data-theme="dark"] .ebtn.pri:hover, html[data-theme="dark"] #gate button:hover, html[data-theme="dark"] .xc-go:hover { background:#ff8b59 !important; }
+  html[data-theme="dark"] .fh-tab:not(.on), html[data-theme="dark"] .sub-nav button:not(.on), html[data-theme="dark"] .td-tab:not(.on) { background:var(--card-2); border-color:var(--card-border-2); color:var(--text-muted); }
+  html[data-theme="dark"] .fh-guide { border-color:rgba(255,122,66,.45) !important; }
+  html[data-theme="dark"] .tag, html[data-theme="dark"] .chip, html[data-theme="dark"] .at-pill, html[data-theme="dark"] .fh-tag, html[data-theme="dark"] .fh-pill { background:#223047; color:var(--text-muted); }
+  html[data-theme="dark"] .tag.wants, html[data-theme="dark"] .fh-ic, html[data-theme="dark"] .deck-gauges .bchip-i { background:rgba(255,122,66,.16) !important; }
+  html[data-theme="dark"] .tag.planning { background:rgba(163,151,255,.15); }
+  html[data-theme="dark"] .at-pill.crit { color:#fff; background:var(--red); }
+  html[data-theme="dark"] .fh-row, html[data-theme="dark"] .fh-brow, html[data-theme="dark"] table.tbl td { border-bottom-color:var(--card-border); }
+  html[data-theme="dark"] .fh-r1:hover, html[data-theme="dark"] .palrow:hover, html[data-theme="dark"] .palrow.sel { background:var(--dk-hover); }
+  html[data-theme="dark"] table.tbl th { background:var(--card-2) !important; color:var(--text-dim); }
+  html[data-theme="dark"] table.tbl tbody tr:hover td { background:var(--dk-hover) !important; }
+  html[data-theme="dark"] .bar, html[data-theme="dark"] .req-bar, html[data-theme="dark"] .tb-bar, html[data-theme="dark"] .xc-wbar, html[data-theme="dark"] .tc-bar { background:#26354a !important; }
+  html[data-theme="dark"] .deck-gauges .ring { background:conic-gradient(var(--accent) 0 var(--p,0%), rgba(255,122,66,.18) 0) !important; }
+  html[data-theme="dark"] .deck-gauges .bchip.good .ring { background:conic-gradient(var(--green) 0 var(--p,0%), rgba(60,207,134,.18) 0) !important; }
+  html[data-theme="dark"] .efield input, html[data-theme="dark"] .efield textarea, html[data-theme="dark"] .efield select, html[data-theme="dark"] #gate input, html[data-theme="dark"] .xc-f input, html[data-theme="dark"] .xc-f select,
+  html[data-theme="dark"] .xc-pf input, html[data-theme="dark"] .an-row input, html[data-theme="dark"] .wi-f input, html[data-theme="dark"] .wi-f select, html[data-theme="dark"] .fh-in,
+  html[data-theme="dark"] .tax-form input, html[data-theme="dark"] .tax-form select, html[data-theme="dark"] #fcQ, html[data-theme="dark"] #fcCity,
+  html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]), html[data-theme="dark"] select, html[data-theme="dark"] textarea { background:var(--dk-in) !important; border-color:var(--card-border-2) !important; color:var(--text) !important; }
+  html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color:#7d889a; }
+  html[data-theme="dark"] input:focus, html[data-theme="dark"] select:focus, html[data-theme="dark"] textarea:focus { border-color:rgba(255,122,66,.7) !important; }
+  html[data-theme="dark"] .chk { border-color:#4a5d78; }
+  html[data-theme="dark"] .pm-i:not(.on) { color:var(--text-muted) !important; background:var(--card-2) !important; border-color:var(--card-border-2) !important; }
+  html[data-theme="dark"] .pm-i:not(.on):hover { color:var(--text) !important; background:var(--dk-hover) !important; }
+  html[data-theme="dark"] #modal .sheet, html[data-theme="dark"] #palette .palbox, html[data-theme="dark"] #aiPanel, html[data-theme="dark"] #gate .box { background:var(--card-bg); border-color:var(--card-border); box-shadow:0 20px 50px -16px rgba(0,0,0,.7); color:var(--text); }
+  html[data-theme="dark"] #aiFab { background:#1d2a3d !important; }
+  html[data-theme="dark"] .td-nm, html[data-theme="dark"] .aiMsg.a .bub b { color:var(--text); }
+  @media (max-width:640px){
+    html[data-theme="dark"] #topNav { background:var(--side) !important; border-bottom:1px solid var(--card-border) !important; }
+    html[data-theme="dark"] #navTabs { background:#162130 !important; border-color:var(--card-border) !important; box-shadow:0 8px 28px -10px rgba(0,0,0,.7) !important; }
+    html[data-theme="dark"] #navTabs .nav-tab { color:#93a0b3 !important; }
+    html[data-theme="dark"] #navTabs .nav-tab.active { color:var(--accent) !important; background:rgba(255,122,66,.14) !important; }
+    html[data-theme="dark"] table.tbl tr { background:var(--card-bg) !important; border-color:var(--card-border) !important; }
+    html[data-theme="dark"] table.tbl td { border-bottom-color:var(--card-border) !important; }
+    html[data-theme="dark"] table.tbl tbody tr td:first-child { background:var(--card-2) !important; color:var(--text) !important; }
+  }
+  @media (min-width:900px){ html[data-theme="dark"] #topNav { border-right:1px solid var(--card-border) !important; } }
 </style>
 </head>
 <body>
@@ -2085,6 +2152,7 @@
     <button class="refresh-btn b-only" onclick="openChelseaSetup()" title="Chelsea’s view"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="nl"> Chelsea’s view</span></button>
     <button class="refresh-btn b-only" onclick="openAlerts()" title="Phone alerts"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nl"> Alerts</span></button>
     <button class="refresh-btn b-only" id="editToggle" onclick="toggleEdit()" title="Edit mode" aria-label="Edit mode"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="nl"> Edit</span></button>
+    <button class="refresh-btn theme-btn" id="themeBtn" onclick="themeCycle()" title="Theme: Auto (follows your phone)" aria-label="Theme"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="nl"> Theme: <b id="themeLbl">Auto</b></span></button>
     <button class="refresh-btn" onclick="reload()" title="Refresh"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="nl"> Refresh</span></button>
     <button class="refresh-btn" onclick="signOut()" title="Lock"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="nl"> Lock</span></button>
   </div>
@@ -9130,6 +9198,19 @@ function openAct(idx,action,days){
   openPost({action:action,key:i.key,days:days,date:i.date}).then(function(r){ if(r&&r.ok){ OPEN.data=r; } else toast('Couldn’t save that. Atlas is out of reach.'); }).catch(function(){ toast('Couldn’t save that. Atlas is out of reach.'); });
 }
 function openSnooze(idx,sel){ var d=parseInt(sel.value,10); if(d) openAct(idx,'snooze',d); }
+
+/* Theme menu button (Dec 26): tap cycles Auto (follows phone) → Light → Dark; choice kept in localStorage lifeos_theme */
+var THEME_ICONS={auto:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'};
+function themeShow(){ var t=document.documentElement.getAttribute('data-theme-pref')||'auto', b=document.getElementById('themeBtn'); if(!b) return;
+  var nm={auto:'Auto',light:'Light',dark:'Dark'}[t]; var l=document.getElementById('themeLbl'); if(l) l.textContent=nm;
+  b.title='Theme: '+nm+(t==='auto'?' (follows your phone)':'')+'. Tap to change.'; var sv=b.querySelector('svg'); if(sv) sv.innerHTML=THEME_ICONS[t];
+  try{ if(window.Chart&&typeof charts!=='undefined') charts.forEach(function(c){ try{ c.update('none'); }catch(e){} }); }catch(e){} }
+function themeCycle(){ var t=document.documentElement.getAttribute('data-theme-pref')||'auto', nx={auto:'light',light:'dark',dark:'auto'}[t]||'auto';
+  try{ localStorage.setItem('lifeos_theme',nx); }catch(e){} themeApply(); themeShow();
+  if(typeof toast==='function') toast('Theme: '+{auto:'Auto (follows your phone)',light:'Light',dark:'Dark'}[nx]); }
+document.addEventListener('DOMContentLoaded',themeShow); if(document.readyState!=='loading') themeShow();
 </script>
 <script src="fin-drill.js?v=1"></script>
 </body>
