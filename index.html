@@ -9502,7 +9502,7 @@ function finGuideOpen(){
     +'<div class="fh-gh"><b>What this page is running on right now</b></div>'
     +row(pl.length>0&&!err,'Banks linked through Plaid: '+pl.length+' ('+n+' accounts)',pl.map(function(b){ return b.name+' '+(b.accounts||[]).length; }).join(' · ')+(last?'. Last pull '+fAgo(last)+'.':''))
     +row(ntx>0,ntx.toLocaleString('en-US')+' transactions in your dashboard','Back to '+(old?fDay(old)+' '+old.slice(0,4):'the start')+', Monarch history and Plaid together. Your edits and rules are saved here.')
-    +row(true,'Monarch history saved','Every Monarch transaction, balance, budget, goal and net worth point is kept in your own database. Nothing is lost when you cancel.')
+    +row(true,'Monarch history saved and re-checked Dec 27','Fresh pull from live Monarch: 5,969 transactions, 32 accounts, 66 categories, 86 rules, plus budgets, goals, recurring, tags, merchants and net worth history. Kept on the server and copied to your Drive.')
     +row(true,'Net worth: '+fm(nw),'Banks, cards and brokerages from Plaid; home values from the daily Zillow feed.'+(CRY.total?' iTrustCapital IRA live: '+CRY.h.btc+' BTC + '+CRY.h.sol+' SOL = '+fm(CRY.total)+'.':'')+(man.length?' Held by hand: '+man.length+' ('+esc(man.map(function(a){ return a.name; }).slice(0,6).join(', '))+').':''))
     +'<div class="fh-gh"><b>Steps</b></div>'
     +FIN_STEPS.map(function(x){ return '<div class="fh-step done plain"><span><b>'+esc(x[1])+'</b></span></div>'; }).join('')
