@@ -9013,12 +9013,20 @@ function fMon(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','M
 function fDay(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+p[1]||1)-1]+' '+(+p[2]||''); }
 function fAgo(ms){ if(!ms) return 'never'; var m=Math.round((Date.now()-ms)/60000); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; }
 function finKick(){ if(ROLE==='chelsea') return; if(!FIN.loading && (!FIN.d || Date.now()-FIN.tried>120000)) finLoad(); }
+/* Dec 27: home values come straight from Zillow daily (Mac Studio job -> relay 'homevalues' feed); they replace Monarch's older Zillow numbers. */
+function finHomes(){
+  fetch(ATLAS_URL+'/homevalues',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(h){
+    if(!h||!h.ok||!FIN.d||!FIN.d.accounts) return; var list=FIN.d.accounts.accounts||[], hit=0;
+    (h.homes||[]).forEach(function(x){ if(!x.value) return; var key=String(x.address||'').split(',')[0].toLowerCase(); list.forEach(function(a){ if(String(a.name||'').toLowerCase().indexOf(key)===0){ var dv=x.value-(+a.balance||0); FIN.d.accounts.total_balance=(+FIN.d.accounts.total_balance||0)+dv; FIN.d.accounts.total_asset_balance=(+FIN.d.accounts.total_asset_balance||0)+dv; a.balance=x.value; a.formatted_balance='$'+x.value.toLocaleString()+'.00'; if(x.asOf) a.last_synced_at=a.last_updated_at=x.asOf; hit++; } }); });
+    if(hit){ FIN.ix=null; finPaint(); }
+  }).catch(function(){});
+}
 function finLoad(){
   if(FIN.loading) return; FIN.loading=true; FIN.tried=Date.now();
   var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },30000):0;
   fetch(ATLAS_URL+'/finances',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl?ctl.signal:undefined,cache:'no-store'})
     .then(function(r){ clearTimeout(tm); return r.json(); })
-    .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; setTimeout(finRetry,1500); try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
+    .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; setTimeout(finRetry,1500); finHomes(); try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
     .catch(function(){ FIN.loading=false; FIN.err='Could not reach the Finances data. Showing the last copy if there is one.'; finPaint(); });
 }
 function finPaint(){ var el=$('finBody'); if(el){ el.innerHTML=finBody(); var t=el.querySelector('.fh-tab.on'), c=t&&t.parentNode; if(c) c.scrollLeft=Math.max(0,t.offsetLeft-24); } }
