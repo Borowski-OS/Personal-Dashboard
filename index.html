@@ -3179,7 +3179,8 @@ function netWorth(){
     return s+(isNaN(n)?0:(t.indexOf('credit')>=0?-Math.abs(n):n));},0);
   var inv=arr('Investments').reduce(function(s,x){var n=num(x.Value);return s+(isNaN(n)?0:n);},0);
   var debt=arr('Debts').reduce(function(s,x){var n=num(x.Balance);return s+(isNaN(n)?0:n);},0);
-  return a+inv-debt;
+  var ira=0; if(window.CRY&&CRY.total && !arr('Accounts').concat(arr('Investments')).some(function(x){ return /itrust/i.test(JSON.stringify(x)); })) ira=CRY.total;   // Dec 27: live iTrust IRA (0.24 BTC + 99 SOL)
+  return a+inv-debt+ira;
 }
 function budgetTotals(){
   var b=0,a=0; arr('BudgetCategories').forEach(function(c){ var bb=num(c.MonthlyBudget),aa=num(c.MonthlyActual);
@@ -9013,6 +9014,29 @@ function fMon(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','M
 function fDay(d){ var p=String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+p[1]||1)-1]+' '+(+p[2]||''); }
 function fAgo(ms){ if(!ms) return 'never'; var m=Math.round((Date.now()-ms)/60000); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; }
 function finKick(){ if(ROLE==='chelsea') return; if(!FIN.loading && (!FIN.d || Date.now()-FIN.tried>120000)) finLoad(); }
+/* Dec 27: iTrustCapital IRA = holdings (0.24 BTC, 99 SOL, editable) x live Coinbase spot prices, refreshed in the browser every minute (no Atlas needed);
+   the Atlas feed carries the same numbers as a fallback (FIN.d.crypto). Replaces the old manual Aug 2025 balance. */
+var CRY={btc:0,sol:0,total:0,at:0,h:{btc:0.24,sol:99},applied:0};
+try{ var _h=JSON.parse(localStorage.getItem('lifeos_itrust_h')||'null'); if(_h&&_h.btc>=0&&_h.sol>=0) CRY.h=_h; }catch(e){}
+function cryCalc(){ CRY.total=Math.round((CRY.h.btc*CRY.btc+CRY.h.sol*CRY.sol)*100)/100; }
+function cryApply(){
+  if(!CRY.total||!FIN.d||!FIN.d.accounts) return; var list=FIN.d.accounts.accounts||[];
+  list.forEach(function(a){ if(/itrust/i.test(a.institution||'')){ var dv=CRY.total-(+a.balance||0); if(Math.abs(dv)<0.005) return; FIN.d.accounts.total_balance=(+FIN.d.accounts.total_balance||0)+dv; FIN.d.accounts.total_asset_balance=(+FIN.d.accounts.total_asset_balance||0)+dv; a.balance=CRY.total; a.formatted_balance=fm(CRY.total,1); a.last_updated_at=new Date(CRY.at).toISOString(); a.note='Live: '+CRY.h.btc+' BTC + '+CRY.h.sol+' SOL'; FIN.ix=null; } });
+}
+function cryCard(){
+  if(!CRY.total) return ''; return '<div class="fh-card2"><h3>iTrust IRA, live</h3><div class="fh-brow"><span class="fh-bn">Bitcoin<small> '+CRY.h.btc+' BTC @ '+fm(CRY.btc,2)+'</small></span><span class="fh-bl">'+fm(CRY.h.btc*CRY.btc)+'</span></div><div class="fh-brow"><span class="fh-bn">Solana<small> '+CRY.h.sol+' SOL @ '+fm(CRY.sol,2)+'</small></span><span class="fh-bl">'+fm(CRY.h.sol*CRY.sol)+'</span></div><div class="fh-brow"><span class="fh-bn"><b>Total</b><small> updated '+fAgo(CRY.at)+' · <a href="javascript:void(0)" onclick="cryEdit()">edit holdings</a></small></span><span class="fh-bl"><b>'+fm(CRY.total)+'</b></span></div></div>';
+}
+function cryEdit(){
+  var b=prompt('BTC held in the iTrust IRA',CRY.h.btc); if(b===null) return; var so=prompt('SOL held in the iTrust IRA',CRY.h.sol); if(so===null) return;
+  b=parseFloat(b); so=parseFloat(so); if(!(b>=0)||!(so>=0)) return; CRY.h={btc:b,sol:so}; try{ localStorage.setItem('lifeos_itrust_h',JSON.stringify(CRY.h)); }catch(e){}
+  try{ fetch(ATLAS_URL+'/finances-edit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW),action:'itrust',btc:b,sol:so})}).catch(function(){}); }catch(e){}
+  cryCalc(); cryApply(); finPaint();
+}
+function cryLoad(){
+  var g=function(s){ return fetch('https://api.coinbase.com/v2/prices/'+s+'-USD/spot',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ var n=+j.data.amount; if(!(n>0)) throw 0; return n; }); };
+  Promise.all([g('BTC'),g('SOL')]).then(function(p){ CRY.btc=p[0]; CRY.sol=p[1]; CRY.at=Date.now(); cryCalc(); cryApply(); if(typeof finPaint==='function'&&$('finBody')) finPaint(); }).catch(function(){});
+}
+cryLoad(); setInterval(cryLoad,60000);
 /* Dec 27: home values come straight from Zillow daily (Mac Studio job -> relay 'homevalues' feed); they replace Monarch's older Zillow numbers. */
 function finHomes(){
   fetch(ATLAS_URL+'/homevalues',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(h){
@@ -9026,7 +9050,7 @@ function finLoad(){
   var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },30000):0;
   fetch(ATLAS_URL+'/finances',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pw:sessionStorage.getItem(SS_PW)}),signal:ctl?ctl.signal:undefined,cache:'no-store'})
     .then(function(r){ clearTimeout(tm); return r.json(); })
-    .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; setTimeout(finRetry,1500); finHomes(); try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
+    .then(function(r){ FIN.loading=false; if(r&&r.ok&&r.accounts){ FIN.d=r; FIN.err=''; FIN.ix=null; FIN.ov={}; if(r.crypto&&!CRY.at){ CRY.btc=r.crypto.btc; CRY.sol=r.crypto.sol; CRY.at=Date.parse(r.crypto.asOf)||Date.now(); if(!localStorage.getItem('lifeos_itrust_h')) CRY.h=r.crypto.holdings; cryCalc(); } cryApply(); setTimeout(finRetry,1500); finHomes(); try{ localStorage.setItem('lifeos_fin_steps',JSON.stringify(r.guide||{})); }catch(e){} } else FIN.err=(r&&r.error==='unauthorized')?'Sign-in expired. Reload and sign in again.':((r&&r.error)||'The Finances data did not load'); finPaint(); })
     .catch(function(){ FIN.loading=false; FIN.err='Could not reach the Finances data. Showing the last copy if there is one.'; finPaint(); });
 }
 function finPaint(){ var el=$('finBody'); if(el){ el.innerHTML=finBody(); var t=el.querySelector('.fh-tab.on'), c=t&&t.parentNode; if(c) c.scrollLeft=Math.max(0,t.offsetLeft-24); } }
@@ -9286,6 +9310,7 @@ function finRec(){
 function finAccts(){
   var a=FIN.d.accounts||{}, list=a.accounts||[], by={}; list.forEach(function(x){ (by[x.type]=by[x.type]||[]).push(x); });
   var h='<div class="fh-tiles"><div><small>Net worth</small><b>'+fm(a.total_balance)+'</b></div><div><small>Assets</small><b class="fh-up">'+fm(a.total_asset_balance)+'</b></div><div><small>Debts</small><b class="fh-dn">'+fm(a.total_liabilities_balance)+'</b></div></div>';
+  h+=cryCard();
   Object.keys(by).sort().forEach(function(t){ var tot=by[t].reduce(function(s,x){ return s+x.balance; },0);
     h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl '+fCls(x.balance)+'">'+fm(x.balance,1)+'</span></div>'; }).join(''); });
   return h;
@@ -9303,6 +9328,7 @@ function finInv(){
   var hs=((FIN.d.investments||{}).investments||[]).slice().sort(function(a,b){ return b.value-a.value; }), tv=0,ch=0; hs.forEach(function(x){ tv+=x.value; ch+=x.variation_dollars||0; });
   var al=((FIN.d.allocation||{}).allocation||[]);
   var h='<div class="fh-tiles"><div><small>Invested</small><b>'+fm(tv)+'</b></div><div><small>Gain / loss shown</small><b class="'+fCls(ch)+'">'+fmS(ch)+'</b></div><div><small>Holdings</small><b>'+hs.length+'</b></div></div>';
+  h+=cryCard();
   if(al.length) h+='<div class="fh-gh"><b>Allocation</b></div>'+al.map(function(a){ return '<div class="fh-brow"><span class="fh-bn">'+esc(a.type_display||a.type)+'</span>'+finBar(parseFloat(a.allocation_percent)/100)+'<span class="fh-bv">'+parseFloat(a.allocation_percent).toFixed(1)+'%</span><span class="fh-bl">'+fm(parseFloat(a.total_value))+'</span></div>'; }).join('');
   h+='<div class="fh-gh"><b>Holdings</b></div>'+hs.map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.ticker)+'<small> '+esc((x.account_holdings||[]).map(function(a){ return a.account_name; }).join(', '))+' · '+(+x.quantity).toLocaleString('en-US',{maximumFractionDigits:4})+' @ '+fm(x.price,2)+'</small></span><span class="fh-bv '+fCls(x.variation_percent)+'">'+(x.variation_percent>0?'+':'')+(x.variation_percent||0)+'%</span><span class="fh-bl">'+fm(x.value)+'</span></div>'; }).join('');
   return h;
