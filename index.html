@@ -9249,8 +9249,8 @@ function finTxRow(t,showDate){
    opens a bottom sheet (phone) or popover (desktop) with search, bold group headers and indented sub-category rows. ---- */
 function catOpts(cur){ return FIN.ix.catList.map(function(c){ return '<option value="'+esc(c.id)+'" data-g="'+esc(c.group)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.name)+'</option>'; }).join(''); }
 var CP={sel:null,ret:null};
-function cpIc(o){ var g=o.getAttribute('data-g'); return g?finIcon(o.text+' '+g):'🗂️'; }
-function cpLabel(sel){ var o=sel.options[sel.selectedIndex]; if(!o) return '<span class="cp-ic">💳</span><span class="cp-tx"><b>Pick a category</b></span>';
+function cpIc(o){ var g=o.getAttribute('data-g'); return finIcon(g?o.text+' '+g:''); }
+function cpLabel(sel){ var o=sel.options[sel.selectedIndex]; if(!o) return '<span class="cp-ic">'+finIcon('')+'</span><span class="cp-tx"><b>Pick a category</b></span>';
   var g=o.getAttribute('data-g'); return '<span class="cp-ic">'+cpIc(o)+'</span><span class="cp-tx">'+(g?'<small>'+esc(g)+'</small>':'')+'<b>'+esc(o.text)+'</b></span>'; }
 function cpEnhance(sel){ var b=sel.__cp; if(b&&b.isConnected){ b.innerHTML=cpLabel(sel)+'<span class="cp-chev">⌄</span>'; return; }
   b=document.createElement('button'); b.type='button'; b.className='cp-btn'; b.setAttribute('aria-haspopup','listbox'); sel.__cp=b; sel.classList.add('cp-hid'); sel.tabIndex=-1;
@@ -9266,7 +9266,7 @@ function cpCss(){ if($('cpCss')) return; var st=document.createElement('style');
   +'.fh-split .cp-btn{display:inline-flex;width:auto;min-width:220px;max-width:100%;vertical-align:middle} .fh-bar2 .cp-btn{min-height:44px}'
   +'.cp-btn:hover{border-color:var(--card-border-2,var(--card-border))} .cp-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(var(--accent-rgb,249,115,22),.3);border-color:var(--accent,#f97316)}'
   +'.cp-btn .cp-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2} .cp-btn small{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cp-btn b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-  +'.cp-ic{font-size:18px;width:24px;text-align:center;flex:0 0 auto} .cp-chev{color:var(--text-dim);font-size:16px;margin-top:-7px}'
+  +'.cp-ic{font-size:18px;width:24px;text-align:center;flex:0 0 auto;color:var(--text-muted)} .cp-ic svg{width:18px;height:18px;display:block;margin:auto} .cp-chev{color:var(--text-dim);font-size:16px;margin-top:-7px}'
   +'#cpBack{position:fixed;inset:0;z-index:5000;background:rgba(10,14,20,.45);animation:cpFd .18s} #cpBack.pop{background:transparent;animation:none}'
   +'#cpBox{position:fixed;z-index:5001;display:flex;flex-direction:column;background:var(--card-bg);color:var(--text);border:1px solid var(--card-border);box-shadow:0 14px 44px rgba(0,0,0,.3);overflow:hidden}'
   +'#cpBox.sheet{left:0;right:0;bottom:0;max-height:85vh;border-radius:18px 18px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);animation:cpUp .2s ease-out} @supports(height:1dvh){#cpBox.sheet{max-height:85dvh}}'
@@ -9353,7 +9353,7 @@ function finBulk(id){
 }
 function finRuleFrom(id){
   var t=finFind(id), cid=$('fe-cat').value; if(!confirm('Make a rule: every future "'+t.mer+'" goes to "'+FIN.ix.cats[cid]+'"?')) return;
-  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule saved ✓':'Not saved: '+((r&&r.error)||'try again')); });
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule saved.':'Not saved: '+((r&&r.error)||'try again')); });
 }
 /* ---- Budget ---- */
 function finCards(){ return typeof cardStrategyCard==='function'?cardStrategyCard():'<div class="empty">Cards are not available.</div>'; }
@@ -9474,7 +9474,7 @@ function finRules(){
 }
 function finPaintKeepR(){ var pos=($('finRq')||{}).selectionStart; finPaint(); var q=$('finRq'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){} } }
 function finNewRule(){ var m=$('nr-m').value.trim(), c=$('nr-c').value; if(!m){ finSay('Type the merchant name first.'); return; }
-  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[m],set_category_id:c}}).then(function(r){ finSay(r&&r.ok?'Rule saved ✓':'Not saved: '+((r&&r.error)||'try again')); }); }
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[m],set_category_id:c}}).then(function(r){ finSay(r&&r.ok?'Rule saved.':'Not saved: '+((r&&r.error)||'try again')); }); }
 /* ---- "Switch off Monarch" guide (steps tick off and are remembered here and on Atlas) ---- */
 var FIN_STEPS=[
  ['acct','1. Create your Plaid account','Go to dashboard.plaid.com and sign up with your email. Plaid is the service that lets Atlas read your banks directly. It is the same plumbing Monarch uses.'],
@@ -9496,7 +9496,7 @@ function finGuideOpen(){
   pl.forEach(function(b){ n+=(b.accounts||[]).length; if(b.error) err++; if(b.lastPull>last) last=b.lastPull; });
   var man=((d.accounts||{}).accounts||[]).filter(function(a){ return a.is_manual; }), ntx=(d.tx||[]).length, nw=(d.accounts||{}).total_balance;
   var old=(d.tx||[]).reduce(function(m,r){ return !m||r[1]<m?r[1]:m; },'');
-  var row=function(ok,t,sub){ return '<div class="fh-step done plain"><span><b>'+(ok?'✓ ':'⚠ ')+esc(t)+'</b><small>'+esc(sub)+'</small></span></div>'; };
+  var row=function(ok,t,sub){ return '<div class="fh-step done plain"><span><b>'+(ok?'':'Check: ')+esc(t)+'</b><small>'+esc(sub)+'</small></span></div>'; };
   $('modalSheet').innerHTML='<button class="mclose" onclick="closeModal()" aria-label="Close">×</button><div class="mhead"><h2>Switch off Monarch</h2></div>'
     +'<p style="color:var(--text-muted);font-size:14px"><b>Everything is complete. It is safe to cancel Monarch.</b> '+FIN_STEPS.length+' of '+FIN_STEPS.length+' steps done. Finances now runs on your Plaid-linked banks.</p>'+finBar(1)
     +'<div class="fh-gh"><b>What this page is running on right now</b></div>'
@@ -9505,7 +9505,7 @@ function finGuideOpen(){
     +row(true,'Monarch history saved','Every Monarch transaction, balance, budget, goal and net worth point is kept in your own database. Nothing is lost when you cancel.')
     +row(true,'Net worth: '+fm(nw),'Banks, cards and brokerages from Plaid; home values from the daily Zillow feed.'+(CRY.total?' iTrustCapital IRA live: '+CRY.h.btc+' BTC + '+CRY.h.sol+' SOL = '+fm(CRY.total)+'.':'')+(man.length?' Held by hand: '+man.length+' ('+esc(man.map(function(a){ return a.name; }).slice(0,6).join(', '))+').':''))
     +'<div class="fh-gh"><b>Steps</b></div>'
-    +FIN_STEPS.map(function(x){ return '<div class="fh-step done plain"><span><b>✓ '+esc(x[1])+'</b></span></div>'; }).join('')
+    +FIN_STEPS.map(function(x){ return '<div class="fh-step done plain"><span><b>'+esc(x[1])+'</b></span></div>'; }).join('')
     +'<div class="fh-gh"><b>Only thing left</b></div><div class="fh-step plain"><span><b>Cancel Monarch</b><small>Monarch → Settings → Subscription → Cancel. Finances keeps running on Plaid.</small></span></div>'
     +'<p class="foot foot-dim">Never put keys, passwords or account numbers on this page.</p>';
   $('modal').classList.remove('hidden');
