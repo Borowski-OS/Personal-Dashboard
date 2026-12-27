@@ -9220,7 +9220,7 @@ function finBulk(id){
 }
 function finRuleFrom(id){
   var t=finFind(id), cid=$('fe-cat').value; if(!confirm('Make a rule: every future "'+t.mer+'" goes to "'+FIN.ix.cats[cid]+'"?')) return;
-  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule created in Monarch ✓':'Not saved: '+((r&&r.error)||'try again')); });
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[t.mer],set_category_id:cid}}).then(function(r){ finSay(r&&r.ok?'Rule saved ✓':'Not saved: '+((r&&r.error)||'try again')); });
 }
 /* ---- Budget ---- */
 function finCards(){ return typeof cardStrategyCard==='function'?cardStrategyCard():'<div class="empty">Cards are not available.</div>'; }
@@ -9258,7 +9258,7 @@ function finBudget(){
       return '<div class="fh-brow"><span class="fh-bn">'+esc(r.category)+(ix.catRoll[r.category]?' <span class="fh-tag" title="Unused money rolls into next month">rollover</span>':'')+'</span>'+finBar(r.budget_amount?(r.actual_amount||0)/r.budget_amount:(r.actual_amount?1:0),over?'var(--rose)':'var(--emerald)')+'<span class="fh-bv">'+fm(r.actual_amount)+' / '+fm(r.budget_amount)+'</span><span class="fh-bl '+(over?'fh-dn':'fh-up')+'">'+(over?fm(-left)+' over':fm(left)+' left')+'</span></div>'; }).join(''); };
   Object.keys(groups).sort().forEach(function(g){ h+=sect(g,groups[g]); });
   if(inc.length) h+=sect('Income',inc);
-  h+='<div class="foot foot-dim" style="margin-top:10px">Budget amounts are changed in Monarch for now (Atlas can read them but Monarch does not let it set them). Rollover and “left” update here as soon as Monarch does.</div>';
+  h+='<div class="foot foot-dim" style="margin-top:10px">Spending, income and cash flow come from your banks through Plaid. Budget amounts are the plan you last saved in Monarch; “left” and rollover update from your real spending.</div>';
   return h;
 }
 /* ---- Cash flow ---- */
@@ -9339,7 +9339,7 @@ function finRules(){
 }
 function finPaintKeepR(){ var pos=($('finRq')||{}).selectionStart; finPaint(); var q=$('finRq'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){} } }
 function finNewRule(){ var m=$('nr-m').value.trim(), c=$('nr-c').value; if(!m){ finSay('Type the merchant name first.'); return; }
-  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[m],set_category_id:c}}).then(function(r){ finSay(r&&r.ok?'Rule created in Monarch ✓':'Not saved: '+((r&&r.error)||'try again')); }); }
+  finPost({action:'do',tool:'CreateRule',args:{merchant_names:[m],set_category_id:c}}).then(function(r){ finSay(r&&r.ok?'Rule saved ✓':'Not saved: '+((r&&r.error)||'try again')); }); }
 /* ---- "Switch off Monarch" guide (steps tick off and are remembered here and on Atlas) ---- */
 var FIN_STEPS=[
  ['acct','1. Create your Plaid account','Go to dashboard.plaid.com and sign up with your email. Plaid is the service that lets Atlas read your banks directly. It is the same plumbing Monarch uses.'],
@@ -9364,7 +9364,7 @@ function finGuideOpen(){
     +FIN_STEPS.map(function(x){ return '<label class="fh-step'+(s[x[0]]?' done':'')+'"><input type="checkbox"'+(s[x[0]]?' checked':'')+' onchange="finGuideTick(\''+x[0]+'\',this.checked)"><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></label>'; }).join('')
     +'<div class="fh-gh"><b>Backup plans</b></div><div class="fh-step plain"><span><b>If Plaid can’t reach a bank: SimpleFIN Bridge</b><small>A small paid service (about $15 a year) that connects to many banks read-only. Atlas can read from it the same way. Use it only for the banks Plaid won’t connect.</small></span></div>'
     +'<div class="fh-step plain"><span><b>Last resort: CSV downloads</b><small>Download the bank’s transaction file and drop it on Atlas. Works for any bank, just not automatic.</small></span></div>'
-    +'<p class="foot foot-dim">Don’t cancel Monarch before step 7 is clean: this tab runs on Monarch’s data until Plaid is feeding it. Never put keys, passwords or account numbers on this page.</p>';
+    +'<p class="foot foot-dim">Don’t cancel Monarch before step 7 is clean: this tab now runs on your Plaid-linked banks (Monarch’s history is saved on Atlas). Never put keys, passwords or account numbers on this page.</p>';
   $('modal').classList.remove('hidden');
 }
 function finGuideTick(step,on){
