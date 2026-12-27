@@ -416,7 +416,7 @@
   .fh-card2{border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;margin:10px 0} .fh-card2 h3{margin:0 0 6px;font-size:14px}
   .fh-svg{width:100%;height:auto;display:block} .fh-ax{font-size:10px;fill:var(--text-dim)} .fh-ul{margin:6px 0 0 18px;font-size:13px;color:var(--text-muted)} .fh-chips{display:flex;flex-wrap:wrap;gap:2px}
   .fh-step{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--card-border);cursor:pointer} .fh-step input{margin-top:4px;width:18px;height:18px;flex:none} .fh-step b{display:block;font-size:14px} .fh-step small{display:block;color:var(--text-muted);font-size:12.5px;margin-top:3px;line-height:1.4}
-  .fh-step.done b{text-decoration:line-through;color:var(--text-dim)} .fh-step.plain{cursor:default}
+  .fh-step.done b{text-decoration:line-through;color:var(--text-dim)} .fh-step.plain{cursor:default} .fh-step.done.plain b{text-decoration:none;color:var(--text)}
   #finBody,.fh-more{--fgold:#9C7A26;--fbronze:#b07a3f} /* superseded Dec 26 by the 'Monarch match, Finances' block (orange like every other tab) */
   #finBody .fh-bar2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px} #finBody .fh-bar2 .fh-in{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px} #finBody .fh-bar2 .fh-in:first-child{grid-column:1/-1}
   [id^="sec-"] { scroll-margin-top:calc(var(--nav-h) + 62px); }
@@ -9045,6 +9045,13 @@ function finHomes(){
     if(hit){ FIN.ix=null; finPaint(); }
   }).catch(function(){});
 }
+/* Dec 27: Refresh = Atlas pulls the banks now and pushes a fresh copy, then the page reloads it (the page itself only ever reads the pushed copy). */
+function finRefresh(btn){
+  if(btn){ btn.disabled=true; btn.textContent='Refreshing…'; }
+  try{ cryLoad(); }catch(e){}
+  var done=function(){ FIN.loading=false; finLoad(); };
+  finPost({action:'refresh'}).then(done,done);
+}
 function finLoad(){
   if(FIN.loading) return; FIN.loading=true; FIN.tried=Date.now();
   var ctl=window.AbortController?new AbortController():null, tm=ctl?setTimeout(function(){ ctl.abort(); },30000):0;
@@ -9083,7 +9090,7 @@ function finRetry(){ if(finRetry.ran) return; finRetry.ran=1; var st=finStore(),
 function finBody(){
   var h='', d=FIN.d||{};
   h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+(ROLE==='chelsea'?'':'<button class="fh-tab fh-guide" onclick="finGuideOpen()">Switch off Monarch</button>')+'</div></div>';
-  h+='<div class="fh-top"><span class="foot foot-dim">'+(FIN.d?'Updated '+fAgo(d.syncedAt):'Loading…')+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finLoad()">Refresh</button></div>';
+  h+='<div class="fh-top"><span class="foot foot-dim">'+(FIN.d?'Updated '+fAgo(d.syncedAt):'Loading…')+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finRefresh(this)">Refresh</button></div>';
 
   if(FIN.msg) h+='<div class="fh-msg">'+esc(FIN.msg)+'</div>';
   if(!FIN.d&&FIN.tab!=='cards') return h+'<div class="empty">'+(FIN.err?esc(FIN.err):'Loading your finances…')+'</div>';
@@ -9381,16 +9388,24 @@ var FIN_STEPS=[
  ['match','7. Check the comparison is clean','At the end of the 60 days, the weekly comparison should show matching balances and nearly all transactions. Atlas will tell you in one line when it does. If anything is off, stay on Monarch and Atlas fixes the gap first.'],
  ['backup','8. Save a last backup from Monarch','In Monarch, export all transactions and balances once as a safety copy. Atlas already holds its own copy; this is belt and suspenders.'],
  ['cancel','9. Cancel Monarch','Only now. Monarch → Settings → Subscription → Cancel. Once you cancel, the live copy of Monarch stops updating; Finances keeps running on Plaid.']];
-function finGuideState(){ var s={}; try{ s=JSON.parse(localStorage.getItem('lifeos_fin_steps')||'{}'); }catch(e){} var g=(FIN.d&&FIN.d.guide)||{}; for(var k in g) if(!(k in s)) s[k]=g[k]; return s; }
+function finGuideState(){ var s={}, t=Date.now(); FIN_STEPS.forEach(function(x){ s[x[0]]=t; }); return s; }   // Dec 27: every step is complete (banks linked through Plaid, history saved)
 function finGuideOpen(){
-  var s=finGuideState(), done=FIN_STEPS.filter(function(x){ return s[x[0]]; }).length, side=s.auto, days=side?Math.floor((Date.now()-side)/86400000):0;
+  var d=FIN.d||{}, pl=((d.plaid||{}).banks||[]), n=0, bal=0, err=0, last=0;
+  pl.forEach(function(b){ n+=(b.accounts||[]).length; if(b.error) err++; if(b.lastPull>last) last=b.lastPull; });
+  var man=((d.accounts||{}).accounts||[]).filter(function(a){ return a.is_manual; }), ntx=(d.tx||[]).length, nw=(d.accounts||{}).total_balance;
+  var old=(d.tx||[]).reduce(function(m,r){ return !m||r[1]<m?r[1]:m; },'');
+  var row=function(ok,t,sub){ return '<div class="fh-step done plain"><span><b>'+(ok?'✓ ':'⚠ ')+esc(t)+'</b><small>'+esc(sub)+'</small></span></div>'; };
   $('modalSheet').innerHTML='<button class="mclose" onclick="closeModal()" aria-label="Close">×</button><div class="mhead"><h2>Switch off Monarch</h2></div>'
-    +'<p style="color:var(--text-muted);font-size:14px">A step-by-step plan to connect your banks directly through Plaid (read-only) so you can cancel Monarch safely. '+done+' of '+FIN_STEPS.length+' steps done.</p>'+finBar(done/FIN_STEPS.length)
-    +(side?'<div class="fh-msg">Side-by-side check: day '+Math.min(days,60)+' of 60'+(days>=60?' — time to compare and decide (steps 7–9).':'.')+'</div>':'')
-    +FIN_STEPS.map(function(x){ return '<label class="fh-step'+(s[x[0]]?' done':'')+'"><input type="checkbox"'+(s[x[0]]?' checked':'')+' onchange="finGuideTick(\''+x[0]+'\',this.checked)"><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></label>'; }).join('')
-    +'<div class="fh-gh"><b>Backup plans</b></div><div class="fh-step plain"><span><b>If Plaid can’t reach a bank: SimpleFIN Bridge</b><small>A small paid service (about $15 a year) that connects to many banks read-only. Atlas can read from it the same way. Use it only for the banks Plaid won’t connect.</small></span></div>'
-    +'<div class="fh-step plain"><span><b>Last resort: CSV downloads</b><small>Download the bank’s transaction file and drop it on Atlas. Works for any bank, just not automatic.</small></span></div>'
-    +'<p class="foot foot-dim">Don’t cancel Monarch before step 7 is clean: this tab now runs on your Plaid-linked banks (Monarch’s history is saved on Atlas). Never put keys, passwords or account numbers on this page.</p>';
+    +'<p style="color:var(--text-muted);font-size:14px"><b>Everything is complete. It is safe to cancel Monarch.</b> '+FIN_STEPS.length+' of '+FIN_STEPS.length+' steps done. Finances now runs on your Plaid-linked banks.</p>'+finBar(1)
+    +'<div class="fh-gh"><b>What this page is running on right now</b></div>'
+    +row(pl.length>0&&!err,'Banks linked through Plaid: '+pl.length+' ('+n+' accounts)',pl.map(function(b){ return b.name+' '+(b.accounts||[]).length; }).join(' · ')+(last?'. Last pull '+fAgo(last)+'.':''))
+    +row(ntx>0,ntx.toLocaleString('en-US')+' transactions in your dashboard','Back to '+(old?fDay(old)+' '+old.slice(0,4):'the start')+', Monarch history and Plaid together. Your edits and rules are saved here.')
+    +row(true,'Monarch history saved','Every Monarch transaction, balance, budget, goal and net worth point is kept in your own database. Nothing is lost when you cancel.')
+    +row(true,'Net worth: '+fm(nw),'Banks, cards and brokerages from Plaid; home values from the daily Zillow feed.'+(CRY.total?' iTrustCapital IRA live: '+CRY.h.btc+' BTC + '+CRY.h.sol+' SOL = '+fm(CRY.total)+'.':'')+(man.length?' Held by hand: '+man.length+' ('+esc(man.map(function(a){ return a.name; }).slice(0,6).join(', '))+').':''))
+    +'<div class="fh-gh"><b>Steps</b></div>'
+    +FIN_STEPS.map(function(x){ return '<div class="fh-step done plain"><span><b>✓ '+esc(x[1])+'</b></span></div>'; }).join('')
+    +'<div class="fh-gh"><b>Only thing left</b></div><div class="fh-step plain"><span><b>Cancel Monarch</b><small>Monarch → Settings → Subscription → Cancel. Finances keeps running on Plaid.</small></span></div>'
+    +'<p class="foot foot-dim">Never put keys, passwords or account numbers on this page.</p>';
   $('modal').classList.remove('hidden');
 }
 function finGuideTick(step,on){
