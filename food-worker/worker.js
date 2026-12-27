@@ -54,6 +54,13 @@ async function lookup(env, text) {
   return out;
 }
 async function estimate(env, text) {
+  const ck = 'k:' + text.toLowerCase().replace(/[^a-z0-9. ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);   // repeat of an exact earlier phrase with fully sourced numbers: skip the web lookup
+  try { const hit = await env.KV.get(ck, 'json'); if (hit && hit.items && hit.items.length) return hit; } catch (e) { /* fall through to lookup */ }
+  const res = await estimateFresh(env, text);
+  try { if (res.items.length && !res.clarify && !res.time && res.items.every((i) => i.source && !i.est)) await env.KV.put(ck, JSON.stringify(res), { expirationTtl: 30 * 86400 }); } catch (e) { /* cache is optional */ }
+  return res;
+}
+async function estimateFresh(env, text) {
   let out = ''; try { out = await lookup(env, text); } catch (e) { out = ''; }
   let j = null; const ix = [...out.matchAll(/\{\s*"items"/g)].pop();
   if (ix) { try { j = JSON.parse(out.slice(ix.index, out.lastIndexOf('}') + 1)); } catch (e) { j = null; } }
