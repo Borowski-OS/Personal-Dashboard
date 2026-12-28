@@ -8085,46 +8085,59 @@ function renderHealth(){
     .filter(function(r){return has(r[1]);});
   var infoHtml=(rows.length?rows.map(function(r){return '<div class="kv-row"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>';}).join(''):emptyAct('No health metrics yet (resting HR, recovery, next appointment).','Health'));
 
-  // Hybrid weekly plan (CompTrain strength/conditioning + Z2 endurance), aligned to Brad's rhythm
-  var plan=[
-    ['Mon','Long run — Zone 2 (conversational)','endurance base; 45–75 min'],
-    ['Tue','CompTrain strength + short metcon','heavy lift, then 8–12 min conditioning'],
-    ['Wed','Rest / mobility or easy spin','recovery — keep it truly easy'],
-    ['Thu','CompTrain lift (strength focus) + accessory','pull/press + core; preserves muscle in a deficit'],
-    ['Fri','CompTrain lift + bike intervals','1 quality/interval session for the week'],
-    ['Sat','Long bike — Zone 2','2–3+ hrs aerobic; your big endurance day'],
-    ['Sun','Rest','full recovery + meal prep']
+  // Winter plan (Dec 2026): Ben Bergeron 4-day program is primary, Planet Fitness equipment only, no outdoor running or biking.
+  var wk=[
+    ['Mon','Day 1 · Total body: squat + jump',true],
+    ['Tue','Rest · walk 10,000 steps (treadmill or indoors if icy)',false],
+    ['Wed','Day 2 · Total body: press + throw',true],
+    ['Thu','Day 3 · Total body: hinge + jump',false],
+    ['Fri','Day 4 · Engine, core + mobility',true],
+    ['Sat','Sabbath rest',false],
+    ['Sun','Rest · meal prep',false]
   ];
-  var planHtml=plan.map(function(p){return '<div class="kv-row"><span class="k"><strong>'+p[0]+'</strong> · '+esc(p[1])+'</span><span class="v" style="color:var(--text-dim);font-weight:500;max-width:45%">'+esc(p[2])+'</span></div>';}).join('')
-    +'<details class="bud-more"><summary>Why this plan</summary><p style="font-size:12.5px;color:var(--text-dim);margin:0 0 4px">Keep hard CrossFit and hard endurance on separate days, and keep ~80% of endurance in Zone 2 — that\'s what lets you build the run/bike engine while lifting heavy 3×/wk to hold muscle. Deficit + heavy lifting + high protein = lose fat, keep muscle.</p></details>';
+  var wkTan={Mon:1,Wed:1,Fri:1};
+  function tl(tan){   // morning timeline: alarm 6:00, out the door by 7:45 (105 min of the 120 available, 15 min cushion)
+    var t=[['6:00','Up, water, dress, drive to gym','15 min'],['6:15','Warm-up: treadmill walk + dynamic stretches','5 min'],['6:20','Workout','45 min']];
+    var at='7:05'; if(tan){ t.push(['7:05','Tanning','8 min']); at='7:13'; }
+    t.push([at,'Shower and change at gym',tan?'12 min':'12 min']);
+    var r=tan?'7:25':'7:17'; t.push([r,'Get ready (hair, dress, pack up)','15 min']);
+    t.push([tan?'7:40':'7:32','Leave the gym, drive to work','']);
+    return t; }
+  var planHtml='<div class="foot" style="margin:0 0 10px">Winter: Planet Fitness only, no outdoor running or biking. Ben Bergeron 4-day, 45-minute program (below) is the plan. Tanning 6–8 min at the end of 3 workouts (Mon, Wed, Fri). Two-hour window, alarm 6:00 and out by 7:45 at the latest.</div>'
+    +wk.map(function(p,i){ var tr=/^Day/.test(p[1]); var tan=!!wkTan[p[0]];
+      var head='<div class="kv-row"><span class="k"><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' <span class="chip">tan</span>':'')+'</span></div>';
+      if(!tr) return head;
+      return '<details class="bud-more"><summary><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' · tan':'')+' · timeline</summary>'
+        +tl(tan).map(function(x){return '<div class="kv-row"><span class="k"><span class="mono">'+x[0]+'</span> · '+esc(x[1])+'</span><span class="v mono" style="white-space:nowrap">'+esc(x[2])+'</span></div>';}).join('')
+        +'<div class="foot" style="margin:4px 0 0">'+(tan?'Done by 7:40. Total 100 min. Out of the 120, 20 min cushion.':'Done by 7:32. Total 92 min. Out of the 120, 28 min cushion.')+'</div></details>'; }).join('');
 
   // 4-day program (Ben Bergeron, "body of an athlete in 3 hours a week", Instagram Dec 2026): run it 6 weeks, add load as you get fitter
   var PROG_SRC='https://www.instagram.com/p/DhRGuXZn1zQ/';
   var prog=[
     ['Day 1','Total body: squat + jump',[
-      ['0–20 min · 4 supersets','Squat (front, back or Zercher)','4 × 5',''],
-      ['','Box or vertical jumps','4 × 3',''],
-      ['20–35 min · AMRAP 15','Pull-ups','6',''],
+      ['0–20 min · 4 supersets','Smith machine squat (or leg press / goblet squat)','4 × 5',''],
+      ['','Box jumps (plyo box) or vertical jumps','4 × 3',''],
+      ['20–35 min · AMRAP 15','Assisted pull-up machine or lat pulldown','6',''],
       ['','DB bench presses','9',''],
       ['','DB Romanian deadlifts','12',''],
-      ['35–45 min','Easy run','1 mile','']]],
+      ['35–45 min','Easy treadmill run','1 mile','']]],
     ['Day 2','Total body: press + throw',[
-      ['0–20 min · 4 supersets','Bench presses','4 × 5',''],
-      ['','Medicine ball throws (chest, rotational or overhead)','4 × 3',''],
-      ['20–35 min · AMRAP 15','Dips','6',''],
-      ['','Bent-over rows','9',''],
+      ['0–20 min · 4 supersets','Smith machine or dumbbell bench press','4 × 5',''],
+      ['','Medicine ball throws against the wall (chest or overhead)','4 × 3',''],
+      ['20–35 min · AMRAP 15','Assisted dip machine or bench dips','6',''],
+      ['','Seated cable row or machine row','9',''],
       ['','DB walking lunges','12',''],
-      ['35–45 min','Easy run','1 mile','']]],
+      ['35–45 min','Easy treadmill run','1 mile','']]],
     ['Day 3','Total body: hinge + jump',[
-      ['0–20 min · 4 supersets','Deadlifts','4 × 5',''],
+      ['0–20 min · 4 supersets','Smith machine Romanian deadlift (or dumbbell deadlift)','4 × 5',''],
       ['','Broad jumps','4 × 3',''],
       ['20–35 min · AMRAP 15','Single-arm DB rows','6 / side',''],
       ['','Push-ups','9',''],
-      ['','Kettlebell swings','12',''],
-      ['35–45 min','Easy run','1 mile','']]],
+      ['','Dumbbell or kettlebell swings','12',''],
+      ['35–45 min','Easy treadmill run','1 mile','']]],
     ['Day 4','Engine, core + mobility',[
       ['0–5 min','Easy cardio','5 min',''],
-      ['5–30 min · VO₂ max','Run, bike or row','4 × 4 min hard','3 min easy between efforts'],
+      ['5–30 min · VO₂ max','Treadmill, stationary bike or rower','4 × 4 min hard','3 min easy between efforts'],
       ['30–40 min · EMOM 10','Min 1: Resisted crunches','2 rounds',''],
       ['','Min 2: Banded wood chops (right)','2 rounds',''],
       ['','Min 3: Banded wood chops (left)','2 rounds',''],
@@ -8144,9 +8157,9 @@ function renderHealth(){
   var nutrition='<div class="kv-row"><span class="k">Pace</span><span class="v">~1 lb/wk → '+goal+' lb by ~'+new Date(Date.now()+Math.max(1,togo)*7*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</span></div>'
     +'<div class="kv-row"><span class="k">Calories</span><span class="v">~2,300–2,500 avg (≈500 deficit)</span></div>'
     +'<div class="kv-row"><span class="k">Protein</span><span class="v">'+proteinLo+'–'+proteinHi+' g/day (~1 g/lb goal wt)</span></div>'
-    +'<div class="kv-row"><span class="k">Carbs</span><span class="v">Cycle: more on long bike/run + metcon days, less on rest/lift days</span></div>'
+    +'<div class="kv-row"><span class="k">Carbs</span><span class="v">Cycle: more on workout days, less on rest days</span></div>'
     +'<div class="kv-row"><span class="k">Fats</span><span class="v">~70–85 g/day</span></div>'
-    +'<details class="bud-more"><summary>How to hit it</summary><p style="font-size:12.5px;color:var(--text-muted);margin:0 0 4px">Anchor every meal on 40–50g protein (eggs, Greek yogurt, chicken, beef, whey). Fuel the long Sat bike and Mon run with carbs before/during; pull carbs on Wed/Sun. A modest ~500 cal/day deficit (not aggressive) protects strength and recovery — at '+cur+'→'+goal+' that\'s ~'+Math.max(1,Math.round((cur-goal)/4.3))+' months. Weigh daily, track the 7-day average, adjust ~200 cal if the average stalls 2 weeks.</p></details>';
+    +'<details class="bud-more"><summary>How to hit it</summary><p style="font-size:12.5px;color:var(--text-muted);margin:0 0 4px">Anchor every meal on 40–50g protein (eggs, Greek yogurt, chicken, beef, whey). Put the carbs around your workout mornings; pull them back on rest days. A modest ~500 cal/day deficit (not aggressive) protects strength and recovery — at '+cur+'→'+goal+' that\'s ~'+Math.max(1,Math.round((cur-goal)/4.3))+' months. Weigh daily, track the 7-day average, adjust ~200 cal if the average stalls 2 weeks.</p></details>';
 
   var nw=nutritionWeek();
   nutrition = (nw
@@ -8186,7 +8199,7 @@ function renderHealth(){
   var more=(recFront||!RI?'':recoveryCard()+gap)
     + (sk?trainingTargetsCard()+gap:'')
     + '<div class="grid cols-2">'
-    + card('Training plan','Hybrid: CompTrain strength + Zone-2 endurance.', planHtml, '--pink')
+    + card('Training plan','Winter: Ben Bergeron 4-day program, Planet Fitness, indoor only.', planHtml, '--pink')
     + card('Nutrition — lose fat, keep muscle', 'Targets for '+cur+' → '+goal+' lb.', nutrition, '--pink')
     + '</div>' + gap
     + card('Workout program','Build the body of an athlete in 3 hours a week.', progHtml, '--pink') + gap
