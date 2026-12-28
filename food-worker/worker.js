@@ -136,6 +136,13 @@ async function act(env, b) {
       const keep = Object.keys(L).sort().slice(-180), out = {}; keep.forEach((k) => { out[k] = L[k]; });
       await env.KV.put('lifts', JSON.stringify(out)); return { ok: true, lifts: out };
     }
+    // Hand-set 1RMs for the strength profile (estimates are worked out on the page from 'lifts'): {liftKey: {rm, at, name, pair, assist}}
+    case 'rm': return { ok: true, manual: JSON.parse((await env.KV.get('onerm')) || '{}') };
+    case 'rmsave': {
+      const m = b.manual && typeof b.manual === 'object' ? b.manual : {}, out = {};
+      for (const [k, v] of Object.entries(m).slice(0, 80)) if (k.length <= 120 && v && +v.rm > 0) out[k] = { rm: Math.min(2000, +v.rm), at: +v.at || Date.now(), name: String(v.name || '').slice(0, 80), pair: !!v.pair, assist: !!v.assist };
+      await env.KV.put('onerm', JSON.stringify(out)); return { ok: true, manual: out };
+    }
     case 'testping': { const out = await ping(env, b.kind, !!b.dry); return { ok: true, ...out }; }
     default: return { ok: false, error: 'unknown' };
   }
