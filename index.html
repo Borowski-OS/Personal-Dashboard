@@ -8078,7 +8078,7 @@ function foodCard(){ if(ROLE==='chelsea') return ''; setTimeout(foodLoad,0); ret
 var WK_LS='lifeos_wk_state', WK_HO='lifeos_wk_hardout', WK_TIMER=null;
 function wkDay(){ var d=new Date().getDay(); return {1:0,3:1,4:2,5:3}[d]; }   // Mon Day1, Wed Day2, Thu Day3, Fri Day4
 function wkTan(){ var d=new Date().getDay(); return d===1||d===3||d===5; }
-function wkItems(){
+function wkBaseItems(){
   var di=wkDay(); if(di===undefined) return [];
   var cardio=['wk_cardio','Cardio first: treadmill walk/bike, easy',10,5,'cardio'];
   var T=function(id,n,dur,min,tier,sets){ return [id,n,dur,min,tier,sets||0]; };
@@ -8096,8 +8096,34 @@ function wkItems(){
   var s=wkState(); for(var i=0;i<(s.added||0);i++) out.splice(out.length-(2+(wkTan()?1:0)),0,{id:'wk_add'+i,n:'Bonus: extra 5 min of work',dur:5,min:0,tier:'extra',sets:0});
   return out;
 }
+var WK_HIST='lifeos_wk_hist', WK_ADDING=false;
+function wkHist(){ try{ return JSON.parse(localStorage.getItem(WK_HIST)||'{}')||{}; }catch(e){ return {}; } }
+function wkKey(n){ return String(n||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+function wkSetsOf(x,s){
+  if(s.sd[x.id]) return s.sd[x.id];
+  var h=wkHist()[wkKey(x.n)]; if(h&&h.sets&&h.sets.length) return h.sets.map(function(q){return {r:q.r,w:q.w};});
+  var m=String(x.n).match(/(\d+)\s*×\s*(\d+)/), a=[];
+  if(x.sets>0){ var r=m?+m[2]:5; for(var i=0;i<x.sets;i++) a.push({r:r,w:0}); }
+  return a;
+}
+function wkItems(){
+  var s=wkState(), base=wkBaseItems(); if(!base.length&&!s.custom.length) return [];
+  s.custom.forEach(function(c){ base.push({id:c.id,n:c.n,dur:c.dur,min:Math.max(1,Math.round(c.dur/2)),tier:'acc',sets:0,custom:1}); });
+  base=base.filter(function(x){ return !s.del[x.id]; });
+  var ord=s.order||[];
+  base.forEach(function(x,i){ x.o=ord.indexOf(x.id); if(x.o<0) x.o=(x.custom?-1:1000)+i/1000; });
+  base.sort(function(a,b){ return a.o-b.o; });
+  base.forEach(function(x){
+    var sa=wkSetsOf(x,s), bs=x.sets; x.sa=sa;
+    if(bs>0&&sa.length!==bs&&sa.length>0){ x.dur=Math.max(1,Math.round(x.dur*sa.length/bs)); x.min=Math.max(1,Math.round(x.min*sa.length/bs)); }
+    if(s.dur[x.id]){ x.dur=s.dur[x.id]; x.min=Math.min(x.min,x.dur); }
+    if(x.tier==='prot'){ x.min=x.dur; }
+  });
+  return base;
+}
 function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
-  if(!s||s.date!==ymd()) s={date:ymd(),start:0,stop:0,checks:{},added:0}; return s; }
+  if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; return s; }
+function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:''}; }
 function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} }
 function wkHardOut(){ var v=''; try{ v=localStorage.getItem(WK_HO)||''; }catch(e){} if(!/^\d\d:\d\d$/.test(v)) v='07:45'; var p=v.split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0); return {str:v,ts:d.getTime()}; }
 function wkTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
@@ -8144,22 +8170,66 @@ function wkBody(){
   h+='<div style="font-weight:700;color:var('+st.c+');margin:4px 0 2px">'+st.t+'</div><div class="foot" style="margin:0 0 8px">'+esc(st.m)+'</div>';
   if(P.rem.length && spare>=8 && !P.trimmed) h+='<div style="margin:0 0 8px"><button class="ebtn" onclick="wkAdd()">You have about '+Math.floor(spare)+' spare min. Add extra work</button></div>';
   var byId={}; P.rem.forEach(function(x){byId[x.id]=x;});
-  h+=P.items.map(function(x){ var ck=s.checks[x.id], r=byId[x.id], tr=r&&r.cur<x.dur-0.4, txt='';
+  h+=P.items.map(function(x,ix){ var ck=s.checks[x.id], r=byId[x.id], tr=r&&r.cur<x.dur-0.4, txt='', open=s.open===x.id;
     if(ck) txt='<span class="mono" style="color:var(--green)">done '+wkTime(ck)+'</span>';
     else if(r&&r.cur<=0.4&&x.tier==='extra') txt='<span class="mono" style="color:var(--text-dim)">cut to fit</span>';
-    else { txt='<span class="mono">'+Math.round(r.cur)+' min</span>'; if(tr){ var sets=x.sets?(' · do '+Math.max(1,Math.round(x.sets*r.cur/x.dur))+' of '+x.sets+' sets'):''; txt='<span class="mono" style="color:var(--amber)">trimmed to '+Math.round(r.cur)+' min'+sets+'</span>'; } }
-    return '<label class="kv-row" style="cursor:pointer;gap:10px;align-items:center;padding:7px 0"><span class="k" style="display:flex;align-items:center;gap:10px"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:22px;height:22px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px">'+txt+'</span></label>'; }).join('');
-  h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Saved on this device.</div>';
+    else { txt='<span class="mono">'+Math.round(r.cur)+' min</span>'; if(tr){ var sets=x.sets?(' · do '+Math.max(1,Math.round(x.sa.length*r.cur/x.dur))+' of '+x.sa.length+' sets'):''; txt='<span class="mono" style="color:var(--amber)">trimmed to '+Math.round(r.cur)+' min'+sets+'</span>'; } }
+    var sum=x.sa.length?'<div class="foot" style="margin:0 0 0 40px">'+x.sa.map(function(q){return q.r+(q.w?'×'+q.w:'');}).join(' · ')+'</div>':'';
+    var bt='min-width:44px;min-height:44px;font-size:20px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit;cursor:pointer;padding:0';
+    var st=function(label,fn,val,inc){ return '<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" style="'+bt+'" onclick="('+fn+')(-'+inc+')">−</button><b class="mono" style="min-width:34px;text-align:center;font-size:17px">'+val+'</b><button type="button" style="'+bt+'" onclick="('+fn+')('+inc+')">+</button></span>'; };
+    var panel='';
+    if(open){ var q="'"+x.id+"'";
+      panel='<div style="margin:2px 0 8px 40px;padding:8px;border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px">'
+      +x.sa.map(function(t,k){ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><b style="width:44px">Set '+(k+1)+'</b>'
+        +'<span style="font-size:12px;color:var(--text-muted)">reps</span>'+st('r','function(d){wkSetEdit('+q+','+k+',\'r\',d)}',t.r,1)
+        +'<span style="font-size:12px;color:var(--text-muted)">lb</span>'+st('w','function(d){wkSetEdit('+q+','+k+',\'w\',d)}',t.w,5)
+        +'<button type="button" style="'+bt+'" aria-label="Remove set" onclick="wkSetDel('+q+','+k+')">🗑</button></div>'; }).join('')
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><button type="button" class="ebtn" style="min-height:44px" onclick="wkSetAdd('+q+')">+ Add set</button>'
+      +'<span style="font-size:12px;color:var(--text-muted);margin-left:auto">time (min)</span>'+st('d','function(d){wkDurEdit('+q+',d)}',Math.round(x.dur),1)+'</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="'+bt+'" aria-label="Move up" onclick="wkMove('+q+',-1)">▲</button><button type="button" style="'+bt+'" aria-label="Move down" onclick="wkMove('+q+',1)">▼</button>'
+      +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px;margin-left:auto;color:#e5736f" onclick="wkItemDel('+q+')">Remove item</button>')+'</div></div>'; }
+    return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
+  h+=WK_ADDING?wkAddForm():'<div style="margin:10px 0 0"><button type="button" class="ebtn pri" style="min-height:48px;width:100%;font-size:16px" onclick="wkAddOpen()">+ Add an item (warm-up, run, lift)</button></div>';
+  h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Tap ✎ to change sets, reps, weight or time. Saved on this device and used as the starting numbers next time.</div>';
   return h;
 }
-function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } if(force!==true&&e.contains(document.activeElement)&&document.activeElement.type==='time') return; e.innerHTML=wkBody(); }
+function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
 function wkStart(){ var s=wkState(); s.start=Date.now(); s.stop=0; wkSave(s); wkRefresh(); }
 function wkStop(){ var s=wkState(); s.stop=Date.now(); wkSave(s); wkRefresh(); }
 function wkResume(){ var s=wkState(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wkSave(s); wkRefresh(); }
-function wkReset(){ if(!confirm('Reset today\'s checklist and timer?')) return; wkSave({date:ymd(),start:0,stop:0,checks:{},added:0}); wkRefresh(); }
+function wkReset(){ if(!confirm('Reset today\'s checklist and timer?')) return; wkSave(wkFresh()); WK_ADDING=false; wkRefresh(); }
 function wkAdd(){ var s=wkState(); s.added=(s.added||0)+1; wkSave(s); wkRefresh(); }
 function wkSetHO(v){ try{ localStorage.setItem(WK_HO,v); }catch(e){} wkRefresh(true); }
 function wkCheck(id,on){ var s=wkState(); if(on){ if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } s.checks[id]=Date.now(); } else delete s.checks[id]; wkSave(s); wkRefresh(); }
+function wkOpen(id){ var s=wkState(); s.open=(s.open===id?'':id); wkSave(s); wkRefresh(true); }
+function wkHistSave(x,s){ var h=wkHist(); h[wkKey(x.n)]={sets:s.sd[x.id].map(function(q){return {r:q.r,w:q.w};}),ts:Date.now()}; try{ localStorage.setItem(WK_HIST,JSON.stringify(h)); }catch(e){} }
+function wkFind(id){ return wkItems().filter(function(x){return x.id===id;})[0]; }
+function wkSetEdit(id,k,f,d){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a[k][f]=Math.max(0,(+a[k][f]||0)+d); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
+function wkSetAdd(id){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); var l=a[a.length-1]||{r:5,w:0}; a.push({r:l.r,w:l.w}); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
+function wkSetDel(id,k){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a.splice(k,1); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
+function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
+function wkMove(id,d){ var s=wkState(), ids=wkItems().map(function(x){return x.id;}), i=ids.indexOf(id), j=i+d; if(i<0||j<0||j>=ids.length) return; ids.splice(j,0,ids.splice(i,1)[0]); s.order=ids; wkSave(s); wkRefresh(true); }
+function wkItemDel(id){ var s=wkState(); var x=wkFind(id); if(!x||!confirm('Remove "'+x.n+'" from today?')) return; s.custom=s.custom.filter(function(c){return c.id!==id;}); s.del[id]=1; delete s.checks[id]; if(s.open===id) s.open=''; wkSave(s); wkRefresh(true); }
+function wkAddOpen(){ WK_ADDING=true; wkRefresh(true); }
+function wkAddCancel(){ WK_ADDING=false; wkRefresh(true); }
+function wkAddForm(){
+  var inp='box-sizing:border-box;width:100%;min-height:48px;padding:8px 10px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit';
+  var f=function(id,l,m,ph){ return '<div style="flex:1;min-width:90px"><label style="display:block;font-size:12px;color:var(--text-muted);margin:0 0 3px">'+l+'</label><input id="'+id+'" type="text" inputmode="'+m+'" placeholder="'+(ph||'')+'" style="'+inp+'"></div>'; };
+  return '<div style="margin:12px 0 0;padding:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));border-radius:12px"><div style="font-weight:600;margin:0 0 8px">Add an item</div>'
+   +'<div style="display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap"><button type="button" class="ebtn" style="min-height:44px" onclick="wkPreset()">1 mile run</button></div>'
+   +'<div style="margin:0 0 8px"><label style="display:block;font-size:12px;color:var(--text-muted);margin:0 0 3px">Name</label><input id="wkaN" type="text" placeholder="e.g. 1 mile run warm-up" style="'+inp+'"></div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">'+f('wkaD','Distance','text','1 mi')+f('wkaT','Time (min)','numeric','10')+'</div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">'+f('wkaS','Sets','numeric','')+f('wkaR','Reps','numeric','')+f('wkaW','Weight (lb)','decimal','')+'</div>'
+   +'<div style="display:flex;gap:8px"><button type="button" class="ebtn" style="min-height:48px;flex:1" onclick="wkAddCancel()">Cancel</button><button type="button" class="ebtn pri" style="min-height:48px;flex:2" onclick="wkAddSave()">Add to workout</button></div></div>';
+}
+function wkPreset(){ var g=function(i){return document.getElementById(i);}; g('wkaN').value='1 mile run warm-up'; g('wkaD').value='1 mi'; g('wkaT').value='10'; }
+function wkAddSave(){ var g=function(i){return (document.getElementById(i)||{}).value||'';};
+  var n=g('wkaN').trim(); if(!n) return toast('Give it a name');
+  var dist=g('wkaD').trim(), t=parseFloat(g('wkaT')), ns=parseInt(g('wkaS'),10)||0, rp=parseInt(g('wkaR'),10)||0, w=parseFloat(g('wkaW'))||0;
+  var dm=parseFloat(dist); if(!(t>0)) t=(dm>0&&/mi|mile/i.test(dist+' '))?Math.round(dm*10):(ns>0?ns*2:5);
+  var s=wkState(), id='wkc'+Date.now(); var nm=n+(dist&&n.toLowerCase().indexOf(dist.toLowerCase())<0?' · '+dist:'');
+  s.custom.push({id:id,n:nm,dur:Math.round(t)}); if(ns>0){ var a=[]; for(var i=0;i<ns;i++) a.push({r:rp||0,w:w}); s.sd[id]=a; }
+  wkSave(s); s.order=wkItems().map(function(x){return x.id;}).filter(function(x){return x!==id;}); s.order.unshift(id); wkSave(s); WK_ADDING=false; wkRefresh(true); }
 function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000);
   return card('Today\'s workout','Check items off, start the clock, and the plan adjusts to your hard out.','<div id="wkBody">'+wkBody()+'</div>','--pink'); }
 
