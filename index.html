@@ -8074,6 +8074,93 @@ function foodRecheck(){ toast('Looking up real numbers…'); foodCall({action:'r
 function foodGoals(){ var g=FD.data.goals; var v=prompt('Daily goal: calories, protein, carbs, fat (g), and maintenance calories',g.cal+', '+g.p+', '+g.c+', '+g.f+', '+g.maint); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<5||n.some(isNaN)) return toast('Enter five numbers');
   foodCall({action:'goals',cal:n[0],p:n[1],c:n[2],f:n[3],maint:n[4]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
 function foodCard(){ if(ROLE==='chelsea') return ''; setTimeout(foodLoad,0); return card('Food log','Calories and macros today. Tell Atlas or type it here.','<div id="foodBody">'+foodBody()+'</div>','--pink'); }
+/* ---------- Today's workout: checklist + timer + on-track + auto re-plan (Dec 28 2026). Pure page code, state in localStorage per day, no backend. ---------- */
+var WK_LS='lifeos_wk_state', WK_HO='lifeos_wk_hardout', WK_TIMER=null;
+function wkDay(){ var d=new Date().getDay(); return {1:0,3:1,4:2,5:3}[d]; }   // Mon Day1, Wed Day2, Thu Day3, Fri Day4
+function wkTan(){ var d=new Date().getDay(); return d===1||d===3||d===5; }
+function wkItems(){
+  var di=wkDay(); if(di===undefined) return [];
+  var cardio=['wk_cardio','Cardio first: treadmill walk/bike, easy',10,5,'cardio'];
+  var T=function(id,n,dur,min,tier,sets){ return [id,n,dur,min,tier,sets||0]; };
+  var days=[
+    [T('a1','Smith squat (or leg press / goblet) 5 × 5',10,6,'core',5),T('a2','Box jumps 5 × 3',6,3,'core',5),T('a3','AMRAP 15: assisted pull-ups 6',5,3,'acc'),T('a4','AMRAP: DB bench 9',5,3,'acc'),T('a5','AMRAP: DB Romanian deadlifts 12',5,3,'acc'),T('a6','Easy treadmill 1 mile',10,6,'cardio'),T('a7','Extra: one more AMRAP round',8,0,'extra')],
+    [T('b1','Bench press 5 × 5',10,6,'core',5),T('b2','Medicine ball throws 5 × 3',6,3,'core',5),T('b3','AMRAP 15: assisted dips 6',5,3,'acc'),T('b4','AMRAP: seated row 9',5,3,'acc'),T('b5','AMRAP: DB walking lunges 12',5,3,'acc'),T('b6','Easy treadmill 1 mile',10,6,'cardio'),T('b7','Extra: one more AMRAP round',8,0,'extra')],
+    [T('c1','Smith Romanian deadlift 5 × 5',10,6,'core',5),T('c2','Broad jumps 5 × 3',6,3,'core',5),T('c3','AMRAP 15: single-arm DB rows 6/side',5,3,'acc'),T('c4','AMRAP: push-ups 9',5,3,'acc'),T('c5','AMRAP: swings 12',5,3,'acc'),T('c6','Easy treadmill 1 mile',10,6,'cardio'),T('c7','Extra: one more AMRAP round',8,0,'extra')],
+    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10: crunches, wood chops L/R, hip extensions',10,6,'acc'),T('d3','Extra: third EMOM round',5,0,'extra'),T('d4','Mobility flow',5,3,'acc')]
+  ][di];
+  var out=[{id:cardio[0],n:cardio[1],dur:cardio[2],min:cardio[3],tier:cardio[4],sets:0}];
+  days.forEach(function(x){ out.push({id:x[0],n:x[1],dur:x[2],min:x[3],tier:x[4],sets:x[5]}); });
+  if(wkTan()) out.push({id:'wk_tan',n:'Tanning (6 to 8 min)',dur:8,min:6,tier:'fix',sets:0});
+  out.push({id:'wk_shower',n:'Shower',dur:12,min:12,tier:'prot',sets:0});
+  out.push({id:'wk_ready',n:'Get ready (hair, dress, pack up)',dur:15,min:15,tier:'prot',sets:0});
+  var s=wkState(); for(var i=0;i<(s.added||0);i++) out.splice(out.length-(2+(wkTan()?1:0)),0,{id:'wk_add'+i,n:'Bonus: extra 5 min of work',dur:5,min:0,tier:'extra',sets:0});
+  return out;
+}
+function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
+  if(!s||s.date!==ymd()) s={date:ymd(),start:0,stop:0,checks:{},added:0}; return s; }
+function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} }
+function wkHardOut(){ var v=''; try{ v=localStorage.getItem(WK_HO)||''; }catch(e){} if(!/^\d\d:\d\d$/.test(v)) v='07:45'; var p=v.split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0); return {str:v,ts:d.getTime()}; }
+function wkTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+function wkPlan(){
+  var items=wkItems(), s=wkState(), now=Date.now(), ho=wkHardOut();
+  var left=(ho.ts-now)/60000-3;   // keep a 3 minute cushion before the hard out
+  var rem=items.filter(function(x){return !s.checks[x.id];});
+  rem.forEach(function(x){ x.cur=x.dur; });
+  var need=rem.reduce(function(a,x){return a+x.cur;},0), trimmed=false;
+  ['extra','acc','cardio','core','fix'].forEach(function(tier){
+    if(need<=left) return;
+    var ts=rem.filter(function(x){return x.tier===tier;}), room=ts.reduce(function(a,x){return a+(x.cur-x.min);},0);
+    if(room<=0) return;
+    var cut=Math.min(room,need-left), f=cut/room;
+    ts.forEach(function(x){ x.cur=Math.round((x.cur-(x.cur-x.min)*f)*10)/10; });
+    need=rem.reduce(function(a,x){return a+x.cur;},0); trimmed=true;
+  });
+  return {items:items,rem:rem,left:left,need:need,trimmed:trimmed,s:s,ho:ho,now:now};
+}
+function wkStatus(P){
+  var s=P.s, items=P.items;
+  if(P.ho.ts<P.now && P.rem.length) return {t:'PAST HARD OUT',c:'--red',m:'It is past '+wkTime(P.ho.ts)+'. Finish the shower and get ready first.'};
+  if(!s.start) return {t:'NOT STARTED',c:'--text-dim',m:'Tap Start when you begin.'};
+  var el=((s.stop||P.now)-s.start)/60000, cum=0, plannedEnd={}; items.forEach(function(x){ cum+=x.dur; plannedEnd[x.id]=cum; });
+  var done=items.filter(function(x){return s.checks[x.id];}), nxt=P.rem[0], delta=null;
+  if(done.length){ var last=done[done.length-1]; delta=(s.checks[last.id]-s.start)/60000-plannedEnd[last.id]; }
+  if(nxt){ var late=el-plannedEnd[nxt.id]; if(late>0&&(delta===null||late>delta)) delta=late; }
+  if(delta===null) delta=0;
+  if(!P.rem.length) return {t:'ALL DONE',c:'--green',m:'Finished '+(delta<=0?Math.abs(Math.round(delta))+' min ahead of plan.':Math.round(delta)+' min behind plan.')};
+  if(delta>2) return {t:'BEHIND '+Math.round(delta)+' MIN',c:'--red',m:P.trimmed?'Plan below is trimmed to still make '+wkTime(P.ho.ts)+'.':'Still enough time: no trimming needed yet.'};
+  if(delta<-2) return {t:'AHEAD '+Math.round(-delta)+' MIN',c:'--green',m:'Nice pace.'};
+  return {t:'ON TRACK',c:'--green',m:'Right on the plan.'};
+}
+function wkBody(){
+  if(wkDay()===undefined) return '<div class="foot">Rest day (Tue, Sat, Sun): walk 10,000 steps. The checklist is back Monday.</div>';
+  var P=wkPlan(), s=P.s, st=wkStatus(P), el=s.start?Math.max(0,((s.stop||P.now)-s.start)/1000):0;
+  var mm=Math.floor(el/60), ss=Math.floor(el%60), leftMin=Math.round((P.ho.ts-P.now)/60000);
+  var spare=P.left-P.need, h='';
+  h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="mono" style="font-size:30px;font-weight:700">'+mm+':'+('0'+ss).slice(-2)+'</span>'
+    +(!s.start?'<button class="ebtn pri" onclick="wkStart()">Start</button>':(s.stop?'<button class="ebtn pri" onclick="wkResume()">Resume</button>':'<button class="ebtn pri" onclick="wkStop()">Stop</button>'))
+    +(s.start?'<button class="ebtn" onclick="wkReset()">Reset</button>':'')
+    +'<span style="margin-left:auto;font-size:12.5px;color:var(--text-muted)">Hard out <input type="time" value="'+P.ho.str+'" onchange="wkSetHO(this.value)" style="font:inherit;background:transparent;color:inherit;border:1px solid var(--border,rgba(127,127,127,.35));border-radius:6px;padding:2px 4px"> · '+(leftMin>=0?leftMin+' min left':'past')+'</span></div>';
+  h+='<div style="font-weight:700;color:var('+st.c+');margin:4px 0 2px">'+st.t+'</div><div class="foot" style="margin:0 0 8px">'+esc(st.m)+'</div>';
+  if(P.rem.length && spare>=8 && !P.trimmed) h+='<div style="margin:0 0 8px"><button class="ebtn" onclick="wkAdd()">You have about '+Math.floor(spare)+' spare min. Add extra work</button></div>';
+  var byId={}; P.rem.forEach(function(x){byId[x.id]=x;});
+  h+=P.items.map(function(x){ var ck=s.checks[x.id], r=byId[x.id], tr=r&&r.cur<x.dur-0.4, txt='';
+    if(ck) txt='<span class="mono" style="color:var(--green)">done '+wkTime(ck)+'</span>';
+    else if(r&&r.cur<=0.4&&x.tier==='extra') txt='<span class="mono" style="color:var(--text-dim)">cut to fit</span>';
+    else { txt='<span class="mono">'+Math.round(r.cur)+' min</span>'; if(tr){ var sets=x.sets?(' · do '+Math.max(1,Math.round(x.sets*r.cur/x.dur))+' of '+x.sets+' sets'):''; txt='<span class="mono" style="color:var(--amber)">trimmed to '+Math.round(r.cur)+' min'+sets+'</span>'; } }
+    return '<label class="kv-row" style="cursor:pointer;gap:10px;align-items:center;padding:7px 0"><span class="k" style="display:flex;align-items:center;gap:10px"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:22px;height:22px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px">'+txt+'</span></label>'; }).join('');
+  h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Saved on this device.</div>';
+  return h;
+}
+function wkRefresh(){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } e.innerHTML=wkBody(); }
+function wkStart(){ var s=wkState(); s.start=Date.now(); s.stop=0; wkSave(s); wkRefresh(); }
+function wkStop(){ var s=wkState(); s.stop=Date.now(); wkSave(s); wkRefresh(); }
+function wkResume(){ var s=wkState(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wkSave(s); wkRefresh(); }
+function wkReset(){ if(!confirm('Reset today\'s checklist and timer?')) return; wkSave({date:ymd(),start:0,stop:0,checks:{},added:0}); wkRefresh(); }
+function wkAdd(){ var s=wkState(); s.added=(s.added||0)+1; wkSave(s); wkRefresh(); }
+function wkSetHO(v){ try{ localStorage.setItem(WK_HO,v); }catch(e){} wkRefresh(); }
+function wkCheck(id,on){ var s=wkState(); if(on){ if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } s.checks[id]=Date.now(); } else delete s.checks[id]; wkSave(s); wkRefresh(); }
+function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000);
+  return card('Today\'s workout','Check items off, start the clock, and the plan adjusts to your hard out.','<div id="wkBody">'+wkBody()+'</div>','--pink'); }
 
 function renderHealth(){
   var h=kv('Health'), log=arr('HealthLog'), sk=sickNow(), RI=recoveryInfo(), recFront=RI&&RI.age<=3, gap='<div style="height:22px"></div>';
@@ -8215,6 +8302,7 @@ function renderHealth(){
   return (EDIT?'<div class="editbar" style="gap:8px">'+kvEditBtn('Health')+'</div>':'')   // ＋ Log weight sits in the page header
     + (sk?sickPlanCard()+gap+findCare:'')
     + foodCard() + gap
+    + wkCard() + gap
     + healthTodayCard(plan, cur, goal) + gap
     + (recFront?recoveryCard()+gap:'')
     + (sk?'':trainingTargetsCard()+gap)
