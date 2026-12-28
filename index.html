@@ -8093,6 +8093,7 @@ function wkBaseItems(){
   if(wkTan()) out.push({id:'wk_tan',n:'Tanning (6 to 8 min)',dur:8,min:6,tier:'fix',sets:0});
   out.push({id:'wk_shower',n:'Shower',dur:12,min:12,tier:'prot',sets:0});
   out.push({id:'wk_ready',n:'Get ready (hair, dress, pack up)',dur:15,min:15,tier:'prot',sets:0});
+  if(wlZone().z==='red') out=out.filter(function(x){ return x.tier!=='extra'; }).map(function(x){ if(x.tier==='core'&&x.sets===5){ x.sets=3; x.n=x.n.replace('5 × 5','3 × 5').replace('5 × 3','3 × 3'); x.dur=Math.round(x.dur*0.7); x.min=Math.min(x.min,x.dur); } return x; });   // low recovery: dial it down
   var s=wkState(); for(var i=0;i<(s.added||0);i++) out.splice(out.length-(2+(wkTan()?1:0)),0,{id:'wk_add'+i,n:'Bonus: extra 5 min of work',dur:5,min:0,tier:'extra',sets:0});
   return out;
 }
@@ -8101,6 +8102,7 @@ function wkHist(){ try{ return JSON.parse(localStorage.getItem(WK_HIST)||'{}')||
 function wkKey(n){ return String(n||'').toLowerCase().replace(/\s+/g,' ').trim(); }
 function wkSetsOf(x,s){
   if(s.sd[x.id]) return s.sd[x.id];
+  var S=wlSuggest(x); if(S){ var ps=S.p.sets.map(function(q){return {r:q.r,w:q.w?S.w:0};}); if(x.sets>0&&ps.length>x.sets&&wlZone().z==='red') ps=ps.slice(0,x.sets); if(ps.length) return ps; }
   var h=wkHist()[wkKey(x.n)]; if(h&&h.sets&&h.sets.length) return h.sets.map(function(q){return {r:q.r,w:q.w};});
   var m=String(x.n).match(/(\d+)\s*×\s*(\d+)/), a=[];
   if(x.sets>0){ var r=m?+m[2]:5; for(var i=0;i<x.sets;i++) a.push({r:r,w:0}); }
@@ -8122,9 +8124,9 @@ function wkItems(){
   return base;
 }
 function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
-  if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; return s; }
+  if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; s.sdone=s.sdone||{}; return s; }
 function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:''}; }
-function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} }
+function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} if(typeof wlQueue==='function') wlQueue(); }
 function wkHardOut(){ var v=''; try{ v=localStorage.getItem(WK_HO)||''; }catch(e){} if(!/^\d\d:\d\d$/.test(v)) v='07:45'; var p=v.split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0); return {str:v,ts:d.getTime()}; }
 function wkTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
 function wkPlan(){
@@ -8168,19 +8170,22 @@ function wkBody(){
     +(s.start?'<button class="ebtn" onclick="wkReset()">Reset</button>':'')
     +'<span style="margin-left:auto;font-size:12.5px;color:var(--text-muted)">Hard out <input type="time" value="'+P.ho.str+'" onchange="wkSetHO(this.value)" style="font:inherit;background:transparent;color:inherit;border:1px solid var(--border,rgba(127,127,127,.35));border-radius:6px;padding:2px 4px"> · '+(leftMin>=0?leftMin+' min left':'past')+'</span></div>';
   h+='<div style="font-weight:700;color:var('+st.c+');margin:4px 0 2px">'+st.t+'</div><div class="foot" style="margin:0 0 8px">'+esc(st.m)+'</div>';
+  h+=wlRecoveryBar()+'<div id="wlRest">'+wlRestHtml()+'</div>';
   if(P.rem.length && spare>=8 && !P.trimmed) h+='<div style="margin:0 0 8px"><button class="ebtn" onclick="wkAdd()">You have about '+Math.floor(spare)+' spare min. Add extra work</button></div>';
   var byId={}; P.rem.forEach(function(x){byId[x.id]=x;});
   h+=P.items.map(function(x,ix){ var ck=s.checks[x.id], r=byId[x.id], tr=r&&r.cur<x.dur-0.4, txt='', open=s.open===x.id;
     if(ck) txt='<span class="mono" style="color:var(--green)">done '+wkTime(ck)+'</span>';
     else if(r&&r.cur<=0.4&&x.tier==='extra') txt='<span class="mono" style="color:var(--text-dim)">cut to fit</span>';
     else { txt='<span class="mono">'+Math.round(r.cur)+' min</span>'; if(tr){ var sets=x.sets?(' · do '+Math.max(1,Math.round(x.sa.length*r.cur/x.dur))+' of '+x.sa.length+' sets'):''; txt='<span class="mono" style="color:var(--amber)">trimmed to '+Math.round(r.cur)+' min'+sets+'</span>'; } }
-    var sum=x.sa.length?'<div class="foot" style="margin:0 0 0 40px">'+x.sa.map(function(q){return q.r+(q.w?'×'+q.w:'');}).join(' · ')+'</div>':'';
+    var sg=WL_META[x.id]&&!ck?wlSuggest(x):null, dn=s.sdone[x.id]||0;
+    var sum=x.sa.length?'<div class="foot" style="margin:0 0 0 40px">'+x.sa.map(function(q,k){return (k<dn||ck?'✓':'')+q.r+(q.w?'×'+q.w:'');}).join(' · ')+(sg&&sg.w?' · <span style="color:var(--text)">try '+sg.w+' lb</span>':'')+'</div>':(sg?'<div class="foot" style="margin:0 0 0 40px">Last: '+esc(wlFmt(sg.p.sets))+(sg.w?' · try '+sg.w+' lb':'')+'</div>':'');
     var bt='min-width:44px;min-height:44px;font-size:20px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit;cursor:pointer;padding:0';
     var st=function(label,fn,val,inc){ return '<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" style="'+bt+'" onclick="('+fn+')(-'+inc+')">−</button><b class="mono" style="min-width:34px;text-align:center;font-size:17px">'+val+'</b><button type="button" style="'+bt+'" onclick="('+fn+')('+inc+')">+</button></span>'; };
     var panel='';
     if(open){ var q="'"+x.id+"'";
       panel='<div style="margin:2px 0 8px 40px;padding:8px;border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px">'
-      +x.sa.map(function(t,k){ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><b style="width:44px">Set '+(k+1)+'</b>'
+      +(WL_META[x.id]||x.sa.length?wlPanelTop(x):'')
+      +x.sa.map(function(t,k){ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><b style="width:44px">'+(k<(s.sdone[x.id]||0)?'<span style="color:var(--green)">✓</span>':'Set')+' '+(k+1)+'</b>'
         +'<span style="font-size:12px;color:var(--text-muted)">reps</span>'+st('r','function(d){wkSetEdit('+q+','+k+',\'r\',d)}',t.r,1)
         +'<span style="font-size:12px;color:var(--text-muted)">lb</span>'+st('w','function(d){wkSetEdit('+q+','+k+',\'w\',d)}',t.w,5)
         +'<button type="button" style="'+bt+'" aria-label="Remove set" onclick="wkSetDel('+q+','+k+')">🗑</button></div>'; }).join('')
@@ -8189,11 +8194,12 @@ function wkBody(){
       +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="'+bt+'" aria-label="Move up" onclick="wkMove('+q+',-1)">▲</button><button type="button" style="'+bt+'" aria-label="Move down" onclick="wkMove('+q+',1)">▼</button>'
       +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px;margin-left:auto;color:#e5736f" onclick="wkItemDel('+q+')">Remove item</button>')+'</div></div>'; }
     return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
+  h+=wlSummary();
   h+=WK_ADDING?wkAddForm():'<div style="margin:10px 0 0"><button type="button" class="ebtn pri" style="min-height:48px;width:100%;font-size:16px" onclick="wkAddOpen()">+ Add an item (warm-up, run, lift)</button></div>';
   h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Tap ✎ to change sets, reps, weight or time. Saved on this device and used as the starting numbers next time.</div>';
   return h;
 }
-function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
+function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } wlRestTick(); if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
 function wkStart(){ var s=wkState(); s.start=Date.now(); s.stop=0; wkSave(s); wkRefresh(); }
 function wkStop(){ var s=wkState(); s.stop=Date.now(); wkSave(s); wkRefresh(); }
 function wkResume(){ var s=wkState(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wkSave(s); wkRefresh(); }
@@ -8205,7 +8211,7 @@ function wkOpen(id){ var s=wkState(); s.open=(s.open===id?'':id); wkSave(s); wkR
 function wkHistSave(x,s){ var h=wkHist(); h[wkKey(x.n)]={sets:s.sd[x.id].map(function(q){return {r:q.r,w:q.w};}),ts:Date.now()}; try{ localStorage.setItem(WK_HIST,JSON.stringify(h)); }catch(e){} }
 function wkFind(id){ return wkItems().filter(function(x){return x.id===id;})[0]; }
 function wkSetEdit(id,k,f,d){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a[k][f]=Math.max(0,(+a[k][f]||0)+d); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
-function wkSetAdd(id){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); var l=a[a.length-1]||{r:5,w:0}; a.push({r:l.r,w:l.w}); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
+function wkSetAdd(id){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); var l=a[a.length-1]||{r:wlTarget(x)||5,w:0}; a.push({r:l.r,w:l.w}); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
 function wkSetDel(id,k){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a.splice(k,1); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
 function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
 function wkMove(id,d){ var s=wkState(), ids=wkItems().map(function(x){return x.id;}), i=ids.indexOf(id), j=i+d; if(i<0||j<0||j>=ids.length) return; ids.splice(j,0,ids.splice(i,1)[0]); s.order=ids; wkSave(s); wkRefresh(true); }
@@ -8230,7 +8236,145 @@ function wkAddSave(){ var g=function(i){return (document.getElementById(i)||{}).
   var s=wkState(), id='wkc'+Date.now(); var nm=n+(dist&&n.toLowerCase().indexOf(dist.toLowerCase())<0?' · '+dist:'');
   s.custom.push({id:id,n:nm,dur:Math.round(t)}); if(ns>0){ var a=[]; for(var i=0;i<ns;i++) a.push({r:rp||0,w:w}); s.sd[id]=a; }
   wkSave(s); s.order=wkItems().map(function(x){return x.id;}).filter(function(x){return x!==id;}); s.order.unshift(id); wkSave(s); WK_ADDING=false; wkRefresh(true); }
-function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000);
+/* ---------- Strength trainer (Whoop Strength Trainer style, Dec 28 2026): done sets + rest timer, last time + suggested next weight,
+   session load / strength strain / muscles worked, recovery dial-down. Logged sets sync to the food-tracker Cloudflare worker (KV 'lifts'). ---------- */
+var WL_META={   // m = muscles, inc = lb added after a session where every set hit its reps, rest = seconds, pair = two dumbbells, assist = machine assist (less is harder), bw = bodyweight share
+  a1:{m:['Quads','Glutes','Hamstrings','Core'],inc:10,rest:120}, a2:{m:['Quads','Glutes','Calves'],bw:.5,rest:60}, a3:{m:['Lats','Biceps','Upper back'],assist:1,rest:0},
+  a4:{m:['Chest','Triceps','Shoulders'],inc:5,pair:1,rest:0}, a5:{m:['Hamstrings','Glutes','Lower back'],inc:5,pair:1,rest:0},
+  b1:{m:['Chest','Triceps','Shoulders'],inc:5,rest:120}, b2:{m:['Chest','Shoulders','Core'],bw:.3,rest:60}, b3:{m:['Triceps','Chest','Shoulders'],assist:1,rest:0},
+  b4:{m:['Lats','Upper back','Biceps'],inc:5,rest:0}, b5:{m:['Quads','Glutes','Hamstrings'],inc:5,pair:1,bw:.6,rest:0},
+  c1:{m:['Hamstrings','Glutes','Lower back'],inc:10,rest:120}, c2:{m:['Quads','Glutes','Calves'],bw:.5,rest:60}, c3:{m:['Lats','Upper back','Biceps'],inc:5,rest:0},
+  c4:{m:['Chest','Triceps','Shoulders','Core'],bw:.65,rest:0}, c5:{m:['Glutes','Hamstrings','Lower back','Core'],inc:5,rest:0},
+  d2:{m:['Core'],bw:.3,rest:0}
+};
+var WL_MUSCLES=['Quads','Glutes','Hamstrings','Lower back','Calves','Chest','Shoulders','Triceps','Lats','Upper back','Biceps','Core'];
+var WL_CLOUD=null, WL_LOADED=0, WL_LAST='', WL_QT=null, WL_AC=null, WL_BEEPED=0;
+try{ WL_CLOUD=JSON.parse(localStorage.getItem('lifeos_wl_cloud')||'null'); }catch(e){}
+function wlBW(){ var w=0; try{ w=parseFloat(kv('Health').weight); }catch(e){} return w>80?w:200; }
+function wlTarget(x){ var m=String(x.n).match(/(\d+)\s*×\s*(\d+)/); if(m) return +m[2]; m=String(x.n).match(/(\d+)(?:\/side)?\s*$/); return m?+m[1]:0; }
+function wlZone(){
+  var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
+  if(s&&s.date===ymd()&&s.rec) return {z:s.rec,src:'you',pct:null};
+  var R=null; try{ R=recoveryInfo(); }catch(e){}
+  if(R&&R.age<=1) return {z:R.zone,src:R.age?'yesterday':'today',pct:R.last.rec};
+  return {z:'',src:'',pct:null};
+}
+function wlSetRec(z){ var s=wkState(); s.rec=(s.rec===z?'':z); wkSave(s); wkRefresh(true); }
+function wlRecoveryBar(){
+  var Z=wlZone(), col={green:'--green',yellow:'--amber',red:'--red'}[Z.z]||'--text-dim';
+  var say={green:'Ready: add weight where you hit every rep last time.',yellow:'Hold steady: same weights as last time, no increases.',red:'Dial it down: main lifts cut to 3 sets, 10% lighter, extras dropped.'}[Z.z]||'Tap how recovered you are so the weights adjust.';
+  var b=function(z,l){ return '<button type="button" class="ebtn" onclick="wlSetRec(\''+z+'\')" style="min-height:40px;padding:6px 12px;'+(Z.z===z&&Z.src==='you'?'outline:2px solid var('+({green:'--green',yellow:'--amber',red:'--red'}[z])+')':'')+'">'+l+'</button>'; };
+  return '<div style="border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px;padding:8px 10px;margin:0 0 8px">'
+    +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:var('+col+')">Recovery'+(Z.z?': '+(Z.pct!=null?Math.round(Z.pct)+'% ':'')+Z.z:'')+'</b>'
+    +(Z.src&&Z.src!=='you'?'<span style="font-size:12px;color:var(--text-muted)">from your recovery log ('+Z.src+')</span>':'')
+    +'<span style="margin-left:auto;display:flex;gap:6px">'+b('green','Green')+b('yellow','Yellow')+b('red','Red')+'</span></div>'
+    +'<div class="foot" style="margin:4px 0 0">'+say+'</div></div>';
+}
+/* ---- history + progressive overload ---- */
+function wlPast(x){   // newest earlier session that logged this exercise (by id, else by name)
+  var L=WL_CLOUD||{}, today=ymd(), ds=Object.keys(L).filter(function(d){return d<today;}).sort().reverse(), k=wkKey(x.n);
+  for(var i=0;i<ds.length;i++){ var S=L[ds[i]], st=S.sets||{}, nm=S.names||{};
+    if(st[x.id]&&(!nm[x.id]||wkKey(nm[x.id])===k||WL_META[x.id])) return {date:ds[i],sets:st[x.id],sess:S};
+    for(var id in nm) if(wkKey(nm[id])===k&&st[id]) return {date:ds[i],sets:st[id],sess:S}; }
+  return null;
+}
+function wlRound(w){ return Math.round(w/5)*5; }
+function wlSuggest(x){   // {w, why} or null
+  var p=wlPast(x); if(!p||!p.sets.length) return null;
+  var M=WL_META[x.id]||{}, tgt=wlTarget(x), ws=p.sets.map(function(q){return +q.w||0;}), top=M.assist?Math.min.apply(null,ws):Math.max.apply(null,ws);
+  var hit=!tgt||p.sets.every(function(q,i){return q.r>=tgt||(!x.sets&&i===p.sets.length-1&&i>0);}), full=!x.sets||p.sets.length>=x.sets, Z=wlZone().z, w=top, why;
+  if(!top){ return {w:0,why:hit?'Hit every rep last time: add a rep or two.':'Match last time\'s reps.',p:p}; }
+  if(hit&&full){ w=M.assist?Math.max(0,top-10):top+(M.inc||5); why='Every rep last time: '+(M.assist?'10 lb less assist.':'add '+(M.inc||5)+' lb.'); }
+  else why='Missed reps last time: stay at '+top+' lb.';
+  if(Z==='yellow'&&(M.assist?w<top:w>top)){ w=top; why='Yellow recovery: hold at '+top+' lb.'; }
+  if(Z==='red'){ w=M.assist?top+10:wlRound(top*0.9); why='Low recovery: '+(M.assist?'more assist':'10% lighter')+' today.'; }
+  return {w:w,why:why,p:p};
+}
+function wlFmt(sets){ var g={}; sets.forEach(function(q){ var k=(q.w?q.w+' lb':'body'); (g[k]=g[k]||[]).push(q.r); }); return Object.keys(g).map(function(k){ return g[k].join(', ')+' @ '+k; }).join(' · '); }
+function wlShortDay(d){ var t=new Date(d+'T12:00:00'); return t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+function wlCoach(x){
+  var S=wlSuggest(x); if(!S) return '<div class="foot" style="margin:0 0 8px">First time logging this one: set your weights below, then tap Set done.</div>';
+  return '<div style="margin:0 0 8px;font-size:13px"><div><span style="color:var(--text-muted)">Last time ('+wlShortDay(S.p.date)+'):</span> '+esc(wlFmt(S.p.sets))+'</div>'
+    +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px"><b>'+(S.w?'Try '+S.w+' lb':'Try '+(wlTarget(x)||'')+'+ reps')+'</b><span style="color:var(--text-muted)">'+esc(S.why)+'</span>'
+    +(S.w?'<button type="button" class="ebtn" style="min-height:40px;margin-left:auto" onclick="wlUse(\''+x.id+'\','+S.w+')">Use '+S.w+' lb</button>':'')+'</div></div>';
+}
+function wlUse(id,w){ var s=wkState(), x=wkFind(id); if(!x) return; var d=s.sdone[id]||0; s.sd[id]=x.sa.map(function(q,k){ return {r:q.r,w:k<d?q.w:w}; }); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
+/* ---- done sets + rest timer ---- */
+function wlSetDone(id){
+  var s=wkState(), x=wkFind(id); if(!x) return;
+  if(!s.sd[id]) s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};});
+  if(!s.sd[id].length){ var t=wlTarget(x)||5, S=wlSuggest(x); s.sd[id].push({r:t,w:S?S.w:0}); }
+  var d=Math.min((s.sdone[id]||0)+1,s.sd[id].length); s.sdone[id]=d;
+  if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; }
+  var M=WL_META[id]||{}, last=d>=s.sd[id].length;
+  if(last){ if(!s.checks[id]) s.checks[id]=Date.now(); s.open=''; s.rest=null; }
+  else if(M.rest) s.rest={end:Date.now()+M.rest*1000,total:M.rest,id:id};
+  try{ if(!WL_AC){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) WL_AC=new AC(); } if(WL_AC&&WL_AC.state==='suspended') WL_AC.resume(); }catch(e){}
+  wkSave(s); wkHistSave(x,s); wkRefresh(true);
+}
+function wlUndoSet(id){ var s=wkState(); s.sdone[id]=Math.max(0,(s.sdone[id]||0)-1); if(s.checks[id]) delete s.checks[id]; wkSave(s); wkRefresh(true); }
+function wlRestStart(sec){ var s=wkState(); s.rest={end:Date.now()+sec*1000,total:sec,id:''}; try{ if(!WL_AC){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) WL_AC=new AC(); } }catch(e){} wkSave(s); wkRefresh(true); }
+function wlRestAdd(sec){ var s=wkState(); if(!s.rest) return; s.rest.end+=sec*1000; s.rest.total+=sec; wkSave(s); wkRefresh(true); }
+function wlRestSkip(){ var s=wkState(); s.rest=null; wkSave(s); wkRefresh(true); }
+function wlBeep(){ try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); if(!WL_AC) return; [0,.25,.5].forEach(function(t){ var o=WL_AC.createOscillator(), g=WL_AC.createGain(); o.frequency.value=880; g.gain.value=.25; o.connect(g); g.connect(WL_AC.destination); o.start(WL_AC.currentTime+t); o.stop(WL_AC.currentTime+t+.15); }); }catch(e){} }
+function wlRestTick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} if(!s||!s.rest) return; if(Date.now()>=s.rest.end&&WL_BEEPED!==s.rest.end){ WL_BEEPED=s.rest.end; wlBeep(); toast('Rest done. Next set.'); } }
+function wlRestHtml(){
+  var s=wkState(), R=s.rest;
+  if(!R) return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px"><span style="font-size:12.5px;color:var(--text-muted)">Rest timer</span>'+[60,90,120,180].map(function(n){ return '<button type="button" class="ebtn" style="min-height:40px;padding:6px 12px" onclick="wlRestStart('+n+')">'+(n<120?n+'s':(n/60)+' min')+'</button>'; }).join('')+'</div>';
+  var left=Math.ceil((R.end-Date.now())/1000), over=left<=0, a=Math.abs(left), pct=Math.max(0,Math.min(100,100*left/R.total));
+  return '<div style="border-radius:10px;padding:8px 10px;margin:0 0 8px;background:'+(over?'rgba(80,180,120,.18)':'rgba(127,127,127,.12)')+'">'
+    +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>'+(over?'Rest done: go':'Rest')+'</b><span class="mono" style="font-size:26px;font-weight:700">'+(over?'+':'')+Math.floor(a/60)+':'+('0'+(a%60)).slice(-2)+'</span>'
+    +'<span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="ebtn" style="min-height:40px" onclick="wlRestAdd(30)">+30s</button><button type="button" class="ebtn" style="min-height:40px" onclick="wlRestSkip()">'+(over?'Close':'Skip')+'</button></span></div>'
+    +'<div style="height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin-top:6px"><div style="height:5px;border-radius:3px;width:'+pct+'%;background:var(--green)"></div></div></div>';
+}
+function wlPanelTop(x){ var s=wkState(), d=s.sdone[x.id]||0, n=x.sa.length||0, M=WL_META[x.id]||{};
+  return wlCoach(x)+'<div style="margin:0 0 10px"><button type="button" class="ebtn pri" style="min-height:48px;width:100%;font-size:16px" onclick="wlSetDone(\''+x.id+'\')">'
+    +(n&&d>=n?'All sets done':'✓ Set '+(d+1)+(n?' of '+n:'')+' done'+(M.rest&&d+1<n?' · rest '+(M.rest>=120?(M.rest/60)+' min':M.rest+'s'):''))+'</button>'
+    +(d?'<div style="text-align:right;margin-top:4px"><button type="button" class="ebtn" style="min-height:36px;font-size:12.5px" onclick="wlUndoSet(\''+x.id+'\')">Undo last set</button></div>':'')+'</div>';
+}
+/* ---- load, strain, muscles ---- */
+function wlLogged(x,s){ var d=s.checks[x.id]?x.sa.length:(s.sdone[x.id]||0); return x.sa.slice(0,d).filter(function(q){return q.r>0;}); }
+function wlSetLoad(id,q,BW){ var M=WL_META[id]||{}, w=+q.w||0; var per=M.assist?Math.max(0,BW-w):(w>0?w*(M.pair?2:1)+(M.bw?BW*M.bw*.3:0):BW*(M.bw||.5)); return per*q.r; }
+function wlSession(){
+  var s=wkState(), items=wkItems(), BW=wlBW(), sets={}, names={}, mus={}, vol=0;
+  items.forEach(function(x){ if(!x.sa||!x.sa.length) return; var L=wlLogged(x,s); if(!L.length) return; sets[x.id]=L.map(function(q){return {w:+q.w||0,r:+q.r||0};}); names[x.id]=x.n;
+    var M=WL_META[x.id]||{m:['Other']}; L.forEach(function(q){ var l=wlSetLoad(x.id,q,BW); vol+=l; M.m.forEach(function(g,i){ mus[g]=(mus[g]||0)+l*(i?0.6:1); }); }); });
+  Object.keys(mus).forEach(function(k){ mus[k]=Math.round(mus[k]); });
+  return {sets:sets,names:names,muscles:mus,load:Math.round(vol),strain:Math.round(21*(1-Math.exp(-vol/30000))*10)/10,rec:wlZone().z};
+}
+function wlSummary(){
+  var S=wlSession(), L=WL_CLOUD||{}, today=ymd(), wk={}, nSets=0; Object.keys(S.sets).forEach(function(k){ nSets+=S.sets[k].length; });
+  var cut=ymd(new Date(Date.now()-6*864e5)), last={};
+  Object.keys(L).forEach(function(d){ if(d===today) return; var m=L[d].muscles||{}; Object.keys(m).forEach(function(g){ if(d>=cut) wk[g]=(wk[g]||0)+m[g]; if(m[g]>0&&(!last[g]||d>last[g])) last[g]=d; }); });
+  Object.keys(S.muscles).forEach(function(g){ wk[g]=(wk[g]||0)+S.muscles[g]; if(S.muscles[g]>0) last[g]=today; });
+  var mx=Math.max.apply(null,[1].concat(WL_MUSCLES.map(function(g){return S.muscles[g]||0;}))), wmx=Math.max.apply(null,[1].concat(WL_MUSCLES.map(function(g){return wk[g]||0;})));
+  var bar=function(v,m,c){ return '<div style="flex:1;height:8px;border-radius:4px;background:rgba(127,127,127,.18)"><div style="height:8px;border-radius:4px;width:'+Math.round(100*v/m)+'%;background:var('+c+')"></div></div>'; };
+  var rows=WL_MUSCLES.map(function(g){ var t=S.muscles[g]||0, w=wk[g]||0, ago=last[g]?Math.round((new Date(today)-new Date(last[g]))/864e5):null;
+    return '<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0"><span style="width:82px;flex:none">'+g+'</span>'+bar(t,mx,'--pink')+bar(w,wmx,'--accent,#8a9bb0')
+      +'<span style="width:58px;flex:none;text-align:right;color:var(--text-muted)">'+(ago===null?'fresh':(ago===0?'today':ago+'d ago'))+'</span></div>'; }).join('');
+  var fresh=WL_MUSCLES.filter(function(g){ var a=last[g]?Math.round((new Date(today)-new Date(last[g]))/864e5):99; return a>=5; });
+  var strain=S.strain, sc=strain>=14?'--red':(strain>=8?'--amber':'--green');
+  return '<details class="bud-more" style="margin:12px 0 0"'+(nSets?' open':'')+'><summary><strong>Strength load</strong> · '+(nSets?nSets+' sets · strain '+strain.toFixed(1)+' of 21':'log sets to see it')+'</summary>'
+    +'<div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0"><div><div class="mono" style="font-size:24px;font-weight:700;color:var('+sc+')">'+strain.toFixed(1)+'</div><div style="font-size:12px;color:var(--text-muted)">strength strain (0 to 21)</div></div>'
+    +'<div><div class="mono" style="font-size:24px;font-weight:700">'+S.load.toLocaleString()+'</div><div style="font-size:12px;color:var(--text-muted)">lb moved today</div></div>'
+    +'<div><div class="mono" style="font-size:24px;font-weight:700">'+nSets+'</div><div style="font-size:12px;color:var(--text-muted)">sets logged</div></div></div>'
+    +'<div style="display:flex;gap:8px;font-size:11.5px;color:var(--text-muted);margin:0 0 2px"><span style="width:82px">Muscle</span><span style="flex:1">Today</span><span style="flex:1">Last 7 days</span><span style="width:58px;text-align:right">Last hit</span></div>'+rows
+    +(fresh.length?'<div class="foot" style="margin:6px 0 0">Fresh (not hit in 5+ days): '+fresh.join(', ')+'.</div>':'')
+    +'<div class="foot" style="margin:6px 0 0">Load counts weight × reps (bodyweight moves use a share of your body weight). Strain is a Whoop-style estimate, not Whoop\'s own number. Synced online, so every device sees your history.</div></details>';
+}
+/* ---- cloud sync (food-tracker worker KV, independent of Atlas) ---- */
+function wlLoad(force){
+  if(!force&&Date.now()-WL_LOADED<5*60000) return; WL_LOADED=Date.now();
+  foodCall({action:'lifts',date:ymd()}).then(function(r){ WL_CLOUD=r.lifts||{}; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} wkRefresh(true); }).catch(function(){ WL_LOADED=0; });
+}
+function wlQueue(){ if(WL_QT) clearTimeout(WL_QT); WL_QT=setTimeout(wlPush,1500); }
+function wlPush(){
+  var S=wlSession(), j=JSON.stringify(S); if(j===WL_LAST) return;
+  var had=WL_CLOUD&&WL_CLOUD[ymd()]; if(!Object.keys(S.sets).length&&!had) { WL_LAST=j; return; }
+  foodCall({action:'liftsave',date:ymd(),session:S}).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
+    .catch(function(){ WL_LAST=''; setTimeout(wlQueue,30000); });
+}
+function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000); setTimeout(wlLoad,0);
   return card('Today\'s workout','Check items off, start the clock, and the plan adjusts to your hard out.','<div id="wkBody">'+wkBody()+'</div>','--pink'); }
 
 function renderHealth(){

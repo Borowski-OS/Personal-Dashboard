@@ -122,6 +122,16 @@ async function act(env, b) {
       for (let i = 0; i < n; i++) { const d = ymd(-i), es = await entries(env, d); if (es.length) days.push({ date: d, ...totals(es), n: es.length }); }
       return { ok: true, days, goals: goalsOf(g) };
     }
+    // Strength log for the Health tab workout card (Whoop Strength Trainer style): {date: {sets:{exId:[{w,r}]}, rec, load, strain, muscles}}
+    case 'lifts': { const L = JSON.parse((await env.KV.get('lifts')) || '{}'); return { ok: true, lifts: L }; }
+    case 'liftsave': {
+      const L = JSON.parse((await env.KV.get('lifts')) || '{}'), s = b.session || {}, sets = {};
+      for (const [id, arr] of Object.entries(s.sets || {})) if (/^[\w-]{1,24}$/.test(id) && Array.isArray(arr)) sets[id] = arr.slice(0, 20).map((x) => ({ w: Math.max(0, Math.min(2000, +x.w || 0)), r: Math.max(0, Math.min(500, Math.round(+x.r || 0))) })).filter((x) => x.r > 0);
+      for (const k of Object.keys(sets)) if (!sets[k].length) delete sets[k];
+      if (Object.keys(sets).length) L[date] = { sets, rec: String(s.rec || '').slice(0, 12), load: Math.round(+s.load || 0), strain: Math.round((+s.strain || 0) * 10) / 10, muscles: (s.muscles && typeof s.muscles === 'object') ? s.muscles : {}, names: Object.fromEntries(Object.keys(sets).map((k) => [k, String((s.names || {})[k] || '').slice(0, 120)])) }; else delete L[date];
+      const keep = Object.keys(L).sort().slice(-180), out = {}; keep.forEach((k) => { out[k] = L[k]; });
+      await env.KV.put('lifts', JSON.stringify(out)); return { ok: true, lifts: out };
+    }
     case 'testping': { const out = await ping(env, b.kind, !!b.dry); return { ok: true, ...out }; }
     default: return { ok: false, error: 'unknown' };
   }
