@@ -8081,15 +8081,17 @@ function wkTan(){ var d=new Date().getDay(); return d===1||d===3||d===5; }
 function wkBaseItems(){
   var di=wkDay(); if(di===undefined) return [];
   var cardio=['wk_cardio','Cardio first: treadmill walk/bike, easy',10,5,'cardio'];
-  var T=function(id,n,dur,min,tier,sets){ return [id,n,dur,min,tier,sets||0]; };
+  var T=function(id,n,dur,min,tier,sets,circ){ return [id,n,dur,min,tier,sets||0,circ]; };
+  var M=function(id,n,r,u){ return {id:id,n:n,r:r||0,u:u||''}; };   // one movement inside a circuit (AMRAP / EMOM): the whole block is ONE item with one time cap
+  var A=function(id,mv){ return T(id,'AMRAP 15',15,9,'acc',0,{k:'AMRAP',mv:mv}); };
   var days=[
-    [T('a1','Smith squat (or leg press / goblet) 5 × 5',10,6,'core',5),T('a2','Box jumps 5 × 3',6,3,'core',5),T('a3','AMRAP 15: assisted pull-ups 6',5,3,'acc'),T('a4','AMRAP: DB bench 9',5,3,'acc'),T('a5','AMRAP: DB Romanian deadlifts 12',5,3,'acc'),T('a6','Easy treadmill 1 mile',10,6,'cardio'),T('a7','Extra: one more AMRAP round',8,0,'extra')],
-    [T('b1','Bench press 5 × 5',10,6,'core',5),T('b2','Medicine ball throws 5 × 3',6,3,'core',5),T('b3','AMRAP 15: assisted dips 6',5,3,'acc'),T('b4','AMRAP: seated row 9',5,3,'acc'),T('b5','AMRAP: DB walking lunges 12',5,3,'acc'),T('b6','Easy treadmill 1 mile',10,6,'cardio'),T('b7','Extra: one more AMRAP round',8,0,'extra')],
-    [T('c1','Smith Romanian deadlift 5 × 5',10,6,'core',5),T('c2','Broad jumps 5 × 3',6,3,'core',5),T('c3','AMRAP 15: single-arm DB rows 6/side',5,3,'acc'),T('c4','AMRAP: push-ups 9',5,3,'acc'),T('c5','AMRAP: swings 12',5,3,'acc'),T('c6','Easy treadmill 1 mile',10,6,'cardio'),T('c7','Extra: one more AMRAP round',8,0,'extra')],
-    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10: crunches, wood chops L/R, hip extensions',10,6,'acc'),T('d3','Extra: third EMOM round',5,0,'extra'),T('d4','Mobility flow',5,3,'acc')]
+    [T('a1','Smith squat (or leg press / goblet) 5 × 5',10,6,'core',5),T('a2','Box jumps 5 × 3',6,3,'core',5),A('a3',[M('a3','Assisted pull-ups',6),M('a4','DB bench',9),M('a5','DB Romanian deadlifts',12)]),T('a6','Easy treadmill 1 mile',10,6,'cardio')],
+    [T('b1','Bench press 5 × 5',10,6,'core',5),T('b2','Medicine ball throws 5 × 3',6,3,'core',5),A('b3',[M('b3','Assisted dips',6),M('b4','Seated row',9),M('b5','DB walking lunges',12)]),T('b6','Easy treadmill 1 mile',10,6,'cardio')],
+    [T('c1','Smith Romanian deadlift 5 × 5',10,6,'core',5),T('c2','Broad jumps 5 × 3',6,3,'core',5),A('c3',[M('c3','Single-arm DB rows',6,'/side'),M('c4','Push-ups',9),M('c5','Swings',12)]),T('c6','Easy treadmill 1 mile',10,6,'cardio')],
+    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10',10,5,'acc',0,{k:'EMOM',mv:[M('d2','Resisted crunches'),M('d2b','Banded wood chops (right)'),M('d2c','Banded wood chops (left)'),M('d2d','Hip extensions'),M('d2e','Rest')]}),T('d4','Mobility flow',5,3,'acc')]
   ][di];
   var out=[{id:cardio[0],n:cardio[1],dur:cardio[2],min:cardio[3],tier:cardio[4],sets:0}];
-  days.forEach(function(x){ out.push({id:x[0],n:x[1],dur:x[2],min:x[3],tier:x[4],sets:x[5]}); });
+  days.forEach(function(x){ out.push({id:x[0],n:x[1],dur:x[2],min:x[3],tier:x[4],sets:x[5],circ:x[6]||null,ss:/^[abc][12]$/.test(x[0])}); });
   if(wkTan()) out.push({id:'wk_tan',n:'Tanning (6 to 8 min)',dur:8,min:6,tier:'fix',sets:0});
   out.push({id:'wk_shower',n:'Shower',dur:12,min:12,tier:'prot',sets:0});
   out.push({id:'wk_ready',n:'Get ready (hair, dress, pack up)',dur:15,min:15,tier:'prot',sets:0});
@@ -8116,6 +8118,8 @@ function wkItems(){
   base.forEach(function(x,i){ x.o=ord.indexOf(x.id); if(x.o<0) x.o=(x.custom?-1:1000)+i/1000; });
   base.sort(function(a,b){ return a.o-b.o; });
   base.forEach(function(x){
+    if(x.circ){ wcBuild(x,s); return; }
+    if(s.swap[x.id]){ x.on=x.n; x.n=wlSwapName(x.n,s.swap[x.id]); x.sw=1; }   // Brad swapped the movement: history and suggestions follow the new name
     var sa=wkSetsOf(x,s), bs=x.sets; x.sa=sa;
     if(bs>0&&sa.length!==bs&&sa.length>0){ x.dur=Math.max(1,Math.round(x.dur*sa.length/bs)); x.min=Math.max(1,Math.round(x.min*sa.length/bs)); }
     if(s.dur[x.id]){ x.dur=s.dur[x.id]; x.min=Math.min(x.min,x.dur); }
@@ -8124,8 +8128,8 @@ function wkItems(){
   return base;
 }
 function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
-  if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; s.sdone=s.sdone||{}; return s; }
-function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:''}; }
+  if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; s.sdone=s.sdone||{}; s.swap=s.swap||{}; s.cm=s.cm||{}; s.rounds=s.rounds||{}; s.cgo=s.cgo||{}; return s; }
+function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:'',swap:{},cm:{},rounds:{},cgo:{}}; }
 function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} if(typeof wlQueue==='function') wlQueue(); }
 function wkHardOut(){ var v=''; try{ v=localStorage.getItem(WK_HO)||''; }catch(e){} if(!/^\d\d:\d\d$/.test(v)) v='07:45'; var p=v.split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0); return {str:v,ts:d.getTime()}; }
 function wkTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
@@ -8184,6 +8188,7 @@ function wkBody(){
     var panel='';
     if(open){ var q="'"+x.id+"'";
       panel='<div style="margin:2px 0 8px 40px;padding:8px;border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px">'
+      +(WL_SWAP===x.id?wlSwapHtml(x):'')
       +(WL_META[x.id]||x.sa.length?wlPanelTop(x):'')
       +x.sa.map(function(t,k){ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><b style="width:44px">'+(k<(s.sdone[x.id]||0)?'<span style="color:var(--green)">✓</span>':'Set')+' '+(k+1)+'</b>'
         +'<span style="font-size:12px;color:var(--text-muted)">reps</span>'+st('r','function(d){wkSetEdit('+q+','+k+',\'r\',d)}',t.r,1)
@@ -8192,6 +8197,7 @@ function wkBody(){
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><button type="button" class="ebtn" style="min-height:44px" onclick="wkSetAdd('+q+')">+ Add set</button>'
       +'<span style="font-size:12px;color:var(--text-muted);margin-left:auto">time (min)</span>'+st('d','function(d){wkDurEdit('+q+',d)}',Math.round(x.dur),1)+'</div>'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="'+bt+'" aria-label="Move up" onclick="wkMove('+q+',-1)">▲</button><button type="button" style="'+bt+'" aria-label="Move down" onclick="wkMove('+q+',1)">▼</button>'
+      +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px" onclick="wlSwapOpen('+q+')">⇄ Swap</button>')
       +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px;margin-left:auto;color:#e5736f" onclick="wkItemDel('+q+')">Remove item</button>')+'</div></div>'; }
     return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
   h+=wlSummary();
@@ -8209,6 +8215,50 @@ function wkSetHO(v){ try{ localStorage.setItem(WK_HO,v); }catch(e){} wkRefresh(t
 function wkCheck(id,on){ var s=wkState(); if(on){ if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } s.checks[id]=Date.now(); } else delete s.checks[id]; wkSave(s); wkRefresh(); }
 function wkOpen(id){ var s=wkState(); s.open=(s.open===id?'':id); wkSave(s); wkRefresh(true); }
 function wkHistSave(x,s){ var h=wkHist(); h[wkKey(x.n)]={sets:s.sd[x.id].map(function(q){return {r:q.r,w:q.w};}),ts:Date.now()}; try{ localStorage.setItem(WK_HIST,JSON.stringify(h)); }catch(e){} }
+/* ---- swap the movement (same muscles, keeps sets/reps/weight; history follows the new name) ---- */
+var WL_SWAP='', WL_SWAP_OPTS=[];
+function wlNk(n){ return wkKey(String(n||'').replace(/\s*\d+\s*×\s*\d+(?:\/side)?\s*$/,'')); }
+function wlCore(n){ return String(n||'').replace(/^(?:AMRAP|EMOM)[^:]*:\s*/i,'').replace(/\s*\([^)]*\)/g,'').replace(/\s*\d+\s*×\s*\d+(?:\/side)?\s*$/,'').replace(/\s+\d+(?:\/side)?\s*$/,'').trim(); }
+function wlSwapName(orig,alt){ alt=String(alt).trim(); if(/\d/.test(alt)) return alt;
+  var pre=(String(orig).match(/^((?:AMRAP|EMOM)[^:]*:\s*)/i)||['',''])[1], suf=(String(orig).match(/(\s*\d+\s*×\s*\d+(?:\/side)?|\s+\d+(?:\/side)?)\s*$/)||['',''])[1];
+  return pre+alt+suf; }
+var WL_ALTS=[
+  [/throw|slam|med(?:icine)? ?ball/i,['Medicine ball throws','Med ball slams','Rotational med ball throws','Kettlebell swings','Push press']],
+  [/jump|bound/i,['Box jumps','Broad jumps','Squat jumps','Jump lunges','Jump rope']],
+  [/lunge|split|step-?up/i,['DB walking lunges','Reverse lunges','Bulgarian split squats','Step-ups','Goblet squat']],
+  [/squat|leg press|hack/i,['Back squat','Front squat','Goblet squat','Leg press','Smith squat','Hack squat','Bulgarian split squats']],
+  [/push-?up/i,['Push-ups','Incline push-ups','DB bench','Bench press','Machine chest press','Dips']],
+  [/bench|chest press|floor press/i,['Bench press','DB bench','Incline DB press','Push-ups','Machine chest press','Floor press']],
+  [/swing/i,['Kettlebell swings','Hip thrusts','DB Romanian deadlifts','Glute bridges','Good mornings']],
+  [/romanian|rdl|deadlift|good morning|hip thrust/i,['Romanian deadlift','DB Romanian deadlifts','Trap bar deadlift','Single-leg RDL','Good mornings','Hip thrusts','Hamstring curls']],
+  [/pull-?up|chin|pulldown/i,['Pull-ups','Assisted pull-ups','Chin-ups','Lat pulldown','Inverted rows']],
+  [/dip|tricep/i,['Assisted dips','Dips','Bench dips','Close-grip bench press','Diamond push-ups','Tricep pushdowns']],
+  [/\brows?\b/i,['Seated row','Single-arm DB rows','Cable row','Chest-supported row','Inverted rows','Lat pulldown']],
+  [/press|overhead|shoulder/i,['Overhead press','DB shoulder press','Push press','Landmine press','Arnold press']],
+  [/vo2|interval|hard/i,['Treadmill intervals','Bike intervals','Rower intervals','Hill repeats','Assault bike intervals']],
+  [/treadmill|run|mile|bike|walk|cardio|elliptical|rower/i,['Easy treadmill 1 mile','Outdoor run','Bike','Rower','Incline walk','Elliptical']],
+  [/crunch|core|emom|plank|\bab|wood chop/i,['Crunches','Dead bugs','Plank','Hanging knee raises','Ab wheel','Pallof press']],
+  [/mobility|stretch|yoga/i,['Mobility flow','Stretching','Foam rolling','Yoga flow']]
+];
+var WL_MALT={Quads:['Goblet squat','Leg press','Front squat'],Glutes:['Hip thrusts','Glute bridges','Step-ups'],Hamstrings:['Romanian deadlift','Hamstring curls','Good mornings'],Chest:['Bench press','DB bench','Push-ups'],Lats:['Lat pulldown','Pull-ups','Inverted rows'],'Upper back':['Seated row','Cable row','Chest-supported row'],Triceps:['Dips','Tricep pushdowns','Close-grip bench press'],Core:['Plank','Dead bugs','Ab wheel']};
+function wlAlts(x){ var base=wlCore(x.on||x.n), cur=wlCore(x.n).toLowerCase(), L=null;
+  for(var i=0;i<WL_ALTS.length&&!L;i++) if(WL_ALTS[i][0].test(base)) L=WL_ALTS[i][1];
+  if(!L){ var M=WL_META[x.id]; L=(M&&WL_MALT[M.m[0]])||[]; }
+  var out=[], seen={}; if(x.sw) out.push(base);
+  L.forEach(function(a){ var k=a.toLowerCase(); if(k!==cur&&!seen[k]&&k!==base.toLowerCase()){ seen[k]=1; out.push(a); } });
+  return out; }
+function wlSwapOpen(id){ WL_SWAP=(WL_SWAP===id?'':id); wkRefresh(true); if(WL_SWAP) setTimeout(function(){ var e=document.getElementById('wlSwapBox'); if(e&&e.scrollIntoView) e.scrollIntoView({block:'nearest',behavior:'smooth'}); },30); }
+function wlSwap(id,name){ var s=wkState(), x=wkFind(id); if(!x) return; name=String(name||'').trim(); if(!name) return;
+  if(!s.sd[id]&&x.sa.length) s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};});   // keep today's sets, reps and weight
+  var base=x.on||x.n; if(wlCore(name).toLowerCase()===wlCore(base).toLowerCase()) delete s.swap[id]; else s.swap[id]=name;
+  WL_SWAP=''; wkSave(s); wkRefresh(true); var y=wkFind(id); toast('Now doing '+(y?y.n:name)); }
+function wlSwapPick(id,i){ wlSwap(id,WL_SWAP_OPTS[i]); }
+function wlSwapCustom(id){ var e=document.getElementById('wlSwapIn'); if(e) wlSwap(id,e.value); }
+function wlSwapHtml(x){ var q="'"+x.id+"'"; WL_SWAP_OPTS=wlAlts(x);
+  return '<div id="wlSwapBox" style="margin:0 0 10px;padding:8px;border-radius:10px;background:rgba(127,127,127,.12)"><div style="font-size:12.5px;color:var(--text-muted);margin:0 0 6px">Swap '+esc(wlCore(x.n))+' for (sets, reps and weight stay):</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">'+WL_SWAP_OPTS.map(function(a,i){ return '<button type="button" class="ebtn" style="min-height:44px;padding:6px 12px" onclick="wlSwapPick('+q+','+i+')">'+(x.sw&&i===0?'↩ ':'')+esc(a)+'</button>'; }).join('')+'</div>'
+    +'<div style="display:flex;gap:6px"><input id="wlSwapIn" type="text" placeholder="Or type a movement" enterkeyhint="done" autocapitalize="sentences" onkeydown="if(event.key===\'Enter\')wlSwapCustom('+q+')" style="flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit">'
+    +'<button type="button" class="ebtn pri" style="min-height:44px" onclick="wlSwapCustom('+q+')">Use</button><button type="button" class="ebtn" style="min-height:44px" onclick="wlSwapOpen('+q+')">Cancel</button></div></div>'; }
 function wkFind(id){ return wkItems().filter(function(x){return x.id===id;})[0]; }
 function wkSetEdit(id,k,f,d){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a[k][f]=Math.max(0,(+a[k][f]||0)+d); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
 function wkSetAdd(id){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); var l=a[a.length-1]||{r:wlTarget(x)||5,w:0}; a.push({r:l.r,w:l.w}); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
@@ -8272,10 +8322,10 @@ function wlRecoveryBar(){
 }
 /* ---- history + progressive overload ---- */
 function wlPast(x){   // newest earlier session that logged this exercise (by id, else by name)
-  var L=WL_CLOUD||{}, today=ymd(), ds=Object.keys(L).filter(function(d){return d<today;}).sort().reverse(), k=wkKey(x.n);
+  var L=WL_CLOUD||{}, today=ymd(), ds=Object.keys(L).filter(function(d){return d<today;}).sort().reverse(), k=wlNk(x.n);
   for(var i=0;i<ds.length;i++){ var S=L[ds[i]], st=S.sets||{}, nm=S.names||{};
-    if(st[x.id]&&(!nm[x.id]||wkKey(nm[x.id])===k||WL_META[x.id])) return {date:ds[i],sets:st[x.id],sess:S};
-    for(var id in nm) if(wkKey(nm[id])===k&&st[id]) return {date:ds[i],sets:st[id],sess:S}; }
+    if(st[x.id]&&(nm[x.id]?wlNk(nm[x.id])===k:!x.sw)) return {date:ds[i],sets:st[x.id],sess:S};
+    for(var id in nm) if(wlNk(nm[id])===k&&st[id]) return {date:ds[i],sets:st[id],sess:S}; }
   return null;
 }
 function wlRound(w){ return Math.round(w/5)*5; }
@@ -8309,14 +8359,22 @@ function wlSetDone(id){
   var M=WL_META[id]||{}, last=d>=s.sd[id].length;
   if(last){ if(!s.checks[id]) s.checks[id]=Date.now(); s.open=''; s.rest=null; }
   else if(M.rest) s.rest={end:Date.now()+M.rest*1000,total:M.rest,id:id};
-  try{ if(!WL_AC){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) WL_AC=new AC(); } if(WL_AC&&WL_AC.state==='suspended') WL_AC.resume(); }catch(e){}
+  wlPrime();
   wkSave(s); wkHistSave(x,s); wkRefresh(true);
 }
 function wlUndoSet(id){ var s=wkState(); s.sdone[id]=Math.max(0,(s.sdone[id]||0)-1); if(s.checks[id]) delete s.checks[id]; wkSave(s); wkRefresh(true); }
-function wlRestStart(sec){ var s=wkState(); s.rest={end:Date.now()+sec*1000,total:sec,id:''}; try{ if(!WL_AC){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) WL_AC=new AC(); } }catch(e){} wkSave(s); wkRefresh(true); }
+function wlRestStart(sec){ var s=wkState(); s.rest={end:Date.now()+sec*1000,total:sec,id:''}; wlPrime(); wkSave(s); wkRefresh(true); }
 function wlRestAdd(sec){ var s=wkState(); if(!s.rest) return; s.rest.end+=sec*1000; s.rest.total+=sec; wkSave(s); wkRefresh(true); }
 function wlRestSkip(){ var s=wkState(); s.rest=null; wkSave(s); wkRefresh(true); }
-function wlBeep(){ try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); if(!WL_AC) return; [0,.25,.5].forEach(function(t){ var o=WL_AC.createOscillator(), g=WL_AC.createGain(); o.frequency.value=880; g.gain.value=.25; o.connect(g); g.connect(WL_AC.destination); o.start(WL_AC.currentTime+t); o.stop(WL_AC.currentTime+t+.15); }); }catch(e){} }
+/* Rest-done cue that never stops Brad's podcasts: the page's audio is "ambient" (mixes with other apps), the sound context is only
+   unlocked by a tap and parked straight away, woken just for the beep and parked again. Vibration and a green flash back it up. */
+function wlAmbient(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=='ambient') navigator.audioSession.type='ambient'; }catch(e){} }
+wlAmbient();
+function wlPrime(){ wlAmbient(); try{ if(!WL_AC){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; WL_AC=new AC(); } if(WL_AC.state!=='closed') WL_AC.suspend(); }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&WL_AC&&WL_AC.state==='running') try{ WL_AC.suspend(); }catch(e){} });
+function wlFlash(){ try{ var e=document.getElementById('wlRest'); if(e&&e.animate) e.animate([{boxShadow:'0 0 0 0 rgba(80,180,120,0)',background:'rgba(80,180,120,.55)'},{boxShadow:'0 0 0 6px rgba(80,180,120,.35)',background:'rgba(80,180,120,0)'}],{duration:450,iterations:4}); }catch(e){} }
+function wlBeep(){ try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} wlFlash(); if(!WL_AC||WL_AC.state==='closed') return;
+  try{ wlAmbient(); var A=WL_AC; Promise.resolve(A.resume()).then(function(){ var t0=A.currentTime; [0,.25,.5].forEach(function(t){ var o=A.createOscillator(), g=A.createGain(); o.frequency.value=880; g.gain.value=.25; o.connect(g); g.connect(A.destination); o.start(t0+t); o.stop(t0+t+.15); }); setTimeout(function(){ try{ A.suspend(); }catch(e){} },900); }).catch(function(){}); }catch(e){} }
 function wlRestTick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} if(!s||!s.rest) return; if(Date.now()>=s.rest.end&&WL_BEEPED!==s.rest.end){ WL_BEEPED=s.rest.end; wlBeep(); toast('Rest done. Next set.'); } }
 function wlRestHtml(){
   var s=wkState(), R=s.rest;
