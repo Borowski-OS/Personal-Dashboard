@@ -8088,7 +8088,7 @@ function wkBaseItems(){
     [T('a1','Smith squat (or leg press / goblet) 5 × 5',10,6,'core',5),T('a2','Box jumps 5 × 3',6,3,'core',5),A('a3',[M('a3','Assisted pull-ups',6),M('a4','DB bench',9),M('a5','DB Romanian deadlifts',12)]),T('a6','Easy treadmill 1 mile',10,6,'cardio')],
     [T('b1','Bench press 5 × 5',10,6,'core',5),T('b2','Medicine ball throws 5 × 3',6,3,'core',5),A('b3',[M('b3','Assisted dips',6),M('b4','Seated row',9),M('b5','DB walking lunges',12)]),T('b6','Easy treadmill 1 mile',10,6,'cardio')],
     [T('c1','Smith Romanian deadlift 5 × 5',10,6,'core',5),T('c2','Broad jumps 5 × 3',6,3,'core',5),A('c3',[M('c3','Single-arm DB rows',6,'/side'),M('c4','Push-ups',9),M('c5','Swings',12)]),T('c6','Easy treadmill 1 mile',10,6,'cardio')],
-    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10',10,5,'acc',0,{k:'EMOM',mv:[M('d2','Resisted crunches'),M('d2b','Banded wood chops (right)'),M('d2c','Banded wood chops (left)'),M('d2d','Hip extensions'),M('d2e','Rest')]}),T('d4','Mobility flow',5,3,'acc')]
+    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10',10,5,'acc',0,{k:'EMOM',mv:[M('d2','Resisted crunches',12),M('d2b','Banded wood chops (right)',10),M('d2c','Banded wood chops (left)',10),M('d2d','Hip extensions',12),M('d2e','Rest')]}),T('d4','Mobility flow',5,3,'acc')]
   ][di];
   var out=[{id:cardio[0],n:cardio[1],dur:cardio[2],min:cardio[3],tier:cardio[4],sets:0}];
   days.forEach(function(x){ out.push({id:x[0],n:x[1],dur:x[2],min:x[3],tier:x[4],sets:x[5],circ:x[6]||null,ss:/^[abc][12]$/.test(x[0])}); });
@@ -8289,7 +8289,7 @@ function wcCtl(x,r,ck,s){
   return h;
 }
 function wcGo(id,cap){ var s=wkState(); s.cgo[id]={t:Date.now(),cap:cap}; if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wlPrime(); wkSave(s); wkRefresh(true); }
-function wcRound(id,d){ var s=wkState(); s.rounds[id]=Math.max(0,(s.rounds[id]||0)+d); if(d>0&&!s.cgo[id]){ var x=wkFind(id); s.cgo[id]={t:Date.now(),cap:Math.round(x?x.dur:15)}; if(!s.start) s.start=Date.now(); } wkSave(s); wkRefresh(true); }
+function wcRound(id,d){ var s=wkState(); s.rounds[id]=Math.max(0,(s.rounds[id]||0)+d); if(d>0&&!s.cgo[id]){ var r=wkPlan().rem.filter(function(y){return y.id===id;})[0]; s.cgo[id]={t:Date.now(),cap:Math.max(1,Math.round(r?r.cur:15))}; if(!s.start) s.start=Date.now(); } wkSave(s); wkRefresh(true); }
 function wcDone(id){ wkCheck(id,true); var s=wkState(); toast((s.rounds[id]||0)+' rounds logged'); }
 function wcTick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} if(!s||!s.cgo) return;
   Object.keys(s.cgo).forEach(function(id){ var g=s.cgo[id], end=g.t+g.cap*60000; if(Date.now()>=end&&Date.now()-end<5000&&WL_BEEPED!==end&&!(s.checks||{})[id]){ WL_BEEPED=end; wlBeep(); toast('Time! '+((s.rounds||{})[id]||0)+' rounds. Tap Done.'); } }); }
@@ -10201,5 +10201,6 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
   if(document.readyState!=='loading') navTreePaint(); else document.addEventListener('DOMContentLoaded', navTreePaint); })();
 </script>
 <script src="fin-drill.js?v=1"></script>
+<script src="strength.js?v=1"></script>
 </body>
 </html>
