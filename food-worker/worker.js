@@ -45,7 +45,7 @@ async function lookup(env, text) {
   const messages = [{ role: 'user', content: text }]; let out = '';
   for (let i = 0; i < 4; i++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY, ...(env.ANTHROPIC_WORKSPACE_ID ? { 'anthropic-workspace-id': env.ANTHROPIC_WORKSPACE_ID } : {}), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2500, thinking: { type: 'disabled' }, system: SYS, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }], messages }), signal: AbortSignal.timeout(50000) });
+      body: JSON.stringify({ model: MODEL, max_tokens: 2500, thinking: { type: 'disabled' }, system: SYS, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }], messages }), signal: AbortSignal.timeout(50000) });
     if (!r.ok) throw new Error('claude ' + r.status + ' ' + (await r.text()).slice(0, 200));
     const j = await r.json(); out = (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
     if (j.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: j.content }); continue; }
