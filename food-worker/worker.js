@@ -132,7 +132,7 @@ async function act(env, b) {
       const prev = L[date] || { sets: {}, names: {} }, ms = { ...(prev.sets || {}), ...sets }, mn = { ...(prev.names || {}) };
       for (const id of Array.isArray(b.clear) ? b.clear : []) { delete ms[id]; delete mn[id]; }
       for (const k of Object.keys(sets)) mn[k] = String((s.names || {})[k] || '').slice(0, 120);
-      if (Object.keys(ms).length) L[date] = { sets: ms, names: mn, rec: String(s.rec || '').slice(0, 12), load: Math.round(+s.load || 0), strain: Math.round((+s.strain || 0) * 10) / 10, muscles: (s.muscles && typeof s.muscles === 'object') ? s.muscles : {} }; else delete L[date];
+      if (Object.keys(ms).length || +s.kcal > 0) L[date] = { sets: ms, names: mn, rec: String(s.rec || '').slice(0, 12), load: Math.round(+s.load || 0), strain: Math.round((+s.strain || 0) * 10) / 10, muscles: (s.muscles && typeof s.muscles === 'object') ? s.muscles : {}, kcal: Math.max(0, Math.min(5000, Math.round(+s.kcal || 0))), kproj: Math.max(0, Math.min(6000, Math.round(+s.kproj || 0))) }; else delete L[date];
       const keep = Object.keys(L).sort().slice(-180), out = {}; keep.forEach((k) => { out[k] = L[k]; });
       await env.KV.put('lifts', JSON.stringify(out)); return { ok: true, lifts: out };
     }
