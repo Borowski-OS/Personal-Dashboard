@@ -8181,12 +8181,15 @@ function wkBody(){
     if(ck) txt='<span class="mono" style="color:var(--green)">done '+wkTime(ck)+'</span>';
     else if(r&&r.cur<=0.4&&x.tier==='extra') txt='<span class="mono" style="color:var(--text-dim)">cut to fit</span>';
     else { txt='<span class="mono">'+Math.round(r.cur)+' min</span>'; if(tr){ var sets=x.sets?(' · do '+Math.max(1,Math.round(x.sa.length*r.cur/x.dur))+' of '+x.sa.length+' sets'):''; txt='<span class="mono" style="color:var(--amber)">trimmed to '+Math.round(r.cur)+' min'+sets+'</span>'; } }
-    var sg=WL_META[x.id]&&!ck?wlSuggest(x):null, dn=s.sdone[x.id]||0;
+    if(x.circ&&ck) txt='<span class="mono" style="color:var(--green)">'+(s.rounds[x.id]||0)+' rounds · '+wkTime(ck)+'</span>';
+    var sg=WL_META[x.id]&&!ck&&!x.circ?wlSuggest(x):null, dn=s.sdone[x.id]||0;
     var sum=x.sa.length?'<div class="foot" style="margin:0 0 0 40px">'+x.sa.map(function(q,k){return (k<dn||ck?'✓':'')+q.r+(q.w?'×'+q.w:'');}).join(' · ')+(sg&&sg.w?' · <span style="color:var(--text)">try '+sg.w+' lb</span>':'')+'</div>':(sg?'<div class="foot" style="margin:0 0 0 40px">Last: '+esc(wlFmt(sg.p.sets))+(sg.w?' · try '+sg.w+' lb':'')+'</div>':'');
     var bt='min-width:44px;min-height:44px;font-size:20px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit;cursor:pointer;padding:0';
     var st=function(label,fn,val,inc){ return '<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" style="'+bt+'" onclick="('+fn+')(-'+inc+')">−</button><b class="mono" style="min-width:34px;text-align:center;font-size:17px">'+val+'</b><button type="button" style="'+bt+'" onclick="('+fn+')('+inc+')">+</button></span>'; };
+    if(x.circ) sum=wcCtl(x,r,ck,s);
     var panel='';
-    if(open){ var q="'"+x.id+"'";
+    if(open&&x.circ) panel=wcPanel(x,st,bt);
+    else if(open){ var q="'"+x.id+"'";
       panel='<div style="margin:2px 0 8px 40px;padding:8px;border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px">'
       +(WL_SWAP===x.id?wlSwapHtml(x):'')
       +(WL_META[x.id]||x.sa.length?wlPanelTop(x):'')
@@ -8199,13 +8202,13 @@ function wkBody(){
       +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="'+bt+'" aria-label="Move up" onclick="wkMove('+q+',-1)">▲</button><button type="button" style="'+bt+'" aria-label="Move down" onclick="wkMove('+q+',1)">▼</button>'
       +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px" onclick="wlSwapOpen('+q+')">⇄ Swap</button>')
       +(x.tier==='prot'?'':'<button type="button" class="ebtn" style="min-height:44px;margin-left:auto;color:#e5736f" onclick="wkItemDel('+q+')">Remove item</button>')+'</div></div>'; }
-    return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
+    return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+(x.ss?' <span class="chip">superset</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
   h+=wlSummary();
   h+=WK_ADDING?wkAddForm():'<div style="margin:10px 0 0"><button type="button" class="ebtn pri" style="min-height:48px;width:100%;font-size:16px" onclick="wkAddOpen()">+ Add an item (warm-up, run, lift)</button></div>';
   h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Tap ✎ to change sets, reps, weight or time. Saved on this device and used as the starting numbers next time.</div>';
   return h;
 }
-function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } wlRestTick(); if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
+function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } wlRestTick(); wcTick(); if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
 function wkStart(){ var s=wkState(); s.start=Date.now(); s.stop=0; wkSave(s); wkRefresh(); }
 function wkStop(){ var s=wkState(); s.stop=Date.now(); wkSave(s); wkRefresh(); }
 function wkResume(){ var s=wkState(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wkSave(s); wkRefresh(); }
@@ -8263,7 +8266,61 @@ function wkFind(id){ return wkItems().filter(function(x){return x.id===id;})[0];
 function wkSetEdit(id,k,f,d){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a[k][f]=Math.max(0,(+a[k][f]||0)+d); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
 function wkSetAdd(id){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); var l=a[a.length-1]||{r:wlTarget(x)||5,w:0}; a.push({r:l.r,w:l.w}); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
 function wkSetDel(id,k){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.sd[id]=x.sa.map(function(q){return {r:q.r,w:q.w};}); a.splice(k,1); wkSave(s); wkHistSave(x,s); wkRefresh(true); }
-function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
+function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[x.circ?id+'_cap':id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
+/* ---- circuits (AMRAP / EMOM, Dec 28 2026): the whole block is ONE item with one time cap, one Start/Done and a round counter; movements inside stay editable ---- */
+function wcBuild(x,s){
+  var mv=s.cm[x.id]||x.circ.mv.map(function(m){ return {id:m.id,n:s.swap[m.id]?wlCore(s.swap[m.id])||m.n:m.n,on:m.n,r:m.r,u:m.u,w:0}; });
+  x.mv=mv; x.sa=[]; var ck=x.id+'_cap'; if(s.dur[ck]){ x.dur=s.dur[ck]; x.min=Math.min(x.min,x.dur); }
+  x.n=x.circ.k+' '+Math.round(x.dur)+': '+mv.map(function(m,i){ return x.circ.k==='EMOM'?'min '+(i+1)+' '+m.n:(m.r?m.r+' ':'')+(/^[A-Z][a-z]/.test(m.n)?m.n.charAt(0).toLowerCase()+m.n.slice(1):m.n)+(m.u||'')+(m.w?' @ '+m.w+' lb':''); }).join(', ');
+}
+function wcLeft(id,s){ var g=s.cgo[id]; if(!g) return null; return Math.max(0,g.cap*60-(Date.now()-g.t)/1000); }
+function wcCtl(x,r,ck,s){
+  if(ck) return '';
+  var q="'"+x.id+"'", n=s.rounds[x.id]||0, cap=Math.max(1,Math.round(r?r.cur:x.dur)), L=wcLeft(x.id,s), b='min-height:44px;min-width:44px';
+  var h='<div style="margin:0 0 6px 40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">';
+  if(L===null) h+='<button type="button" class="ebtn pri" style="'+b+'" onclick="wcGo('+q+','+cap+')">▶ Start '+x.circ.k+' '+cap+' min</button>';
+  else { var mm=Math.floor(L/60), ss=Math.floor(L%60), cur='';
+    if(x.circ.k==='EMOM'&&L>0){ var el=s.cgo[x.id].cap*60-L, mi=Math.floor(el/60), m=x.mv[mi%x.mv.length]; cur=' · min '+(mi%x.mv.length+1)+': '+esc(m?m.n:''); }
+    h+='<b class="mono" style="font-size:20px;color:var('+(L>0?'--text':'--green')+')">'+(L>0?mm+':'+('0'+ss).slice(-2)+' left':'Time!')+'</b><span style="font-size:12.5px;color:var(--text-muted)">'+cur+'</span>'; }
+  h+='<span style="display:inline-flex;align-items:center;gap:6px;margin-left:auto"><b class="mono" style="font-size:17px">Round '+n+'</b>'
+    +'<button type="button" class="ebtn" style="'+b+'" aria-label="One round less" onclick="wcRound('+q+',-1)">−</button>'
+    +'<button type="button" class="ebtn pri" style="'+b+'" onclick="wcRound('+q+',1)">+1 round</button>'
+    +'<button type="button" class="ebtn" style="'+b+'" onclick="wcDone('+q+')">Done</button></span></div>';
+  return h;
+}
+function wcGo(id,cap){ var s=wkState(); s.cgo[id]={t:Date.now(),cap:cap}; if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wlPrime(); wkSave(s); wkRefresh(true); }
+function wcRound(id,d){ var s=wkState(); s.rounds[id]=Math.max(0,(s.rounds[id]||0)+d); if(d>0&&!s.cgo[id]){ var x=wkFind(id); s.cgo[id]={t:Date.now(),cap:Math.round(x?x.dur:15)}; if(!s.start) s.start=Date.now(); } wkSave(s); wkRefresh(true); }
+function wcDone(id){ wkCheck(id,true); var s=wkState(); toast((s.rounds[id]||0)+' rounds logged'); }
+function wcTick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} if(!s||!s.cgo) return;
+  Object.keys(s.cgo).forEach(function(id){ var g=s.cgo[id], end=g.t+g.cap*60000; if(Date.now()>=end&&Date.now()-end<5000&&WL_BEEPED!==end&&!(s.checks||{})[id]){ WL_BEEPED=end; wlBeep(); toast('Time! '+((s.rounds||{})[id]||0)+' rounds. Tap Done.'); } }); }
+function wcEdit(id,fn){ var s=wkState(), x=wkFind(id); if(!x||!x.mv) return; var mv=x.mv.map(function(m){ return {id:m.id,n:m.n,on:m.on,r:m.r,u:m.u,w:m.w}; }); fn(mv,x); s.cm[id]=mv; wkSave(s); wkRefresh(true); }
+function wcStep(id,k,f,d){ wcEdit(id,function(mv){ mv[k][f]=Math.max(0,(+mv[k][f]||0)+d); }); }
+function wcDel(id,k){ wcEdit(id,function(mv){ if(mv.length>1) mv.splice(k,1); }); }
+function wcAdd(id){ var e=document.getElementById('wcAddIn'), n=e?String(e.value).trim():''; if(!n) return toast('Type a movement'); var mr=n.match(/^(\d+)\s+(.+)$/);
+  wcEdit(id,function(mv,x){ mv.push({id:id+'m'+Date.now(),n:mr?mr[2]:n,on:mr?mr[2]:n,r:mr?+mr[1]:(x.circ.k==='EMOM'?0:10),u:'',w:0}); }); }
+var WC_SWAP='';
+function wcSwapOpen(id,k){ var key=id+':'+k; WC_SWAP=(WC_SWAP===key?'':key); wkRefresh(true); }
+function wcSwapTo(id,k,name){ name=String(name||'').trim(); if(!name) return; WC_SWAP=''; wcEdit(id,function(mv){ mv[k].n=name; }); toast('Now doing '+name); }
+function wcSwapPick(id,k,i){ wcSwapTo(id,k,WL_SWAP_OPTS[i]); }
+function wcPanel(x,st,bt){
+  var q="'"+x.id+"'", inp='flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:transparent;color:inherit';
+  var h='<div style="margin:2px 0 8px 40px;padding:8px;border:1px solid var(--card-border-2,rgba(127,127,127,.35));border-radius:10px">'
+    +'<div class="foot" style="margin:0 0 8px">'+(x.circ.k==='EMOM'?'One movement at the top of each minute, repeat until the clock runs out.':'One round = every movement below, back to back. Repeat until the clock runs out; tap +1 round each time through.')+'</div>';
+  h+=x.mv.map(function(m,k){ var key=x.id+':'+k, sw='';
+    if(WC_SWAP===key){ WL_SWAP_OPTS=wlAlts({id:m.id,n:m.n,on:m.on,sw:m.on&&m.on!==m.n}); 
+      sw='<div style="margin:6px 0 0;padding:8px;border-radius:10px;background:rgba(127,127,127,.12)"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">'+WL_SWAP_OPTS.map(function(a,i){ return '<button type="button" class="ebtn" style="min-height:44px;padding:6px 12px" onclick="wcSwapPick('+q+','+k+','+i+')">'+esc(a)+'</button>'; }).join('')+'</div>'
+        +'<div style="display:flex;gap:6px"><input id="wcSwapIn" type="text" placeholder="Or type a movement" enterkeyhint="done" onkeydown="if(event.key===\'Enter\')wcSwapTo('+q+','+k+',this.value)" style="'+inp+'"><button type="button" class="ebtn pri" style="min-height:44px" onclick="wcSwapTo('+q+','+k+',document.getElementById(\'wcSwapIn\').value)">Use</button></div></div>'; }
+    return '<div style="margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid rgba(127,127,127,.18)"><div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;min-width:0">'+(x.circ.k==='EMOM'?'Min '+(k+1)+': ':'')+esc(m.n)+'</b>'
+      +'<button type="button" class="ebtn" style="min-height:44px" onclick="wcSwapOpen('+q+','+k+')">⇄ Swap</button>'
+      +(x.mv.length>1?'<button type="button" style="'+bt+'" aria-label="Remove movement" onclick="wcDel('+q+','+k+')">🗑</button>':'')+'</div>'
+      +(/^rest$/i.test(m.n)?'':'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--text-muted)">reps</span>'+st('r','function(d){wcStep('+q+','+k+',\'r\',d)}',m.r,1)
+      +'<span style="font-size:12px;color:var(--text-muted)">lb</span>'+st('w','function(d){wcStep('+q+','+k+',\'w\',d)}',m.w,5)+'</div>')+sw+'</div>'; }).join('');
+  h+='<div style="display:flex;gap:6px;margin:0 0 8px"><input id="wcAddIn" type="text" placeholder="Add a movement, e.g. 10 burpees" enterkeyhint="done" onkeydown="if(event.key===\'Enter\')wcAdd('+q+')" style="'+inp+'"><button type="button" class="ebtn" style="min-height:44px" onclick="wcAdd('+q+')">+ Add</button></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span style="font-size:12px;color:var(--text-muted);margin-left:auto">time cap (min)</span>'+st('d','function(d){wkDurEdit('+q+',d)}',Math.round(x.dur),1)+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="'+bt+'" aria-label="Move up" onclick="wkMove('+q+',-1)">▲</button><button type="button" style="'+bt+'" aria-label="Move down" onclick="wkMove('+q+',1)">▼</button>'
+    +'<button type="button" class="ebtn" style="min-height:44px;margin-left:auto;color:#e5736f" onclick="wkItemDel('+q+')">Remove block</button></div></div>';
+  return h;
+}
 function wkMove(id,d){ var s=wkState(), ids=wkItems().map(function(x){return x.id;}), i=ids.indexOf(id), j=i+d; if(i<0||j<0||j>=ids.length) return; ids.splice(j,0,ids.splice(i,1)[0]); s.order=ids; wkSave(s); wkRefresh(true); }
 function wkItemDel(id){ var s=wkState(); var x=wkFind(id); if(!x||!confirm('Remove "'+x.n+'" from today?')) return; s.custom=s.custom.filter(function(c){return c.id!==id;}); s.del[id]=1; delete s.checks[id]; if(s.open===id) s.open=''; wkSave(s); wkRefresh(true); }
 function wkAddOpen(){ WK_ADDING=true; wkRefresh(true); }
@@ -8395,7 +8452,9 @@ function wlLogged(x,s){ var d=s.checks[x.id]?x.sa.length:(s.sdone[x.id]||0); ret
 function wlSetLoad(id,q,BW){ var M=WL_META[id]||{}, w=+q.w||0; var per=M.assist?Math.max(0,BW-w):(w>0?w*(M.pair?2:1)+(M.bw?BW*M.bw*.3:0):BW*(M.bw||.5)); return per*q.r; }
 function wlSession(){
   var s=wkState(), items=wkItems(), BW=wlBW(), sets={}, names={}, mus={}, vol=0;
-  items.forEach(function(x){ if(!x.sa||!x.sa.length) return; var L=wlLogged(x,s); if(!L.length) return; sets[x.id]=L.map(function(q){return {w:+q.w||0,r:+q.r||0};}); names[x.id]=x.n;
+  items.forEach(function(x){ if(x.circ){ var nr=s.rounds[x.id]||0; if(nr) x.mv.forEach(function(m){ if(!(m.r>0)) return; var L=[]; for(var i=0;i<nr;i++) L.push({w:+m.w||0,r:+m.r||0}); sets[m.id]=L; names[m.id]=m.n;
+      var M=WL_META[m.id]||{m:['Other']}; L.forEach(function(q){ var l=wlSetLoad(m.id,q,BW); vol+=l; M.m.forEach(function(g,i){ mus[g]=(mus[g]||0)+l*(i?0.6:1); }); }); }); return; }
+    if(!x.sa||!x.sa.length) return; var L=wlLogged(x,s); if(!L.length) return; sets[x.id]=L.map(function(q){return {w:+q.w||0,r:+q.r||0};}); names[x.id]=x.n;
     var M=WL_META[x.id]||{m:['Other']}; L.forEach(function(q){ var l=wlSetLoad(x.id,q,BW); vol+=l; M.m.forEach(function(g,i){ mus[g]=(mus[g]||0)+l*(i?0.6:1); }); }); });
   Object.keys(mus).forEach(function(k){ mus[k]=Math.round(mus[k]); });
   return {sets:sets,names:names,muscles:mus,load:Math.round(vol),strain:Math.round(21*(1-Math.exp(-vol/30000))*10)/10,rec:wlZone().z};
