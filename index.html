@@ -8370,8 +8370,11 @@ function wlLoad(force){
 function wlQueue(){ if(WL_QT) clearTimeout(WL_QT); WL_QT=setTimeout(wlPush,1500); }
 function wlPush(){
   var S=wlSession(), j=JSON.stringify(S); if(j===WL_LAST) return;
-  var had=WL_CLOUD&&WL_CLOUD[ymd()]; if(!Object.keys(S.sets).length&&!had) { WL_LAST=j; return; }
-  foodCall({action:'liftsave',date:ymd(),session:S}).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
+  var mk='lifeos_wl_mine_'+ymd(), mine={}; try{ mine=JSON.parse(localStorage.getItem(mk)||'{}'); }catch(e){}   // exercises THIS device logged today: only those can be cleared, so another device never wipes them
+  var clear=Object.keys(mine).filter(function(id){ return !S.sets[id]; });
+  if(!Object.keys(S.sets).length&&!clear.length) { WL_LAST=j; return; }
+  Object.keys(S.sets).forEach(function(id){ mine[id]=1; }); clear.forEach(function(id){ delete mine[id]; });
+  foodCall({action:'liftsave',date:ymd(),session:S,clear:clear}).then(function(r){ try{ localStorage.setItem(mk,JSON.stringify(mine)); }catch(e){} return r; }).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
     .catch(function(){ WL_LAST=''; setTimeout(wlQueue,30000); });
 }
 function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000); setTimeout(wlLoad,0);
