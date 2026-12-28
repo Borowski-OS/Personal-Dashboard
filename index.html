@@ -8037,8 +8037,35 @@ function foodLog(f){ var txt=(f.t.value||'').trim(); if(!txt||FD.busy) return fa
     .catch(function(e){ FD.busy=false; FD.err=e.message; foodPaint(); }); return false; }
 function foodDel(id){ if(!confirm('Delete this entry?')) return; foodCall({action:'delete',id:id}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(e){ toast(e.message); }); }
 function foodEdit(id){ var e=(FD.data.entries||[]).filter(function(x){return x.id===id;})[0]; if(!e) return;
-  var v=prompt('Calories, protein, carbs, fat (grams) for "'+e.name+'":',e.cal+', '+e.p+', '+e.c+', '+e.f); if(v==null) return; var n=v.split(/[ ,]+/).map(Number); if(n.length<4||n.some(isNaN)) return toast('Enter four numbers');
-  foodCall({action:'update',id:id,cal:n[0],p:n[1],c:n[2],f:n[3]}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
+  var old=document.getElementById('foodSheet'); if(old) old.remove();
+  var base={cal:e.cal,p:e.p,c:e.c,f:e.f};
+  var inp='width:100%;box-sizing:border-box;padding:13px 12px;border-radius:10px;border:1px solid var(--card-border-2);background:var(--bg);color:var(--text);font:inherit;font-size:17px;min-height:48px';
+  var lbl='display:block;font-size:12px;color:var(--text-muted);margin:0 0 4px';
+  var btn='flex:1;min-height:48px;border-radius:10px;border:1px solid var(--card-border-2);background:transparent;color:var(--text);font:inherit;font-size:16px;cursor:pointer';
+  var fld=function(k,l,m){ return '<div style="flex:1;min-width:0"><label style="'+lbl+'">'+l+'</label><input data-k="'+k+'" inputmode="'+m+'" type="text" value="'+esc(String(e[k]))+'" style="'+inp+'"></div>'; };
+  var o=document.createElement('div'); o.id='foodSheet';
+  o.style.cssText='position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  o.innerHTML='<form style="width:100%;max-width:480px;box-sizing:border-box;background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto">'
+    +'<div style="font-size:18px;font-weight:600;margin-bottom:12px">Edit food</div>'
+    +'<label style="'+lbl+'">Item</label><input data-k="name" type="text" value="'+esc(e.name)+'" style="'+inp+';margin-bottom:12px">'
+    +'<div style="display:flex;gap:10px;margin-bottom:12px">'+fld('cal','Calories','numeric')+fld('p','Protein g','decimal')+'</div>'
+    +'<div style="display:flex;gap:10px;margin-bottom:12px">'+fld('c','Carbs g','decimal')+fld('f','Fat g','decimal')+'</div>'
+    +'<div style="'+lbl+'">Portion (scales all four)</div><div style="display:flex;gap:8px;margin-bottom:16px">'
+    +[0.5,1,1.5,2].map(function(m){ return '<button type="button" data-m="'+m+'" style="'+btn+'">×'+m+'</button>'; }).join('')+'</div>'
+    +'<div style="display:flex;gap:10px"><button type="button" data-a="cancel" style="'+btn+'">Cancel</button><button type="submit" style="'+btn+';background:var(--pink,#e0668f);border-color:transparent;color:#fff;font-weight:600">Save</button></div>'
+    +'<button type="button" data-a="del" style="'+btn+';width:100%;margin-top:10px;color:#e5736f;flex:none">Delete entry</button></form>';
+  document.body.appendChild(o);
+  var q=function(k){ return o.querySelector('[data-k="'+k+'"]'); }, close=function(){ o.remove(); };
+  o.addEventListener('click',function(ev){ if(ev.target===o) close(); });
+  o.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ var m=Number(b.getAttribute('data-m')); ['cal','p','c','f'].forEach(function(k){ q(k).value=Math.round(base[k]*m*10)/10; }); }; });
+  o.querySelector('[data-a="cancel"]').onclick=close;
+  o.querySelector('[data-a="del"]').onclick=function(){ if(!confirm('Delete this entry?')) return; close(); foodCall({action:'delete',id:id}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); };
+  o.querySelector('form').onsubmit=function(ev){ ev.preventDefault();
+    var n={}, bad=false; ['cal','p','c','f'].forEach(function(k){ var v=q(k).value.trim().replace(',','.'); n[k]=Number(v); if(v===''||isNaN(n[k])||n[k]<0) bad=true; });
+    if(bad) return toast('Enter four numbers');
+    var nm=q('name').value.trim()||e.name, body={action:'update',id:id,name:nm,cal:n.cal,p:n.p,c:n.c,f:n.f};
+    close(); foodCall(body).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); };
+  var c=q('cal'); c.focus(); c.select(); }
 function foodRate(){ var m=FD.data.goals.math||{}; var v=prompt('Loss rate in lb per week (0 to 4). Maintenance is '+fmtN(FD.data.goals.maint)+' cal/day; each lb/week is a 500 cal/day deficit (3,500 cal per lb).',m.rate!=null?m.rate:3.5); if(v==null) return; var n=Number(v); if(isNaN(n)||n<0||n>4) return toast('Enter 0 to 4');
   foodCall({action:'goals',rate:n}).then(function(r){ FD.data=r; foodPaint(); }).catch(function(x){ toast(x.message); }); }
 function foodBody2(){ var m=FD.data.goals.math||{}; var v=prompt('Height in inches, age, sex (m or f), body fat % (blank if unknown), activity multiplier (1.2 to 2.0)',[m.height,m.age,m.sex,m.bf||'',m.act].join(', ')); if(v==null) return; var n=v.split(/\s*,\s*/);
