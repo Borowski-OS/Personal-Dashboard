@@ -8104,6 +8104,7 @@ function wkTime(ts){ return new Date(ts).toLocaleTimeString('en-US',{hour:'numer
 function wkPlan(){
   var items=wkItems(), s=wkState(), now=Date.now(), ho=wkHardOut();
   var left=(ho.ts-now)/60000-3;   // keep a 3 minute cushion before the hard out
+  if(!s.start && left<0) left=Infinity;   // not started and the hard out has passed (later in the day): show the full plan, no trimming
   var rem=items.filter(function(x){return !s.checks[x.id];});
   rem.forEach(function(x){ x.cur=x.dur; });
   var need=rem.reduce(function(a,x){return a+x.cur;},0), trimmed=false;
@@ -8119,7 +8120,7 @@ function wkPlan(){
 }
 function wkStatus(P){
   var s=P.s, items=P.items;
-  if(P.ho.ts<P.now && P.rem.length) return {t:'PAST HARD OUT',c:'--red',m:'It is past '+wkTime(P.ho.ts)+'. Finish the shower and get ready first.'};
+  if(s.start && P.ho.ts<P.now && P.rem.length) return {t:'PAST HARD OUT',c:'--red',m:'It is past '+wkTime(P.ho.ts)+'. Finish the shower and get ready first.'};
   if(!s.start) return {t:'NOT STARTED',c:'--text-dim',m:'Tap Start when you begin.'};
   var el=((s.stop||P.now)-s.start)/60000, cum=0, plannedEnd={}; items.forEach(function(x){ cum+=x.dur; plannedEnd[x.id]=cum; });
   var done=items.filter(function(x){return s.checks[x.id];}), nxt=P.rem[0], delta=null;
@@ -8151,13 +8152,13 @@ function wkBody(){
   h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Behind: extras, then accessory work, then cardio, then main sets get trimmed. Saved on this device.</div>';
   return h;
 }
-function wkRefresh(){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } e.innerHTML=wkBody(); }
+function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } if(force!==true&&e.contains(document.activeElement)&&document.activeElement.type==='time') return; e.innerHTML=wkBody(); }
 function wkStart(){ var s=wkState(); s.start=Date.now(); s.stop=0; wkSave(s); wkRefresh(); }
 function wkStop(){ var s=wkState(); s.stop=Date.now(); wkSave(s); wkRefresh(); }
 function wkResume(){ var s=wkState(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } wkSave(s); wkRefresh(); }
 function wkReset(){ if(!confirm('Reset today\'s checklist and timer?')) return; wkSave({date:ymd(),start:0,stop:0,checks:{},added:0}); wkRefresh(); }
 function wkAdd(){ var s=wkState(); s.added=(s.added||0)+1; wkSave(s); wkRefresh(); }
-function wkSetHO(v){ try{ localStorage.setItem(WK_HO,v); }catch(e){} wkRefresh(); }
+function wkSetHO(v){ try{ localStorage.setItem(WK_HO,v); }catch(e){} wkRefresh(true); }
 function wkCheck(id,on){ var s=wkState(); if(on){ if(!s.start) s.start=Date.now(); if(s.stop){ s.start+=Date.now()-s.stop; s.stop=0; } s.checks[id]=Date.now(); } else delete s.checks[id]; wkSave(s); wkRefresh(); }
 function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000);
   return card('Today\'s workout','Check items off, start the clock, and the plan adjusts to your hard out.','<div id="wkBody">'+wkBody()+'</div>','--pink'); }
@@ -8303,7 +8304,7 @@ function renderHealth(){
     + (sk?sickPlanCard()+gap+findCare:'')
     + foodCard() + gap
     + wkCard() + gap
-    + healthTodayCard(plan, cur, goal) + gap
+    + healthTodayCard(wk.map(function(p){ return [p[0], p[1], /^Day/.test(p[1])?'Planet Fitness: cardio first, then the Bergeron session'+(wkTan[p[0]]?', tanning at the end':'')+'. Check items off on the Today\'s workout card.':'']; }), cur, goal) + gap
     + (recFront?recoveryCard()+gap:'')
     + (sk?'':trainingTargetsCard()+gap)
     + moreDrawer('health', more, 'More on Health');
