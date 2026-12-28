@@ -8197,7 +8197,7 @@ function renderHealth(){
       if(!tr) return head;
       return '<details class="bud-more"><summary><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' · tan':'')+' · timeline</summary>'
         +tl(tan).map(function(x){return '<div class="kv-row"><span class="k"><span class="mono">'+x[0]+'</span> · '+esc(x[1])+'</span><span class="v mono" style="white-space:nowrap">'+esc(x[2])+'</span></div>';}).join('')
-        +'<div class="foot" style="margin:4px 0 0">'+(tan?'Done by 7:40. Total 100 min. Out of the 120, 20 min cushion.':'Done by 7:32. Total 92 min. Out of the 120, 28 min cushion.')+'</div></details>'; }).join('');
+        +'<div class="foot" style="margin:4px 0 0">'+(tan?'Out the door 7:40. Total 100 min, 5 min before the 7:45 hard out.':'Out the door 7:32. Total 92 min, 13 min before the 7:45 hard out.')+'</div></details>'; }).join('');
 
   // 4-day program (Ben Bergeron, "body of an athlete in 3 hours a week", Instagram Dec 2026): run it 6 weeks, add load as you get fitter
   var PROG_SRC='https://www.instagram.com/p/DhRGuXZn1zQ/';
