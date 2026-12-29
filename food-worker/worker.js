@@ -128,6 +128,8 @@ async function act(env, b) {
       const L = JSON.parse((await env.KV.get('lifts')) || '{}'), s = b.session || {}, sets = {};
       for (const [id, arr] of Object.entries(s.sets || {})) if (/^[\w-]{1,24}$/.test(id) && Array.isArray(arr)) sets[id] = arr.slice(0, 20).map((x) => ({ w: Math.max(0, Math.min(2000, +x.w || 0)), r: Math.max(0, Math.min(500, Math.round(+x.r || 0))) })).filter((x) => x.r > 0);
       for (const k of Object.keys(sets)) if (!sets[k].length) delete sets[k];
+      // Dec 29 2026, Brad: plain bodyweight dips (no assist weight), dumbbell rows 12 reps at 60 lb total, lunges 60 lb, every round. A phone still on the old page keeps sending the old values, so fix them here too
+      if (date === '2026-12-29') { if (sets.b3) { sets.b3 = sets.b3.map((x) => ({ w: 0, r: x.r })); if (s.names) s.names.b3 = 'Dips'; } if (sets.b4) { sets.b4 = sets.b4.map(() => ({ w: 60, r: 12 })); if (s.names) s.names.b4 = 'Dumbbell bent over rows'; } if (sets.b5) sets.b5 = sets.b5.map((x) => ({ w: 60, r: x.r })); }
       // merge by exercise so two devices never wipe each other; only ids in b.clear (logged earlier by this device) are removed
       const prev = L[date] || { sets: {}, names: {} }, ms = { ...(prev.sets || {}), ...sets }, mn = { ...(prev.names || {}) };
       for (const id of Array.isArray(b.clear) ? b.clear : []) { delete ms[id]; delete mn[id]; }
