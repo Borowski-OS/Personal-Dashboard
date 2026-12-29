@@ -8076,33 +8076,76 @@ function foodGoals(){ var g=FD.data.goals; var v=prompt('Daily goal: calories, p
 function foodCard(){ if(ROLE==='chelsea') return ''; setTimeout(foodLoad,0); return card('Food log','Calories and macros today. Tell Atlas or type it here.','<div id="foodBody">'+foodBody()+'</div>','--pink'); }
 /* ---------- Today's workout: checklist + timer + on-track + auto re-plan (Dec 28 2026). Pure page code, state in localStorage per day, no backend. ---------- */
 var WK_LS='lifeos_wk_state', WK_HO='lifeos_wk_hardout', WK_TIMER=null;
-function wkDay(){ var d=new Date().getDay(); return {1:0,3:1,4:2,5:3}[d]; }
-var FIT_PROG=null;   // the 4-day program rows (set by renderHealth), used for the rest-day "Next workout" preview
-function wkNextHtml(){   // rest day: walk + the next session's moves, big and short
-  var map={1:0,3:1,4:2,5:3}, dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], d=new Date().getDay(), k=0, i;
-  for(k=1;k<=7;k++){ i=map[(d+k)%7]; if(i!==undefined) break; }
-  var day=FIT_PROG&&FIT_PROG[i], when=k===1?'Tomorrow':dn[(d+k)%7];
-  var h='<div style="font-size:17px;font-weight:600;margin:0 0 4px">Rest day · walk 10,000 steps</div>';
+/* ---- the workout plan is Brad's to edit (Dec 29 2026): days, weekdays, rest day, every exercise. Stored in localStorage lifeos_wk_plan and the
+   food-tracker worker (wkplan / wkplansave), newest edit wins. Rest day is only a default: "Work out anyway" or Switch loads any session any day. ---- */
+var WK_PL='lifeos_wk_plan', WKP=null, WKP_QT=null, WKP_LOADED=0;
+function wkDefaultPlan(){
+  var L=function(id,n,sets,reps,dur,min,tier,o){ var x={id:id,n:n,sets:sets||0,reps:reps||0,w:0,dur:dur,min:min,tier:tier}; for(var k in (o||{})) x[k]=o[k]; return x; };
+  var M=function(id,n,r,u){ return {id:id,n:n,r:r||0,u:u||'',w:0}; };
+  var A=function(id,mv){ return {id:id,n:'AMRAP 15',sets:0,reps:0,w:0,dur:15,min:9,tier:'acc',circ:{k:'AMRAP',mv:mv}}; };
+  var C=function(){ return L('wk_cardio','Cardio first: treadmill walk/bike, easy',0,0,10,5,'cardio'); };
+  return {v:1,at:0,rest:3,saved:[],days:[
+    {name:'Day 1',title:'Total body: squat + jump',wd:1,items:[C(),L('a1','Smith squat (or leg press / goblet)',5,5,10,6,'core',{ss:1}),L('a2','Box jumps',5,3,6,3,'core',{ss:1}),A('a3',[M('a3','Assisted pull-ups',6),M('a4','DB bench',9),M('a5','DB Romanian deadlifts',12)]),L('a6','Easy treadmill 1 mile',0,0,10,6,'cardio')]},
+    {name:'Day 2',title:'Total body: run, press + power',wd:2,items:[C(),L('b6','Easy treadmill 1 mile',0,0,10,6,'cardio'),L('b1','Barbell bench press',4,5,10,6,'core',{ss:1}),L('b2','Explosive push-ups',4,3,6,3,'core',{ss:1}),A('b3',[M('b3','Assisted dips',6),M('b4','Seated row',9),M('b5','DB walking lunges',12)])]},
+    {name:'Day 3',title:'Total body: hinge + jump',wd:4,items:[C(),L('c1','Smith Romanian deadlift',5,5,10,6,'core',{ss:1}),L('c2','Broad jumps',5,3,6,3,'core',{ss:1}),A('c3',[M('c3','Single-arm DB rows',6,'/side'),M('c4','Push-ups',9),M('c5','Swings',12)]),L('c6','Easy treadmill 1 mile',0,0,10,6,'cardio')]},
+    {name:'Day 4',title:'Engine, core + mobility',wd:5,items:[C(),L('d1','VO2 max: 4 × 4 min hard, 3 min easy',4,0,25,15,'core'),{id:'d2',n:'EMOM 10',sets:0,reps:0,w:0,dur:10,min:5,tier:'acc',circ:{k:'EMOM',mv:[M('d2','Resisted crunches',12),M('d2b','Banded wood chops (right)',10),M('d2c','Banded wood chops (left)',10),M('d2d','Hip extensions',12),M('d2e','Rest')]}},L('d4','Mobility flow',0,0,5,3,'acc')]}
+  ]};
+}
+function wkPlanGet(){ if(WKP) return WKP; var p=null; try{ p=JSON.parse(localStorage.getItem(WK_PL)||'null'); }catch(e){}
+  WKP=(p&&Array.isArray(p.days)&&p.days.length)?p:wkDefaultPlan(); WKP.saved=WKP.saved||[]; if(WKP.rest==null) WKP.rest=3; return WKP; }
+function wkPlanSave(){ var p=wkPlanGet(); p.at=Date.now(); p.ed=1; try{ localStorage.setItem(WK_PL,JSON.stringify(p)); }catch(e){}
+  if(WKP_QT) clearTimeout(WKP_QT); WKP_QT=setTimeout(wkPlanPush,1200); }
+function wkPlanPush(){ var p=wkPlanGet(); if(!p.ed||typeof foodCall!=='function') return;
+  foodCall({action:'wkplansave',plan:p}).then(function(r){ if(r.plan&&+r.plan.at>+p.at){ WKP=r.plan; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); } }).catch(function(){ setTimeout(wkPlanPush,30000); }); }
+function wkPlanLoad(){ if(Date.now()-WKP_LOADED<5*60000||typeof foodCall!=='function') return; WKP_LOADED=Date.now();
+  foodCall({action:'wkplan'}).then(function(r){ var c=r.plan, p=wkPlanGet();
+    if(c&&Array.isArray(c.days)&&+c.at>+(p.at||0)){ WKP=c; WKP.saved=WKP.saved||[]; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); if(typeof renderHealth==='function'&&CURRENT==='health') try{ render(CURRENT); }catch(e){} }
+    else if(p.ed&&(!c||+p.at>+c.at)) wkPlanPush(); }).catch(function(){ WKP_LOADED=0; }); }
+function wkPlanDayFor(wd){ var D=wkPlanGet().days; for(var i=0;i<D.length;i++) if(+D[i].wd===wd) return i; return undefined; }
+function wkPick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} return s&&s.date===ymd()?(s.pick||''):''; }
+function wkTpl(id){ return wkPlanGet().saved.filter(function(t){ return t.id===id; })[0]; }
+function wkDay(){   // index of today's plan day, -1 = a saved workout, undefined = rest
+  var pk=wkPick(), D=wkPlanGet().days;
+  if(pk==='rest') return undefined;
+  if(/^d\d+$/.test(pk)&&D[+pk.slice(1)]) return +pk.slice(1);
+  if(/^t/.test(pk)&&wkTpl(pk.slice(1))) return -1;
+  return wkPlanDayFor(new Date().getDay());
+}
+function wkToday(){ var di=wkDay(); if(di===undefined) return null; return di===-1?wkTpl(wkPick().slice(1)):wkPlanGet().days[di]; }
+function wkItemName(x){ return x.sets>0&&x.reps>0?x.n+' '+x.sets+' × '+x.reps+(x.u||''):x.n; }
+function wkItemTarget(x){ if(x.circ) return x.circ.k+' '+x.dur+' min'; if(x.sets>0&&x.reps>0) return x.sets+' × '+x.reps+(x.u||'')+(x.w?' @ '+x.w+' lb':''); return x.dur+' min'; }
+var FIT_PROG=null;   // legacy (set by renderHealth); the rest-day preview reads the plan now
+function wkNextHtml(){   // rest day: soft default only. Work out anyway, change the rest day, or preview the next session
+  var dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], d=new Date().getDay(), k, i, P=wkPlanGet();
+  for(k=1;k<=7;k++){ i=wkPlanDayFor((d+k)%7); if(i!==undefined) break; }
+  if(i===undefined) i=0;
+  var pk=wkPick(), ti=wkPlanDayFor(d); if(pk==='rest'&&ti!==undefined){ i=ti; k=0; }   // resting on a planned day: "Work out anyway" brings that day back
+  var day=P.days[i], when=k===0?'Today':(k===1?'Tomorrow':dn[(d+k)%7]);
+  var sel='<select onchange="wpSetRest(this.value)" aria-label="Change rest day" style="font:inherit;font-size:15px;min-height:40px;border-radius:10px;padding:0 8px;background:transparent;color:inherit;border:1px solid var(--card-border-2,rgba(127,127,127,.4))">'
+    +dn.map(function(n,w){ return '<option value="'+w+'"'+(+P.rest===w?' selected':'')+'>'+n+'</option>'; }).join('')+'<option value="-1"'+(+P.rest<0?' selected':'')+'>None</option></select>';
+  var h='<div style="font-size:17px;font-weight:600;margin:0 0 8px">'+(pk==='rest'?'Resting today':'Rest day')+' · walk 10,000 steps</div>'
+    +'<button type="button" class="ebtn pri" style="min-height:52px;width:100%;font-size:17px;margin:0 0 10px" onclick="wpPick(\'d'+i+'\')">Work out anyway · '+esc(day?day.name:'')+'</button>'
+    +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span style="font-size:13.5px;color:var(--text-muted)">Rest day (change)</span>'+sel
+    +'<button type="button" class="ebtn" style="min-height:40px;margin-left:auto" onclick="wpPicker()">⇄ Pick a workout</button><button type="button" class="ebtn" style="min-height:40px" onclick="wpEdit()">✎ Edit plan</button></div>';
   if(!day) return h;
-  h+='<div class="section-title" style="margin:14px 0 4px">Next · '+when+'</div><div style="font-size:18px;font-weight:700;margin:0 0 6px">'+esc(day[0])+' · '+esc(day[1])+'</div>';
-  return h+day[2].map(function(x){ return (x[0]?'<div class="foot" style="margin:10px 0 2px;font-weight:600">'+esc(x[0])+'</div>':'')
-    +'<div class="kv-row" style="font-size:15px"><span class="k">'+esc(x[1])+'</span><span class="v mono" style="white-space:nowrap">'+esc(x[2])+'</span></div>'; }).join('');
-}   // Mon Day1, Wed Day2, Thu Day3, Fri Day4
+  h+='<div class="section-title" style="margin:14px 0 4px">Next · '+when+'</div><div style="font-size:18px;font-weight:700;margin:0 0 6px">'+esc(day.name)+' · '+esc(day.title||'')+'</div>';
+  return h+day.items.map(function(x){ return x.circ?'<div class="foot" style="margin:10px 0 2px;font-weight:600">'+esc(x.circ.k+' '+x.dur)+'</div>'+x.circ.mv.map(function(m){ return '<div class="kv-row" style="font-size:15px"><span class="k">'+esc(m.n)+'</span><span class="v mono" style="white-space:nowrap">'+(m.r?m.r+(m.u||''):'')+(m.w?' @ '+m.w+' lb':'')+'</span></div>'; }).join('')
+    :'<div class="kv-row" style="font-size:15px"><span class="k">'+esc(x.n)+'</span><span class="v mono" style="white-space:nowrap">'+esc(wkItemTarget(x))+'</span></div>'; }).join('');
+}
+function wkTodayBar(){   // which session today is, plus Switch / Rest today / Edit plan
+  var T=wkToday(); if(!T) return '';
+  var b='min-height:40px;padding:6px 12px';
+  return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px"><b style="font-size:16px;flex:1 1 100%">'+esc(T.name)+(T.title?' · '+esc(T.title):'')+'</b>'
+    +'<button type="button" class="ebtn" style="'+b+'" onclick="wpPicker()">⇄ Switch</button><button type="button" class="ebtn" style="'+b+'" onclick="wpPick(\'rest\')">Rest today</button><button type="button" class="ebtn" style="'+b+'" onclick="wpEdit()">✎ Edit plan</button></div>';
+}
 function wkTan(){ var d=new Date().getDay(); return d===1||d===3||d===5; }
 function wkBaseItems(){
-  var di=wkDay(); if(di===undefined) return [];
-  var cardio=['wk_cardio','Cardio first: treadmill walk/bike, easy',10,5,'cardio'];
-  var T=function(id,n,dur,min,tier,sets,circ){ return [id,n,dur,min,tier,sets||0,circ]; };
-  var M=function(id,n,r,u){ return {id:id,n:n,r:r||0,u:u||''}; };   // one movement inside a circuit (AMRAP / EMOM): the whole block is ONE item with one time cap
-  var A=function(id,mv){ return T(id,'AMRAP 15',15,9,'acc',0,{k:'AMRAP',mv:mv}); };
-  var days=[
-    [T('a1','Smith squat (or leg press / goblet) 5 × 5',10,6,'core',5),T('a2','Box jumps 5 × 3',6,3,'core',5),A('a3',[M('a3','Assisted pull-ups',6),M('a4','DB bench',9),M('a5','DB Romanian deadlifts',12)]),T('a6','Easy treadmill 1 mile',10,6,'cardio')],
-    [T('b6','Easy treadmill 1 mile',10,6,'cardio'),T('b1','Barbell bench press 4 × 5',10,6,'core',4),T('b2','Explosive push-ups 4 × 3',6,3,'core',4),A('b3',[M('b3','Assisted dips',6),M('b4','Seated row',9),M('b5','DB walking lunges',12)])],
-    [T('c1','Smith Romanian deadlift 5 × 5',10,6,'core',5),T('c2','Broad jumps 5 × 3',6,3,'core',5),A('c3',[M('c3','Single-arm DB rows',6,'/side'),M('c4','Push-ups',9),M('c5','Swings',12)]),T('c6','Easy treadmill 1 mile',10,6,'cardio')],
-    [T('d1','VO2 max: 4 × 4 min hard, 3 min easy',25,15,'core',4),T('d2','EMOM 10',10,5,'acc',0,{k:'EMOM',mv:[M('d2','Resisted crunches',12),M('d2b','Banded wood chops (right)',10),M('d2c','Banded wood chops (left)',10),M('d2d','Hip extensions',12),M('d2e','Rest')]}),T('d4','Mobility flow',5,3,'acc')]
-  ][di];
-  var out=[{id:cardio[0],n:cardio[1],dur:cardio[2],min:cardio[3],tier:cardio[4],sets:0}];
-  days.forEach(function(x){ out.push({id:x[0],n:x[1],dur:x[2],min:x[3],tier:x[4],sets:x[5],circ:x[6]||null,ss:/^[abc][12]$/.test(x[0])}); });
+  var T=wkToday(); if(!T) return [];
+  var out=[];
+  T.items.forEach(function(x){ var y={id:x.id,n:wkItemName(x),dur:+x.dur||5,min:Math.min(+x.min||Math.ceil((+x.dur||5)/2),+x.dur||5),tier:x.tier||'acc',sets:+x.sets||0,circ:x.circ?{k:x.circ.k,mv:x.circ.mv.map(function(m){ return {id:m.id,n:m.n,r:m.r,u:m.u,w:m.w||0}; })}:null,ss:!!x.ss,pw:+x.w||0,preps:+x.reps||0};
+    if(x.sa&&x.sa.length) y.pre=x.sa;
+    if(y.sets>0&&!WL_META[y.id]) WL_META[y.id]={m:['Core'],inc:5,rest:90};
+    out.push(y); });
   if(wkTan()) out.push({id:'wk_tan',n:'Tanning (6 to 8 min)',dur:8,min:6,tier:'fix',sets:0});
   out.push({id:'wk_shower',n:'Shower',dur:12,min:12,tier:'prot',sets:0});
   out.push({id:'wk_ready',n:'Get ready (hair, dress, pack up)',dur:15,min:15,tier:'prot',sets:0});
@@ -8115,6 +8158,9 @@ function wkHist(){ try{ return JSON.parse(localStorage.getItem(WK_HIST)||'{}')||
 function wkKey(n){ return String(n||'').toLowerCase().replace(/\s+/g,' ').trim(); }
 function wkSetsOf(x,s){
   if(s.sd[x.id]) return s.sd[x.id];
+  if(x.pre) return x.pre.map(function(q){return {r:q.r,w:q.w};});
+  if(x.sets>0&&x.preps>0){ var S0=x.pw?null:wlSuggest(x), h0=wkHist()[wkKey(x.n)], w0=x.pw||(S0?(S0.p.sets.some(function(q){return +q.w>0;})?S0.w:0):(h0&&h0.sets&&h0.sets.length?+h0.sets[h0.sets.length-1].w||0:0)), a0=[];
+    for(var j=0;j<x.sets;j++) a0.push({r:x.preps,w:w0}); return a0; }
   var S=wlSuggest(x); if(S){ var ps=S.p.sets.map(function(q){return {r:q.r,w:q.w?S.w:0};}); if(x.sets>0&&ps.length>x.sets&&wlZone().z==='red') ps=ps.slice(0,x.sets); if(ps.length) return ps; }
   var h=wkHist()[wkKey(x.n)]; if(h&&h.sets&&h.sets.length) return h.sets.map(function(q){return {r:q.r,w:q.w};});
   var m=String(x.n).match(/(\d+)\s*×\s*(\d+)/), a=[];
@@ -8179,7 +8225,7 @@ function wkBody(){
   if(wkDay()===undefined) return wkNextHtml();
   var P=wkPlan(), s=P.s, st=wkStatus(P), el=s.start?Math.max(0,((s.stop||P.now)-s.start)/1000):0;
   var mm=Math.floor(el/60), ss=Math.floor(el%60), leftMin=Math.round((P.ho.ts-P.now)/60000);
-  var spare=P.left-P.need, h='';
+  var spare=P.left-P.need, h=wkTodayBar();
   h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="mono" style="font-size:30px;font-weight:700">'+mm+':'+('0'+ss).slice(-2)+'</span>'
     +(!s.start?'<button class="ebtn pri" onclick="wkStart()">Start</button>':(s.stop?'<button class="ebtn pri" onclick="wkResume()">Resume</button>':'<button class="ebtn pri" onclick="wkStop()">Stop</button>'))
     +(s.start?'<button class="ebtn" onclick="wkReset()">Reset</button>':'')
@@ -8280,7 +8326,7 @@ function wkSetDel(id,k){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.s
 function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[x.circ?id+'_cap':id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
 /* ---- circuits (AMRAP / EMOM, Dec 28 2026): the whole block is ONE item with one time cap, one Start/Done and a round counter; movements inside stay editable ---- */
 function wcBuild(x,s){
-  var mv=s.cm[x.id]||x.circ.mv.map(function(m){ return {id:m.id,n:s.swap[m.id]?wlCore(s.swap[m.id])||m.n:m.n,on:m.n,r:m.r,u:m.u,w:0}; });
+  var mv=s.cm[x.id]||x.circ.mv.map(function(m){ return {id:m.id,n:s.swap[m.id]?wlCore(s.swap[m.id])||m.n:m.n,on:m.n,r:m.r,u:m.u,w:m.w||0}; });
   x.mv=mv; x.sa=[]; var ck=x.id+'_cap'; if(s.dur[ck]){ x.dur=s.dur[ck]; x.min=Math.min(x.min,x.dur); }
   x.n=x.circ.k+' '+Math.round(x.dur)+': '+mv.map(function(m,i){ return x.circ.k==='EMOM'?'min '+(i+1)+' '+m.n:(m.r?m.r+' ':'')+(/^[A-Z][a-z]/.test(m.n)?m.n.charAt(0).toLowerCase()+m.n.slice(1):m.n)+(m.u||'')+(m.w?' @ '+m.w+' lb':''); }).join(', ');
 }
@@ -8505,7 +8551,7 @@ function wlPush(){
   foodCall({action:'liftsave',date:ymd(),session:S,clear:clear}).then(function(r){ try{ localStorage.setItem(mk,JSON.stringify(mine)); }catch(e){} return r; }).then(function(r){ WL_LAST=j; WL_CLOUD=r.lifts||WL_CLOUD; try{ localStorage.setItem('lifeos_wl_cloud',JSON.stringify(WL_CLOUD)); }catch(e){} })
     .catch(function(){ WL_LAST=''; setTimeout(wlQueue,30000); });
 }
-function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000); setTimeout(wlLoad,0);
+function wkCard(){ if(ROLE==='chelsea') return ''; if(WK_TIMER) clearInterval(WK_TIMER); WK_TIMER=setInterval(wkRefresh,1000); setTimeout(wlLoad,0); setTimeout(wkPlanLoad,0);
   return card('Today\'s workout','','<div id="wkBody">'+wkBody()+'</div>','--pink'); }
 
 function renderHealth(){
@@ -8519,15 +8565,9 @@ function renderHealth(){
   var infoHtml=(rows.length?rows.map(function(r){return '<div class="kv-row"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>';}).join(''):emptyAct('No health metrics yet (resting HR, recovery, next appointment).','Health'));
 
   // Winter plan (Dec 2026): Ben Bergeron 4-day program is primary, Planet Fitness equipment only, no outdoor running or biking.
-  var wk=[
-    ['Mon','Day 1 · Total body: squat + jump',true],
-    ['Tue','Rest · walk 10,000 steps (treadmill or indoors if icy)',false],
-    ['Wed','Day 2 · Total body: run, press + power',true],
-    ['Thu','Day 3 · Total body: hinge + jump',false],
-    ['Fri','Day 4 · Engine, core + mobility',true],
-    ['Sat','Sabbath rest',false],
-    ['Sun','Rest · meal prep',false]
-  ];
+  var WP=wkPlanGet(), WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];   // the week follows Brad's editable plan (weekday per day, rest day)
+  var wk=[1,2,3,4,5,6,0].map(function(w){ var i=wkPlanDayFor(w), D=i===undefined?null:WP.days[i];
+    return [WDN[w],D?D.name+' · '+(D.title||''):(w===6?'Sabbath rest':(+WP.rest===w?'Rest · walk 10,000 steps':(w===0?'Rest · meal prep':'Rest'))),!!D]; });
   var wkTan={Mon:1,Wed:1,Fri:1};
   function tl(tan){   // morning timeline: alarm 6:00, out the door by 7:45 (105 min of the 120 available, 15 min cushion)
     var t=[['6:00','Up, water, dress, drive to gym','15 min'],['6:15','Warm-up: treadmill walk + dynamic stretches','5 min'],['6:20','Workout','45 min']];
@@ -8537,7 +8577,7 @@ function renderHealth(){
     t.push([tan?'7:40':'7:32','Leave the gym, drive to work','']);
     return t; }
   var planHtml='<div class="foot" style="margin:0 0 10px">No outdoor running or biking. Alarm 6:00, out by 7:45. Tan Mon, Wed, Fri.</div>'
-    +wk.map(function(p,i){ var tr=/^Day/.test(p[1]); var tan=!!wkTan[p[0]];
+    +wk.map(function(p,i){ var tr=!!p[2]; var tan=!!wkTan[p[0]];
       var head='<div class="kv-row"><span class="k"><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' <span class="chip">tan</span>':'')+'</span></div>';
       if(!tr) return head;
       return '<details class="bud-more"><summary><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' · tan':'')+' · timeline</summary>'
@@ -8582,6 +8622,7 @@ function renderHealth(){
   function progRows(rows){ return rows.map(function(x){ return (x[0]?'<div class="section-title" style="margin:12px 0 2px;font-size:11.5px">'+esc(x[0])+'</div>':'')
     +'<div class="kv-row"><span class="k">'+esc(x[1])+(x[3]?'<span style="display:block;font-size:12px;color:var(--text-dim)">'+esc(x[3])+'</span>':'')+'</span><span class="v mono" style="white-space:nowrap">'+esc(x[2])+'</span></div>'; }).join(''); }
   FIT_PROG=prog;
+  if(WP.ed) prog=WP.days.map(function(D){ var rows=[]; D.items.forEach(function(x){ if(x.circ) x.circ.mv.forEach(function(m,k){ rows.push([k?'':x.circ.k+' '+x.dur,m.n,(m.r?m.r+(m.u||''):'')+(m.w?' @ '+m.w+' lb':''),'']); }); else rows.push(['',x.n,wkItemTarget(x),'']); }); return [D.name,D.title||'',rows]; });   // edited plan: show his version
   var progHtml='<div class="foot" style="margin:0 0 10px">45 min, 6 weeks, add load as you go · <a href="'+PROG_SRC+'" target="_blank" rel="noopener">Ben Bergeron</a></div>'
     +prog.map(function(d,i){ return '<details class="bud-more prog-day"><summary><strong>'+d[0]+'</strong> · '+esc(d[1])+'</summary>'
       +progRows(d[2])+'</details>'; }).join('')
@@ -10214,8 +10255,9 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
 <script src="fin-drill.js?v=1"></script>
 <script src="strength.js?v=3"></script>
 <script src="wk-move.js?v=2"></script>
-<script src="wk-tiers.js?v=2"></script>
+<script src="wk-tiers.js?v=3"></script>
 <script src="wk-voice.js?v=3"></script>
 <script src="wk-burn.js?v=2"></script>
+<script src="wk-plan.js?v=1"></script>
 </body>
 </html>

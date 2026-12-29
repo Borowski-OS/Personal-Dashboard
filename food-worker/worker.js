@@ -143,6 +143,15 @@ async function act(env, b) {
       for (const [k, v] of Object.entries(m).slice(0, 80)) if (k.length <= 120 && v && +v.rm > 0) out[k] = { rm: Math.min(2000, +v.rm), at: +v.at || Date.now(), name: String(v.name || '').slice(0, 80), pair: !!v.pair, assist: !!v.assist };
       await env.KV.put('onerm', JSON.stringify(out)); return { ok: true, manual: out };
     }
+    // Brad's editable workout plan (days, weekdays, rest day, exercises) + named saved workouts. Newest edit wins.
+    case 'wkplan': return { ok: true, plan: JSON.parse((await env.KV.get('wkplan')) || 'null') };
+    case 'wkplansave': {
+      const p = b.plan, j = JSON.stringify(p || null);
+      if (!p || typeof p !== 'object' || !Array.isArray(p.days) || j.length > 200000) return { ok: false, error: 'bad plan' };
+      const cur = JSON.parse((await env.KV.get('wkplan')) || 'null');
+      if (cur && +cur.at > +p.at) return { ok: true, plan: cur };
+      await env.KV.put('wkplan', j); return { ok: true, plan: p };
+    }
     case 'testping': { const out = await ping(env, b.kind, !!b.dry); return { ok: true, ...out }; }
     default: return { ok: false, error: 'unknown' };
   }
