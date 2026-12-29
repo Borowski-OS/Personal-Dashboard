@@ -8094,6 +8094,9 @@ function wkDefaultPlan(){
 function wkPlanGet(){ if(WKP) return WKP; var p=null; try{ p=JSON.parse(localStorage.getItem(WK_PL)||'null'); }catch(e){}
   WKP=(p&&Array.isArray(p.days)&&p.days.length)?p:wkDefaultPlan(); WKP.saved=WKP.saved||[]; if(WKP.rest==null) WKP.rest=3; wkPlanFix(WKP); return WKP; }
 function wkPlanFix(p){   // Dec 29 2026, Brad: straight Dips (not assisted); rows and DB walking lunges default to 60 lb total. One time, so his later edits stay
+  if(p&&!p.fix1229d){ p.fix1229d=1;   // Dec 29: dips are plain bodyweight, so no leftover assist weight rides along into future sessions
+    p.days.concat(p.saved||[]).forEach(function(D){ (D.items||[]).forEach(function(x){ (x.circ?x.circ.mv:[x]).forEach(function(m){ if(/\bdips?\b/i.test(m.n||'')&&!/assist/i.test(m.n)){ m.w=0; (m.sa||[]).forEach(function(q){ q.w=0; }); } }); }); });
+    if(p.ed) setTimeout(wkPlanSave,0); }
   if(!p||p.fix1229) return false; var ch=false; p.fix1229=1;
   p.days.concat(p.saved||[]).forEach(function(D){ (D.items||[]).forEach(function(x){
     if(!x.circ&&/assisted dip/i.test(x.n)){ x.n='Dips'; ch=true; }
