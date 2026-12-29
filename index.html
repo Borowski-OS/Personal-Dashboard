@@ -8099,7 +8099,7 @@ function wkPlanPush(){ var p=wkPlanGet(); if(!p.ed||typeof foodCall!=='function'
   foodCall({action:'wkplansave',plan:p}).then(function(r){ if(r.plan&&+r.plan.at>+p.at){ WKP=r.plan; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); } }).catch(function(){ setTimeout(wkPlanPush,30000); }); }
 function wkPlanLoad(){ if(Date.now()-WKP_LOADED<5*60000||typeof foodCall!=='function') return; WKP_LOADED=Date.now();
   foodCall({action:'wkplan'}).then(function(r){ var c=r.plan, p=wkPlanGet();
-    if(c&&Array.isArray(c.days)&&+c.at>+(p.at||0)){ WKP=c; WKP.saved=WKP.saved||[]; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); if(typeof renderHealth==='function'&&CURRENT==='health') try{ render(CURRENT); }catch(e){} }
+    if(c&&Array.isArray(c.days)&&c.days.length&&+c.at>+(p.at||0)){ WKP=c; WKP.saved=WKP.saved||[]; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); if(typeof renderHealth==='function'&&CURRENT==='health') try{ render(CURRENT); }catch(e){} }
     else if(p.ed&&(!c||+p.at>+c.at)) wkPlanPush(); }).catch(function(){ WKP_LOADED=0; }); }
 function wkPlanDayFor(wd){ var D=wkPlanGet().days; for(var i=0;i<D.length;i++) if(+D[i].wd===wd) return i; return undefined; }
 function wkPick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} return s&&s.date===ymd()?(s.pick||''):''; }
@@ -8577,7 +8577,7 @@ function renderHealth(){
     t.push([tan?'7:40':'7:32','Leave the gym, drive to work','']);
     return t; }
   var planHtml='<div class="foot" style="margin:0 0 10px">No outdoor running or biking. Alarm 6:00, out by 7:45. Tan Mon, Wed, Fri.</div>'
-    +wk.map(function(p,i){ var tr=!!p[2]; var tan=!!wkTan[p[0]];
+    +wk.map(function(p,i){ var tr=!!p[2]; var tan=tr&&!!wkTan[p[0]];
       var head='<div class="kv-row"><span class="k"><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' <span class="chip">tan</span>':'')+'</span></div>';
       if(!tr) return head;
       return '<details class="bud-more"><summary><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' · tan':'')+' · timeline</summary>'
@@ -10258,6 +10258,6 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
 <script src="wk-tiers.js?v=3"></script>
 <script src="wk-voice.js?v=3"></script>
 <script src="wk-burn.js?v=2"></script>
-<script src="wk-plan.js?v=1"></script>
+<script src="wk-plan.js?v=2"></script>
 </body>
 </html>

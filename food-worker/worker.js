@@ -147,7 +147,7 @@ async function act(env, b) {
     case 'wkplan': return { ok: true, plan: JSON.parse((await env.KV.get('wkplan')) || 'null') };
     case 'wkplansave': {
       const p = b.plan, j = JSON.stringify(p || null);
-      if (!p || typeof p !== 'object' || !Array.isArray(p.days) || j.length > 200000) return { ok: false, error: 'bad plan' };
+      if (!p || typeof p !== 'object' || !Array.isArray(p.days) || !p.days.length || j.length > 200000) return { ok: false, error: 'bad plan' };
       const cur = JSON.parse((await env.KV.get('wkplan')) || 'null');
       if (cur && +cur.at > +p.at) return { ok: true, plan: cur };
       await env.KV.put('wkplan', j); return { ok: true, plan: p };
