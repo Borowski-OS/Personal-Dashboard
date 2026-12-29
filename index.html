@@ -8216,7 +8216,7 @@ function wkBody(){
     return '<div class="kv-row" style="gap:8px;align-items:center;padding:6px 0"><span class="k" style="display:flex;align-items:center;gap:10px;min-width:0"><input type="checkbox" '+(ck?'checked ':'')+'onchange="wkCheck(\''+x.id+'\',this.checked)" style="width:28px;height:28px;flex:none"><span'+(ck?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.n)+(x.tier==='prot'?' <span class="chip">protected</span>':'')+(x.ss?' <span class="chip">superset</span>':'')+'</span></span><span class="v" style="white-space:nowrap;font-size:12.5px;display:flex;align-items:center;gap:6px">'+txt+'<button type="button" aria-label="Edit '+esc(x.n)+'" onclick="wkOpen(\''+x.id+'\')" style="min-width:44px;min-height:44px;font-size:18px;border-radius:10px;border:1px solid var(--card-border-2,rgba(127,127,127,.4));background:'+(open?'rgba(127,127,127,.2)':'transparent')+';color:inherit;cursor:pointer;padding:0">✎</button></span></div>'+sum+panel; }).join('');
   h+=wlSummary();
   h+=WK_ADDING?wkAddForm():'<div style="margin:10px 0 0"><button type="button" class="ebtn pri" style="min-height:48px;width:100%;font-size:16px" onclick="wkAddOpen()">+ Add an item (warm-up, run, lift)</button></div>';
-  h+='<div class="foot" style="margin:8px 0 0">Tap ✎ to change sets, reps, weight or time.</div>';
+  h+='<div class="foot" style="margin:8px 0 0">Shower and get ready are never cut. Tap ✎ to change sets, reps, weight or time.</div>';
   return h;
 }
 function wkRefresh(force){ var e=document.getElementById('wkBody'); if(!e){ if(WK_TIMER){clearInterval(WK_TIMER);WK_TIMER=null;} return; } wlRestTick(); wcTick(); if(force!==true&&e.contains(document.activeElement)&&/^(time|text|number|tel)$/.test(document.activeElement.type||'')) return; e.innerHTML=wkBody(); }
@@ -8536,13 +8536,13 @@ function renderHealth(){
     var r=tan?'7:25':'7:17'; t.push([r,'Get ready (hair, dress, pack up)','15 min']);
     t.push([tan?'7:40':'7:32','Leave the gym, drive to work','']);
     return t; }
-  var planHtml='<div class="foot" style="margin:0 0 10px">Alarm 6:00, out by 7:45. Tan Mon, Wed, Fri.</div>'
+  var planHtml='<div class="foot" style="margin:0 0 10px">No outdoor running or biking. Alarm 6:00, out by 7:45. Tan Mon, Wed, Fri.</div>'
     +wk.map(function(p,i){ var tr=/^Day/.test(p[1]); var tan=!!wkTan[p[0]];
       var head='<div class="kv-row"><span class="k"><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' <span class="chip">tan</span>':'')+'</span></div>';
       if(!tr) return head;
       return '<details class="bud-more"><summary><strong>'+p[0]+'</strong> · '+esc(p[1])+(tan?' · tan':'')+' · timeline</summary>'
         +tl(tan).map(function(x){return '<div class="kv-row"><span class="k"><span class="mono">'+x[0]+'</span> · '+esc(x[1])+'</span><span class="v mono" style="white-space:nowrap">'+esc(x[2])+'</span></div>';}).join('')
-        +'</details>'; }).join('');
+        +'<div class="foot" style="margin:4px 0 0">'+(tan?'Out the door 7:40, 5 min before the hard out.':'Out the door 7:32, 13 min before the hard out.')+'</div></details>'; }).join('');
 
   // 4-day program (Ben Bergeron, "body of an athlete in 3 hours a week", Instagram Dec 2026): run it 6 weeks, add load as you get fitter
   var PROG_SRC='https://www.instagram.com/p/DhRGuXZn1zQ/';
