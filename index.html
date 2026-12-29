@@ -8081,25 +8081,32 @@ var WK_LS='lifeos_wk_state', WK_HO='lifeos_wk_hardout', WK_TIMER=null;
 var WK_PL='lifeos_wk_plan', WKP=null, WKP_QT=null, WKP_LOADED=0;
 function wkDefaultPlan(){
   var L=function(id,n,sets,reps,dur,min,tier,o){ var x={id:id,n:n,sets:sets||0,reps:reps||0,w:0,dur:dur,min:min,tier:tier}; for(var k in (o||{})) x[k]=o[k]; return x; };
-  var M=function(id,n,r,u){ return {id:id,n:n,r:r||0,u:u||'',w:0}; };
+  var M=function(id,n,r,u,w){ return {id:id,n:n,r:r||0,u:u||'',w:w||0}; };
   var A=function(id,mv){ return {id:id,n:'AMRAP 15',sets:0,reps:0,w:0,dur:15,min:9,tier:'acc',circ:{k:'AMRAP',mv:mv}}; };
   var C=function(){ return L('wk_cardio','Cardio first: treadmill walk/bike, easy',0,0,10,5,'cardio'); };
   return {v:1,at:0,rest:3,saved:[],days:[
     {name:'Day 1',title:'Total body: squat + jump',wd:1,items:[C(),L('a1','Smith squat (or leg press / goblet)',5,5,10,6,'core',{ss:1}),L('a2','Box jumps',5,3,6,3,'core',{ss:1}),A('a3',[M('a3','Assisted pull-ups',6),M('a4','DB bench',9),M('a5','DB Romanian deadlifts',12)]),L('a6','Easy treadmill 1 mile',0,0,10,6,'cardio')]},
-    {name:'Day 2',title:'Total body: run, press + power',wd:2,items:[C(),L('b6','Easy treadmill 1 mile',0,0,10,6,'cardio'),L('b1','Barbell bench press',4,5,10,6,'core',{ss:1}),L('b2','Explosive push-ups',4,3,6,3,'core',{ss:1}),A('b3',[M('b3','Assisted dips',6),M('b4','Seated row',9),M('b5','DB walking lunges',12)])]},
+    {name:'Day 2',title:'Total body: run, press + power',wd:2,items:[C(),L('b6','Easy treadmill 1 mile',0,0,10,6,'cardio'),L('b1','Barbell bench press',4,5,10,6,'core',{ss:1}),L('b2','Explosive push-ups',4,3,6,3,'core',{ss:1}),A('b3',[M('b3','Dips',6),M('b4','Seated row',9,'',60),M('b5','DB walking lunges',12,'',60)])]},
     {name:'Day 3',title:'Total body: hinge + jump',wd:4,items:[C(),L('c1','Smith Romanian deadlift',5,5,10,6,'core',{ss:1}),L('c2','Broad jumps',5,3,6,3,'core',{ss:1}),A('c3',[M('c3','Single-arm DB rows',6,'/side'),M('c4','Push-ups',9),M('c5','Swings',12)]),L('c6','Easy treadmill 1 mile',0,0,10,6,'cardio')]},
     {name:'Day 4',title:'Engine, core + mobility',wd:5,items:[C(),L('d1','VO2 max: 4 × 4 min hard, 3 min easy',4,0,25,15,'core'),{id:'d2',n:'EMOM 10',sets:0,reps:0,w:0,dur:10,min:5,tier:'acc',circ:{k:'EMOM',mv:[M('d2','Resisted crunches',12),M('d2b','Banded wood chops (right)',10),M('d2c','Banded wood chops (left)',10),M('d2d','Hip extensions',12),M('d2e','Rest')]}},L('d4','Mobility flow',0,0,5,3,'acc')]}
   ]};
 }
 function wkPlanGet(){ if(WKP) return WKP; var p=null; try{ p=JSON.parse(localStorage.getItem(WK_PL)||'null'); }catch(e){}
-  WKP=(p&&Array.isArray(p.days)&&p.days.length)?p:wkDefaultPlan(); WKP.saved=WKP.saved||[]; if(WKP.rest==null) WKP.rest=3; return WKP; }
+  WKP=(p&&Array.isArray(p.days)&&p.days.length)?p:wkDefaultPlan(); WKP.saved=WKP.saved||[]; if(WKP.rest==null) WKP.rest=3; wkPlanFix(WKP); return WKP; }
+function wkPlanFix(p){   // Dec 29 2026, Brad: straight Dips (not assisted); rows and DB walking lunges default to 60 lb total. One time, so his later edits stay
+  if(!p||p.fix1229) return false; var ch=false; p.fix1229=1;
+  p.days.concat(p.saved||[]).forEach(function(D){ (D.items||[]).forEach(function(x){
+    if(!x.circ&&/assisted dip/i.test(x.n)){ x.n='Dips'; ch=true; }
+    if(x.circ) x.circ.mv.forEach(function(m){ if(/assisted dip/i.test(m.n)){ m.n='Dips'; ch=true; } if((m.id==='b4'||m.id==='b5')&&!(+m.w)){ m.w=60; ch=true; } }); }); });
+  if(p.ed) setTimeout(wkPlanSave,0);   // only an edited plan is saved back; the untouched default must never overwrite the synced copy
+  return ch; }
 function wkPlanSave(){ var p=wkPlanGet(); p.at=Date.now(); p.ed=1; try{ localStorage.setItem(WK_PL,JSON.stringify(p)); }catch(e){}
   if(WKP_QT) clearTimeout(WKP_QT); WKP_QT=setTimeout(wkPlanPush,1200); }
 function wkPlanPush(){ var p=wkPlanGet(); if(!p.ed||typeof foodCall!=='function') return;
   foodCall({action:'wkplansave',plan:p}).then(function(r){ if(r.plan&&+r.plan.at>+p.at){ WKP=r.plan; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); } }).catch(function(){ setTimeout(wkPlanPush,30000); }); }
 function wkPlanLoad(){ if(Date.now()-WKP_LOADED<5*60000||typeof foodCall!=='function') return; WKP_LOADED=Date.now();
   foodCall({action:'wkplan'}).then(function(r){ var c=r.plan, p=wkPlanGet();
-    if(c&&Array.isArray(c.days)&&c.days.length&&+c.at>+(p.at||0)){ WKP=c; WKP.saved=WKP.saved||[]; try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); if(typeof renderHealth==='function'&&CURRENT==='health') try{ render(CURRENT); }catch(e){} }
+    if(c&&Array.isArray(c.days)&&c.days.length&&+c.at>+(p.at||0)){ WKP=c; WKP.saved=WKP.saved||[]; wkPlanFix(WKP); try{ localStorage.setItem(WK_PL,JSON.stringify(WKP)); }catch(e){} wkRefresh(true); if(typeof renderHealth==='function'&&CURRENT==='health') try{ render(CURRENT); }catch(e){} }
     else if(p.ed&&(!c||+p.at>+c.at)) wkPlanPush(); }).catch(function(){ WKP_LOADED=0; }); }
 function wkPlanDayFor(wd){ var D=wkPlanGet().days; for(var i=0;i<D.length;i++) if(+D[i].wd===wd) return i; return undefined; }
 function wkPick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} return s&&s.date===ymd()?(s.pick||''):''; }
@@ -8186,7 +8193,8 @@ function wkItems(){
 }
 function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){}
   if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; s.sdone=s.sdone||{}; s.swap=s.swap||{}; s.cm=s.cm||{}; s.rounds=s.rounds||{}; s.cgo=s.cgo||{};
-  if(s.date==='2026-12-29'&&!s.seed1229){ s.seed1229=1; s.swap.b4='Dumbbell bent over rows'; if(s.cm.b3) s.cm.b3.forEach(function(m){ if(m.id==='b4') m.n='Dumbbell bent over rows'; }); }   // one-day swap Brad asked for (Dec 29 only); undo with the swap button
+  if(s.date==='2026-12-29'&&!s.seed1229){ s.seed1229=1; s.swap.b4='Dumbbell bent over rows'; if(s.cm.b3) s.cm.b3.forEach(function(m){ if(m.id==='b4') m.n='Dumbbell bent over rows'; }); }
+  if(s.date==='2026-12-29'&&!s.seed1229b){ s.seed1229b=1; if(s.swap.b3&&/assisted dip/i.test(s.swap.b3)) delete s.swap.b3; if(s.cm.b3) s.cm.b3.forEach(function(m){ if(/assisted dip/i.test(m.n)) m.n='Dips'; if((m.id==='b4'||m.id==='b5')&&!(+m.w)) m.w=60; }); }   // Dec 29: straight dips, 60 lb total on rows and lunges   // one-day swap Brad asked for (Dec 29 only); undo with the swap button
   return s; }
 function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:'',swap:{},cm:{},rounds:{},cgo:{}}; }
 function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} if(typeof wlQueue==='function') wlQueue(); }
@@ -8328,7 +8336,7 @@ function wkSetDel(id,k){ var s=wkState(), x=wkFind(id); if(!x) return; var a=s.s
 function wkDurEdit(id,d){ var s=wkState(), x=wkFind(id); if(!x) return; s.dur[x.circ?id+'_cap':id]=Math.max(1,Math.round(x.dur)+d); wkSave(s); wkRefresh(true); }
 /* ---- circuits (AMRAP / EMOM, Dec 28 2026): the whole block is ONE item with one time cap, one Start/Done and a round counter; movements inside stay editable ---- */
 function wcBuild(x,s){
-  var mv=s.cm[x.id]||x.circ.mv.map(function(m){ return {id:m.id,n:s.swap[m.id]?wlCore(s.swap[m.id])||m.n:m.n,on:m.n,r:m.r,u:m.u,w:m.w||0}; });
+  var mv=s.cm[x.id]||x.circ.mv.map(function(m){ return {id:m.id,n:s.swap[m.id]?wlCore(s.swap[m.id])||m.n:m.n,on:m.n,r:(s.date==='2026-12-29'&&m.id==='b4')?12:m.r,u:m.u,w:m.w||0}; });
   x.mv=mv; x.sa=[]; var ck=x.id+'_cap'; if(s.dur[ck]){ x.dur=s.dur[ck]; x.min=Math.min(x.min,x.dur); }
   x.n=x.circ.k+' '+Math.round(x.dur)+': '+mv.map(function(m,i){ return x.circ.k==='EMOM'?'min '+(i+1)+' '+m.n:(m.r?m.r+' ':'')+(/^[A-Z][a-z]/.test(m.n)?m.n.charAt(0).toLowerCase()+m.n.slice(1):m.n)+(m.u||'')+(m.w?' @ '+m.w+' lb':''); }).join(', ');
 }
@@ -8353,6 +8361,8 @@ function wcDone(id){ wkCheck(id,true); var s=wkState(); toast((s.rounds[id]||0)+
 function wcTick(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'null'); }catch(e){} if(!s||!s.cgo) return;
   Object.keys(s.cgo).forEach(function(id){ var g=s.cgo[id], end=g.t+g.cap*60000; if(Date.now()>=end&&Date.now()-end<5000&&WL_BEEPED!==end&&!(s.checks||{})[id]){ WL_BEEPED=end; wlBeep(); toast('Time! '+((s.rounds||{})[id]||0)+' rounds. Tap Done.'); } }); }
 function wcEdit(id,fn){ var s=wkState(), x=wkFind(id); if(!x||!x.mv) return; var mv=x.mv.map(function(m){ return {id:m.id,n:m.n,on:m.on,r:m.r,u:m.u,w:m.w}; }); fn(mv,x); s.cm[id]=mv; wkSave(s); wkRefresh(true); }
+window.wcRep=function(id,k,d){ wcEdit(id,function(mv){ if(mv[k]) mv[k].r=Math.max(0,(+mv[k].r||0)+d); }); };
+window.wcRepSet=function(id,k,v){ v=Math.round(parseFloat(String(v).replace(',','.'))); if(!isFinite(v)||v<0) return wkRefresh(true); wcEdit(id,function(mv){ if(mv[k]) mv[k].r=v; }); };
 function wcStep(id,k,f,d){ wcEdit(id,function(mv){ mv[k][f]=Math.max(0,(+mv[k][f]||0)+d); }); }
 function wcDel(id,k){ wcEdit(id,function(mv){ if(mv.length>1) mv.splice(k,1); }); }
 function wcAdd(id){ var e=document.getElementById('wcAddIn'), n=e?String(e.value).trim():''; if(!n) return toast('Type a movement'); var mr=n.match(/^(\d+)\s+(.+)$/);
@@ -8407,8 +8417,8 @@ function wkAddSave(){ var g=function(i){return (document.getElementById(i)||{}).
 var WL_META={   // m = muscles, inc = lb added after a session where every set hit its reps, rest = seconds, pair = two dumbbells, assist = machine assist (less is harder), bw = bodyweight share
   a1:{m:['Quads','Glutes','Hamstrings','Core'],inc:10,rest:120}, a2:{m:['Quads','Glutes','Calves'],bw:.5,rest:60}, a3:{m:['Lats','Biceps','Upper back'],assist:1,rest:0},
   a4:{m:['Chest','Triceps','Shoulders'],inc:5,pair:1,rest:0}, a5:{m:['Hamstrings','Glutes','Lower back'],inc:5,pair:1,rest:0},
-  b1:{m:['Chest','Triceps','Shoulders'],inc:5,rest:120}, b2:{m:['Chest','Shoulders','Core'],bw:.3,rest:60}, b3:{m:['Triceps','Chest','Shoulders'],assist:1,rest:0},
-  b4:{m:['Lats','Upper back','Biceps'],inc:5,rest:0}, b5:{m:['Quads','Glutes','Hamstrings'],inc:5,pair:1,bw:.6,rest:0},
+  b1:{m:['Chest','Triceps','Shoulders'],inc:5,rest:120}, b2:{m:['Chest','Shoulders','Core'],bw:.3,rest:60}, b3:{m:['Triceps','Chest','Shoulders'],bw:.9,rest:0},
+  b4:{m:['Lats','Upper back','Biceps'],inc:5,rest:0}, b5:{m:['Quads','Glutes','Hamstrings'],inc:5,bw:.6,rest:0},
   c1:{m:['Hamstrings','Glutes','Lower back'],inc:10,rest:120}, c2:{m:['Quads','Glutes','Calves'],bw:.5,rest:60}, c3:{m:['Lats','Upper back','Biceps'],inc:5,rest:0},
   c4:{m:['Chest','Triceps','Shoulders','Core'],bw:.65,rest:0}, c5:{m:['Glutes','Hamstrings','Lower back','Core'],inc:5,rest:0},
   d2:{m:['Core'],bw:.3,rest:0}
@@ -8600,7 +8610,7 @@ function renderHealth(){
       ['0–10 min','Easy treadmill run','1 mile',''],
       ['10–30 min · 4 supersets','Barbell bench press','4 × 5',''],
       ['','Explosive push-ups (hands on a bench if they get slow)','4 × 3',''],
-      ['30–45 min · AMRAP 15','Assisted dip machine or bench dips','6',''],
+      ['30–45 min · AMRAP 15','Dips','6',''],
       ['','Seated cable row or machine row','9',''],
       ['','DB walking lunges','12','']]],
     ['Day 3','Total body: hinge + jump',[
@@ -10257,9 +10267,9 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
 <script src="fin-drill.js?v=1"></script>
 <script src="strength.js?v=3"></script>
 <script src="wk-move.js?v=2"></script>
-<script src="wk-tiers.js?v=5"></script>
+<script src="wk-tiers.js?v=6"></script>
 <script src="wk-voice.js?v=3"></script>
 <script src="wk-burn.js?v=2"></script>
-<script src="wk-plan.js?v=2"></script>
+<script src="wk-plan.js?v=3"></script>
 </body>
 </html>
