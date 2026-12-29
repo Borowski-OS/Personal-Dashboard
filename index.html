@@ -8195,6 +8195,9 @@ function wkState(){ var s=null; try{ s=JSON.parse(localStorage.getItem(WK_LS)||'
   if(!s||s.date!==ymd()) s=wkFresh(); s.custom=s.custom||[]; s.order=s.order||[]; s.del=s.del||{}; s.sd=s.sd||{}; s.dur=s.dur||{}; s.open=s.open||''; s.sdone=s.sdone||{}; s.swap=s.swap||{}; s.cm=s.cm||{}; s.rounds=s.rounds||{}; s.cgo=s.cgo||{};
   if(s.date==='2026-12-29'&&!s.seed1229){ s.seed1229=1; s.swap.b4='Dumbbell bent over rows'; if(s.cm.b3) s.cm.b3.forEach(function(m){ if(m.id==='b4') m.n='Dumbbell bent over rows'; }); }
   if(s.date==='2026-12-29'&&!s.seed1229b){ s.seed1229b=1; if(s.swap.b3&&/assisted dip/i.test(s.swap.b3)) delete s.swap.b3; if(s.cm.b3) s.cm.b3.forEach(function(m){ if(/assisted dip/i.test(m.n)) m.n='Dips'; if((m.id==='b4'||m.id==='b5')&&!(+m.w)) m.w=60; }); }   // Dec 29: straight dips, 60 lb total on rows and lunges   // one-day swap Brad asked for (Dec 29 only); undo with the swap button
+
+  if(s.date==='2026-12-29'&&!s.seed1229c){ s.seed1229c=1; if(s.swap.b3) delete s.swap.b3;   // Dec 29: dips are plain bodyweight (the 65 lb was the old assist weight left in the saved state); rows 12 reps every round
+    if(s.cm.b3) s.cm.b3.forEach(function(m){ if(m.id==='b3'||/dip/i.test(m.n)){ m.n='Dips'; m.w=0; } if(m.id==='b4'){ m.r=12; m.w=60; } }); }
   return s; }
 function wkFresh(){ return {date:ymd(),start:0,stop:0,checks:{},added:0,custom:[],order:[],del:{},sd:{},dur:{},open:'',swap:{},cm:{},rounds:{},cgo:{}}; }
 function wkSave(s){ try{ localStorage.setItem(WK_LS,JSON.stringify(s)); }catch(e){} if(typeof wlQueue==='function') wlQueue(); }
