@@ -2891,12 +2891,12 @@ function pageActs(tab){
     return '<button class="ebtn" onclick="mailLoad(true)" aria-label="Check for new mail">Refresh</button><button class="ebtn pri" onclick="mailCompose()">New email</button>';
   return '';
 }
-/* scroll to the Find care card (in "More on Health" — opened first — unless sick mode puts it up front) and put the cursor in its search box */
 /* Dental card → Find care with Dental open and the PPO 20 dentist search focused (pick one with "Set as my dentist") */
 var UHC_DENTAL_DIR='https://findcare.guest.uhc.com/guest-plan-selection/browse?deeplink=eyJsYW5ndWFnZSI6ImVuLVVTIiwiY292ZXJhZ2VUeXBlIjoiRCJ9';
 function jumpDentist(){ var c=$('sec-care'); if(!c) return; moreReveal(c); if(typeof careGo==='function') careGo('dental');
   c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'});
   setTimeout(function(){ var q=$('fcdQ'); if(q){ try{ q.focus({preventScroll:true}); }catch(e){} } }, 450); }
+/* scroll to the Find care card (in "More on Health" — opened first — unless sick mode puts it up front) and put the cursor in its search box */
 function jumpCare(){ var c=$('sec-care'); if(!c) return; moreReveal(c); c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'});
   var q=$('fcQ'); if(q) setTimeout(function(){ try{ q.focus({preventScroll:true}); }catch(e){} }, 450); }
 function render(tab){
@@ -9572,7 +9572,7 @@ if('serviceWorker' in navigator){
 <script>
 /* Picking a dentist in Find care also updates the Dentist line on the Insurance card right away */
 if(typeof careSetDentist==='function'){ var _careSetDentist=careSetDentist; careSetDentist=function(i){ var cur=(typeof CARE_D!=='undefined'&&CARE_D.cur||[]).slice(); _careSetDentist(i); if(typeof CARE_D!=='undefined'&&!CARE_D.cur) CARE_D.cur=cur;
-  var r=(typeof CARE_D!=='undefined'&&CARE_D.cur||[])[i], d=''; try{ d=kv('Health').dentist||''; }catch(e){} if(!d&&r) d=r[0]+' — '+r[1]; var row=document.getElementById('covDentist'); if(row&&d) row.querySelector('.v').innerHTML=esc(d)+' <button class="ebtn" style="padding:2px 8px;font-size:12px" onclick="jumpDentist()">Change</button>'; }; }
+  var r=(typeof CARE_D!=='undefined'&&CARE_D.cur||[])[i], d=''; try{ d=kv('Health').dentist||''; }catch(e){} if(!d&&r) d=r[0]+' — '+r[1]; var row=document.getElementById('covDentist'); if(row&&d) row.querySelector('.v').innerHTML=esc(d)+(ROLE!=='chelsea'?' <button class="ebtn" style="padding:2px 8px;font-size:12px" onclick="jumpDentist()">Change</button>':''); }; }
 /* ============================================================
    Open conversations: Atlas builds the list (email + texts) and caches it; this page reads it
    ============================================================ */
