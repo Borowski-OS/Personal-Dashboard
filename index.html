@@ -10140,7 +10140,7 @@ function finAccts(){
   var h='<div class="fh-tiles"><div><small>Net worth</small><b>'+fm(a.total_balance)+'</b></div><div><small>Assets</small><b>'+fm(a.total_asset_balance)+'</b></div><div><small>Debts</small><b>'+fm(a.total_liabilities_balance)+'</b></div></div>';
   h+=cryCard();
   Object.keys(by).sort().forEach(function(t){ var tot=by[t].reduce(function(s,x){ return s+x.balance; },0);
-    h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl">'+fm(x.balance,1)+'</span></div>'; }).join(''); });
+    h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(x.owner?' · '+esc(x.owner):'')+(x.is_new?' · new':'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl">'+fm(x.balance,1)+'</span></div>'; }).join(''); });
   return h;
 }
 function finNw(){
@@ -10158,7 +10158,7 @@ function finInv(){
   var h='<div class="fh-tiles"><div><small>Invested</small><b>'+fm(tv)+'</b></div><div><small>Gain / loss shown</small><b class="'+fCls(ch)+'">'+fmS(ch)+'</b></div><div><small>Holdings</small><b>'+hs.length+'</b></div></div>';
   h+=cryCard();
   if(al.length) h+='<div class="fh-gh"><b>Allocation</b></div>'+al.map(function(a){ return '<div class="fh-brow"><span class="fh-bn">'+esc(a.type_display||a.type)+'</span>'+finBar(parseFloat(a.allocation_percent)/100)+'<span class="fh-bv">'+parseFloat(a.allocation_percent).toFixed(1)+'%</span><span class="fh-bl">'+fm(parseFloat(a.total_value))+'</span></div>'; }).join('');
-  h+='<div class="fh-gh"><b>Holdings</b></div>'+hs.map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.ticker)+'<small> '+esc((x.account_holdings||[]).map(function(a){ return a.account_name; }).join(', '))+' · '+(+x.quantity).toLocaleString('en-US',{maximumFractionDigits:4})+' @ '+fm(x.price,2)+'</small></span><span class="fh-bv '+fCls(x.variation_percent)+'">'+(x.variation_percent>0?'+':'')+(x.variation_percent||0)+'%</span><span class="fh-bl">'+fm(x.value)+'</span></div>'; }).join('');
+  h+='<div class="fh-gh"><b>Holdings</b></div>'+hs.map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.ticker)+'<small> '+esc((x.account_holdings||[]).map(function(a){ return a.account_name; }).join(', '))+(x.owner?' · '+esc(x.owner):'')+' · '+(+x.quantity).toLocaleString('en-US',{maximumFractionDigits:4})+' @ '+fm(x.price,2)+'</small></span><span class="fh-bv '+fCls(x.variation_percent)+'">'+(x.variation_percent>0?'+':'')+(x.variation_percent||0)+'%</span><span class="fh-bl">'+fm(x.value)+'</span></div>'; }).join('');
   return h;
 }
 function finGoals(){
