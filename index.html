@@ -2391,11 +2391,24 @@
   #finBody .mb-vf .g, #finBody .mb-vf .g b { color:var(--mb-g); } #finBody .mb-vf .r, #finBody .mb-vf .r b { color:var(--mb-r); } #finBody .mb-vf span b { font-weight:600; }
   #finBody .mb-foot { padding:10px 14px; border-top:1px solid var(--mb-line); font-size:12.5px; color:var(--mb-mut); }
   #finBody .mb-note { font-size:12px; color:var(--mb-dim); padding:8px 4px 0; }
+  #finBody .mb-in { cursor:text; } #finBody .mb-in:hover { border-color:rgba(255,255,255,.25); } #finBody .mb-in:focus { outline:none; border-color:var(--mb-o,#ff692d); box-shadow:0 0 0 3px rgba(255,105,45,.18); background:rgba(255,255,255,.05); }
+  #finBody .mb-hd { flex:0 0 auto; margin-left:auto; width:26px; height:26px; border:0; border-radius:50%; background:none; color:var(--mb-dim,#6b7280); font-size:17px; line-height:1; cursor:pointer; opacity:0; font-family:inherit; }
+  #finBody .mb-row:hover .mb-hd, #finBody .mb-hd:focus-visible { opacity:1; } #finBody .mb-hd:hover { color:var(--mb-r,#f0655a); background:rgba(255,255,255,.05); }
+  @media (hover:none) { #finBody .mb-hd { opacity:.55; } }
+  #finBody .mb-add { display:block; width:100%; margin:0 0 12px; padding:11px 16px; text-align:left; background:none; border:1px dashed var(--mb-line,rgba(255,255,255,.12)); border-radius:10px; color:var(--mb-mut,#98a0ad); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  #finBody .mb-add:hover { color:var(--mb-o,#ff692d); border-color:var(--mb-o,#ff692d); }
+  #finBody .mb-addf { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; }
+  #finBody .mb-addf .mb-bx { width:auto; text-align:left; padding:7px 10px; } #finBody .mb-addf .mb-an { flex:1 1 160px; } #finBody .mb-addf #mbAddAmt { width:110px; flex:0 0 110px; } #finBody .mb-addf select.mb-bx { flex:0 1 180px; background:var(--mb-card,#141820); }
+  #finBody .mb-ab, #finBody .mb-ax { border:0; border-radius:8px; padding:8px 14px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; } #finBody .mb-ab { background:var(--mb-o,#ff692d); color:#fff; } #finBody .mb-ax { background:none; color:var(--mb-mut,#98a0ad); }
+  #finBody .mb-hid { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 2px 12px; font-size:12.5px; color:var(--mb-dim,#6b7280); }
+  #finBody .mb-hid button { background:rgba(255,255,255,.05); border:1px solid var(--mb-line,rgba(255,255,255,.1)); color:var(--mb-mut,#98a0ad); border-radius:999px; padding:3px 10px; font:inherit; font-size:12.5px; cursor:pointer; } #finBody .mb-hid button:hover { color:var(--mb-tx,#eef0f4); }
   @media (max-width:1100px) { #finBody .mb-grid { grid-template-columns:1fr; } #finBody .mb-side { position:static; order:-1; } }
   @media (max-width:700px) {
     #finBody .mb { --mb-cols:minmax(0,1fr) auto; }
     #finBody .mb-sb .mb-cb, #finBody .mb-sb .mb-ca, #finBody .mb-gh .mb-cb, #finBody .mb-gh .mb-ca, #finBody .mb-row .mb-cb, #finBody .mb-row .mb-ca { display:none; }
     #finBody .mb-sb .mb-cr { display:block; }
+    #finBody .mb-row { grid-template-columns:minmax(0,1fr) auto auto; } #finBody .mb-row .mb-cb { display:block; padding-right:8px; } #finBody .mb-row .mb-bx { width:76px; min-width:0; font-size:16px; padding:5px 7px; }
+    #finBody .mb-addf #mbAddAmt { flex:1 1 100px; } #finBody .mb-addf .mb-bx { font-size:16px; }
     #finBody .mb-gh, #finBody .mb-row, #finBody .mb-sb { padding:0 12px; }
     #finBody .mb-row { min-height:56px; } #finBody .mb-row .mb-n { border-right:0; padding:8px 0; }
     #finBody .mb-sub { display:block; } #finBody .mb-pl { left:0; }
@@ -10076,14 +10089,64 @@ function finDash(){
   h+='<div class="fh-chips2">'+FIN_TABS2.map(function(t){ return '<button class="fh-tab" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
   return h;
 }
-function finBudSet(el){ var cat=el.dataset.cat, m=FIN.month, v=parseFloat(String(el.value).replace(/[$,\s]/g,''));
+/* Budget editing (Dec 31, Brad: "make it so that I can change the budget. For each thing very easily."). Tap an amount, type, Enter or tap away:
+   saves on Atlas (budget-set, this month onward) AND the BudgetCategories sheet tab, repaints with new totals, and shows a toast with Undo.
+   "+ Add category" and the row's hide button (×) use budget-add / budget-hide; hidden ones are listed under the plan to bring back. */
+function finBudRecalc(){ var b=FIN.d.budget||{}, dm={}; (b.data||[]).forEach(function(x){ if(x.is_group_budget) return; if(x.category_type==='income') x.difference=(x.actual_amount||0)-(x.budget_amount||0); else x.difference=(x.budget_amount||0)-(x.actual_amount||0);
+    var o=dm[x.month]=dm[x.month]||{i:0,e:0}; if(x.category_type==='income') o.i+=x.budget_amount||0; else if(x.category_type==='expense') o.e+=x.budget_amount||0; });
+  (b.totals_by_month||[]).forEach(function(t){ var o=dm[t.month]||{i:0,e:0}; t.budgeted_income=Math.round(o.i*100)/100; t.budgeted_expenses=Math.round(o.e*100)/100; }); }
+function finBudLocal(cat,from,v){ ((FIN.d.budget||{}).data||[]).forEach(function(x){ if(x.category===cat&&x.month>=from&&!x.is_group_budget) x.budget_amount=v; }); finBudRecalc(); }
+function finBudSheet(cat,type,val,hide){   // mirror the monthly target in the Life OS sheet's BudgetCategories tab (source of Brad's budget targets)
+  if(ROLE==='chelsea'||typeof apiWrite!=='function') return Promise.resolve({ok:false});
+  var r=arr('BudgetCategories').filter(function(c){ return String(c.Category||'').toLowerCase()===String(cat).toLowerCase(); })[0], HN='Hidden on the Budget view';
+  var full=r?Object.assign({},r):{Category:cat,Type:type==='income'?'Income':'Spending',MonthlyBudget:'',MonthlyActual:'',Notes:''}; delete full.__row;
+  if(hide===true){ full.Notes=HN; } else { if(full.Notes===HN) full.Notes=''; if(val!=null) full.MonthlyBudget=val; }
+  if(r){ Object.keys(full).forEach(function(k){ r[k]=full[k]; }); }
+  var q={action:'upsert',tab:'BudgetCategories',row:JSON.stringify(full)}; if(r&&r.__row) q.rownum=r.__row;
+  return apiWrite(q).then(function(res){ if(res&&res.ok&&!r) jsonp(API_URL+'?pw='+sessionStorage.getItem(SS_PW)).then(function(d){ if(d&&d.ok) DATA=dropPrivate(d.data); }).catch(function(){}); return res||{ok:false}; }).catch(function(){ return {ok:false}; });
+}
+function finBudToast(msg,undo){ var o=$('mbToast'); if(o) o.remove(); var t=document.createElement('div'); t.id='mbToast'; t.setAttribute('role','status');
+  t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:9600;display:flex;align-items:center;gap:14px;background:#1f2630;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw;border:1px solid rgba(255,255,255,.08)';
+  t.innerHTML='<span><span style="color:#3fbf7f;font-weight:700">✓</span> '+esc(msg)+'</span>'+(undo?'<button type="button" style="background:none;border:0;color:#ff8a4c;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px">Undo</button>':'');
+  if(undo) t.querySelector('button').onclick=function(){ t.remove(); undo(); };
+  document.body.appendChild(t); clearTimeout(finBudToast.t); finBudToast.t=setTimeout(function(){ t.remove(); },7000); }
+function finBudSet(el){ var cat=el.dataset.cat, type=el.dataset.type, m=FIN.month, old=parseFloat(el.dataset.old)||0, v=parseFloat(String(el.value).replace(/[$,\s]/g,''));
+  if(String(el.value).trim()==='') v=0;
   if(!isFinite(v)||v<0){ el.value=el.dataset.old; return finSay('Type a dollar amount.'); }
-  if(v===parseFloat(el.dataset.old)) return;
-  el.disabled=true; finPost({action:'budget-set',category:cat,month:m,amount:v}).then(function(r){
-    if(r&&r.ok){ var b=FIN.d.budget||{}, from=m, dm={}; (b.data||[]).forEach(function(x){ if(x.category===cat&&x.month>=from&&!x.is_group_budget){ x.budget_amount=v; x.difference=(x.category_type==='income'?(x.actual_amount||0)-v:v-(x.actual_amount||0)); } });
-      (b.data||[]).forEach(function(x){ if(x.is_group_budget) return; var o=dm[x.month]=dm[x.month]||{i:0,e:0}; if(x.category_type==='income') o.i+=x.budget_amount||0; else if(x.category_type==='expense') o.e+=x.budget_amount||0; });
-      (b.totals_by_month||[]).forEach(function(t){ var o=dm[t.month]; if(o&&t.month>=from){ t.budgeted_income=o.i; t.budgeted_expenses=o.e; } });
-      finSay(cat+' budget set to '+fm(v)+' from '+fMon(m)+' on.'); } else { el.disabled=false; el.value=el.dataset.old; finSay('Not saved: '+((r&&r.error)||'try again')); } }); }
+  v=Math.round(v*100)/100; if(v===old) return;
+  var snap=((FIN.d.budget||{}).data||[]).filter(function(x){ return x.category===cat&&x.month>=m&&!x.is_group_budget; }).map(function(x){ return [x,x.budget_amount]; });
+  finBudLocal(cat,m,v); finPaint();
+  var cm=new Date().toISOString().slice(0,7)+'-01', sheet=m>=cm;
+  finPost({action:'budget-set',category:cat,month:m,amount:v}).then(function(r){
+    if(!(r&&r.ok)){ snap.forEach(function(s){ s[0].budget_amount=s[1]; }); finBudRecalc(); finPaint(); toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
+    if(sheet) finBudSheet(cat,type,v);
+    finBudToast(cat+' set to '+fm(v)+(m<cm?' for '+fMon(m):''),function(){
+      snap.forEach(function(s){ s[0].budget_amount=s[1]; }); finBudRecalc(); finPaint();
+      finPost({action:'budget-set',category:cat,month:m,restore:true,prev:r.prev===undefined?null:r.prev,amount:0}).then(function(u){ if(u&&u.ok){ if(sheet) finBudSheet(cat,type,old); toast('Put back to '+fm(old),2500); } else toast('Undo didn’t save: '+((u&&u.error)||'try again'),4500); }); });
+  }); }
+function finBudHide(cat,type,hidden){ var b=FIN.d.budget||{}, rows=(b.data||[]).filter(function(x){ return x.category===cat; });
+  if(hidden){ FIN.mbHid=(FIN.mbHid||{}); FIN.mbHid[cat]=rows; b.data=(b.data||[]).filter(function(x){ return x.category!==cat; }); b.hidden=(b.hidden||[]).concat([cat]); }
+  else { b.hidden=(b.hidden||[]).filter(function(x){ return x!==cat; }); if(FIN.mbHid&&FIN.mbHid[cat]) b.data=(b.data||[]).concat(FIN.mbHid[cat]); }
+  finBudRecalc(); finPaint();
+  finPost({action:'budget-hide',category:cat,type:type,hidden:hidden}).then(function(r){
+    if(!(r&&r.ok)){ toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
+    finBudSheet(cat,type,null,hidden);
+    if(hidden) finBudToast(cat+' hidden',function(){ finBudHide(cat,type,false); });
+    else { if(!(FIN.mbHid&&FIN.mbHid[cat])) setTimeout(function(){ FIN.loading=false; finLoad(); },6000); /* hidden in an earlier visit: fetch the rebuilt plan */ finBudToast(cat+' is back',null); }
+  }); }
+function finBudAddOpen(type){ FIN.mbAdd=type; finPaint(); setTimeout(function(){ var i=$('mbAddName'); if(i) i.focus(); },30); }
+function finBudAdd(){ var type=FIN.mbAdd||'expense', name=($('mbAddName').value||'').trim(), sel=$('mbAddGrp'), grp=sel?sel.value:'Income', ng=($('mbAddNew')||{}).value, v=parseFloat(String(($('mbAddAmt')||{}).value||'').replace(/[$,\s]/g,''))||0, m=FIN.month;
+  if(grp==='__new') grp=String(ng||'').trim()||'Other';
+  if(!name) return finSay('Give the category a name.');
+  var b=FIN.d.budget||{}; b.data=b.data||[];
+  if(b.data.some(function(x){ return x.category.toLowerCase()===name.toLowerCase()&&x.month===m; })) return finSay(name+' is already on your budget.');
+  var made=[]; (b.totals_by_month||[]).forEach(function(t){ if(t.month>=m){ var row={category:name,category_group:type==='income'?'Income':grp,category_type:type,month:t.month,budget_amount:v,variability:'flexible',is_group_budget:false,actual_amount:0,difference:v,added:true}; b.data.push(row); made.push(row); } });
+  FIN.mbAdd=''; finBudRecalc(); finPaint();
+  finPost({action:'budget-add',category:name,group:grp,type:type,month:m,amount:v}).then(function(r){
+    if(!(r&&r.ok)){ b.data=b.data.filter(function(x){ return made.indexOf(x)<0; }); finBudRecalc(); finPaint(); toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
+    finBudSheet(name,type,v);
+    finBudToast(name+' added'+(v?' at '+fm(v):''),function(){ finBudHide(name,type,true); });
+  }); }
 function finBudget(){
   /* Monarch-style Budget (Dec 31 2026, Brad: "Monarch's looks better and I'd like you to make it look exactly like Monarch's"). Matched against
      Monarch's own product screenshot (monarch.com/features/budgeting): month title top left, ← → Today top right; gray section bars (Income /
@@ -10102,10 +10165,10 @@ function finBudget(){
   var pill=function(v,inc){ return '<span class="mb-pill '+cls(v,inc)+'">'+amt(v,inc)+'</span>'; };
   var frac=function(a,p){ return p>0?Math.min(1,a/p):(a>0?1:0); };
   var bar=function(a,p,inc,c){ var over=!inc&&a>p+0.5; return '<span class="'+(c||'mb-bar')+'"><i class="'+(over?'r':'')+'" style="width:'+(frac(a,p)*100).toFixed(1)+'%"></i></span>'; };
-  var keep=function(r){ return Math.abs(r.budget_amount||0)>=0.5||Math.abs(r.actual_amount||0)>=0.5; };
+  var keep=function(r){ return r.added||Math.abs(r.budget_amount||0)>=0.5||Math.abs(r.actual_amount||0)>=0.5; };
   var line=function(r,inc){ var p=r.budget_amount||0, a=r.actual_amount||0, ic=icons[r.category];
-    return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b><small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span></span>'
-      +'<span class="mb-c mb-cb"><input class="mb-bx mb-in" inputmode="decimal" aria-label="Budget for '+esc(r.category)+'" value="'+(Math.round(p*100)/100)+'" data-cat="'+esc(r.category)+'" data-old="'+(Math.round(p*100)/100)+'" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur();if(event.key===\'Escape\'){this.value=this.dataset.old;this.blur();}" onchange="finBudSet(this)"></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
+    return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b><small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span><button type="button" class="mb-hd" title="Hide this category" aria-label="Hide '+esc(r.category)+'" onclick="finBudHide(\''+js(r.category)+'\',\''+(inc?'income':'expense')+'\',true)">×</button></span>'
+      +'<span class="mb-c mb-cb"><input class="mb-bx mb-in" inputmode="decimal" aria-label="Budget for '+esc(r.category)+'" value="'+(Math.round(p*100)/100)+'" data-cat="'+esc(r.category)+'" data-type="'+(inc?'income':'expense')+'" data-old="'+(Math.round(p*100)/100)+'" enterkeyhint="done" title="Tap to change this budget" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur();if(event.key===\'Escape\'){this.value=this.dataset.old;this.blur();}" onchange="finBudSet(this)"></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
   var sum=function(list){ var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; }); return [p,a]; };
   var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var s=sum(list), shut=!!X[name];
     list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); });
@@ -10117,11 +10180,17 @@ function finBudget(){
   var exp={}, inc=[], allExp=[]; rows.forEach(function(r){ if(r.category_type==='income') inc.push(r); else if(r.category_type==='expense'){ allExp.push(r); (exp[r.category_group]=exp[r.category_group]||[]).push(r); } });
   var gs=Object.keys(exp).sort(function(x,y){ var a=order.indexOf(x), c=order.indexOf(y); return (a<0?99:a)-(c<0?99:c)||(x<y?-1:1); });
   var ti=tot.actual_income||0, pi=tot.budgeted_income||0, te=tot.actual_expenses||0, pe=tot.budgeted_expenses||0, left=pi-pe-(tot.goal_contributions||0);
+  var addRow=function(type){ if(ROLE==='chelsea') return ''; if(FIN.mbAdd!==type) return '<button type="button" class="mb-add" onclick="finBudAddOpen(\''+type+'\')">+ Add '+(type==='income'?'income ':'')+'category</button>';
+    var go='onkeydown="if(event.key===\'Enter\')finBudAdd();if(event.key===\'Escape\'){FIN.mbAdd=\'\';finPaint();}"';
+    return '<div class="mb-card mb-addf"><input id="mbAddName" class="mb-bx mb-an" placeholder="Category name" maxlength="60" '+go+'>'
+      +(type==='income'?'':'<select id="mbAddGrp" class="mb-bx mb-ag" onchange="var n=document.getElementById(\'mbAddNew\');n.style.display=this.value===\'__new\'?\'\':\'none\'">'+gs.map(function(g){ return '<option>'+esc(g)+'</option>'; }).join('')+'<option value="__new">New group…</option></select><input id="mbAddNew" class="mb-bx mb-an" placeholder="Group name" style="display:none" maxlength="60" '+go+'>')
+      +'<input id="mbAddAmt" class="mb-bx" inputmode="decimal" placeholder="$ / month" '+go+'><button type="button" class="mb-ab" onclick="finBudAdd()">Add</button><button type="button" class="mb-ax" onclick="FIN.mbAdd=\'\';finPaint()">Cancel</button></div>'; };
+  var hiddenRow=(b.hidden&&b.hidden.length&&ROLE!=='chelsea')?'<div class="mb-hid">Hidden: '+b.hidden.map(function(c){ var t=((FIN.mbHid&&FIN.mbHid[c]&&FIN.mbHid[c][0])||{}).category_type||'expense'; return '<button type="button" title="Show it again" onclick="finBudHide(\''+js(c)+'\',\''+t+'\',false)">'+esc(c)+' ↺</button>'; }).join('')+'</div>':'';
   var h='<div class="mb"><div class="mb-top"><label class="mb-mt"><span>'+esc(mname(m))+'</span><span class="mb-mc">⌄</span><select aria-label="Pick a month" onchange="FIN.month=this.value;finPaint()">'+months.slice().reverse().map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+esc(mname(x))+'</option>'; }).join('')+'</select></label>'
     +'<span class="mb-tr"><button type="button" class="mb-ar" aria-label="Previous month" '+(mi<=0?'disabled':'')+' onclick="FIN.month=\''+(months[mi-1]||'')+'\';finPaint()">←</button><button type="button" class="mb-ar" aria-label="Next month" '+(mi>=months.length-1?'disabled':'')+' onclick="FIN.month=\''+(months[mi+1]||'')+'\';finPaint()">→</button>'
     +'<button type="button" class="mb-today" '+(m===cm||months.indexOf(cm)<0?'disabled':'')+' onclick="FIN.month=\''+cm+'\';finPaint()">Today</button></span></div><div class="mb-grid"><div class="mb-main">'
-    +secbar('inc','Income')+(X['§inc']?'':card('Income',inc,true,{kind:'type',key:'income',src:'budget'}))+total('Total Income',inc,true,{kind:'type',key:'income',src:'budget'})
-    +secbar('exp','Expenses')+(X['§exp']?'':gs.map(function(g){ return card(g,exp[g],false,{kind:'group',key:g,src:'budget'}); }).join(''))+total('Total Expenses',allExp,false,{kind:'type',key:'expense',src:'budget'})+'</div>';
+    +secbar('inc','Income')+(X['§inc']?'':card('Income',inc,true,{kind:'type',key:'income',src:'budget'})+addRow('income'))+total('Total Income',inc,true,{kind:'type',key:'income',src:'budget'})
+    +secbar('exp','Expenses')+(X['§exp']?'':gs.map(function(g){ return card(g,exp[g],false,{kind:'group',key:g,src:'budget'}); }).join('')+addRow('expense'))+total('Total Expenses',allExp,false,{kind:'type',key:'expense',src:'budget'})+hiddenRow+'</div>';
   var blk=function(lbl,a,p,inc,node,verb){ var r=p-a; return '<div class="mb-vr"'+dn(node)+'><div class="mb-vh"><span>'+lbl+'</span><small>'+fm(p)+' budget</small></div>'+bar(a,p,inc)+'<div class="mb-vf"><b>'+fm(a)+' '+verb+'</b><span class="'+(inc?(r<=0?'g':''):(r<0?'r':'g'))+'"><b>'+fm(Math.abs(r))+'</b> '+(inc?(r<=0?'over plan':'to go'):(r<0?'over':'remaining'))+'</span></div></div>'; };
   var vs={fixed:[0,0],flexible:[0,0],non_monthly:[0,0]}; rows.forEach(function(r){ var k=String(r.variability||'').replace(/[- ]/g,'_'); if(r.category_type==='expense'&&vs[k]){ vs[k][0]+=r.actual_amount||0; vs[k][1]+=r.budget_amount||0; } });
   var tab=function(k,l){ return '<button type="button" class="'+(T===k?'on':'')+'" aria-pressed="'+(T===k)+'" onclick="FIN.mbt=\''+k+'\';finPaint()">'+l+'</button>'; };
