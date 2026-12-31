@@ -5746,7 +5746,7 @@ function budgetPlanFullHtml(){
   var head='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span class="foot">'+(grandAct?'Avg spend / Planned':'Planned total')+'</span><span class="mono" style="font-size:18px;font-weight:700">'+(grandAct?money(grandAct)+' / ':'')+money(grand)+'/mo</span></div>';
   var note = anyActual
     ? '<p class="foot foot-dim foot-gap">Avg = your average monthly spend on that line (last 6 full months in Monarch). Red = running over budget. Averages refresh from your linked banks; your budget targets here are never changed.</p>'
-    : '<p class="foot foot-dim foot-gap">Showing your plan. Connect Monarch in the Atlas menu and each line gets an average-spend and trend vs budget.</p>';
+    : '<p class="foot foot-dim foot-gap">Showing your plan. Each line gets an average-spend and trend vs budget once your linked banks have a few months of history.</p>';
   var ov=budgetOverruns(), ovTot=ov.reduce(function(s,o){return s+o.over;},0);
   var alert=ov.length?'<div class="bud-alert"><b>'+ov.length+' lines over plan · +'+money(ovTot)+'/mo.</b> Biggest: '+ov.slice(0,4).map(function(o){return esc(o.cat)+' +'+money(o.over);}).join(' · ')+'</div>':'';
   var bnote=String(kv('Config').budget_note||''); if(bnote) alert+='<div class="foot" style="margin:-4px 0 12px;color:var(--text-dim)">'+esc(bnote)+'</div>';
@@ -7948,9 +7948,9 @@ async function syncInboxNow(btn){ if(!btn||btn.disabled) return; btn.disabled=tr
     (j.files||[]).forEach(function(f){ var what=f.kind==='Balances'?'Balances':'Transactions';
       if(f.skipped){ lines.push(what+': '+f.skipped); if(/^failed/.test(f.skipped)) failed=true; }
       else { changed+=f.updated; lines.push(what+': '+f.rows.toLocaleString()+' rows read, '+f.updated+' updated. '+(f.detail||[]).join('. ')); } });
-    if(!(j.files||[]).length) lines.push(j.message||j.error||'No Monarch exports found.');
+    if(!(j.files||[]).length) { if(j.error) lines.push(j.error); }
     if(!j.ok&&!(j.files||[]).length) failed=true;
-  }catch(e){ failed=true; lines.push('Monarch: couldn’t reach Atlas'+(e&&e.name==='AbortError'?' (timed out)':'')); }
+  }catch(e){ failed=true; lines.push('Couldn’t reach Atlas'+(e&&e.name==='AbortError'?' (timed out)':'')); }
   try{ var res=await apiWrite({action:'syncinbox'});
     if(res&&res.ok){ var n=(res.imported||[]).length; changed+=n; if(n) lines.push('Drive inbox: imported '+(res.imported||[]).map(function(x){return typeof x==='string'?x:(x.name||'');}).filter(Boolean).join(', ')); }
   }catch(e){}
@@ -9844,7 +9844,7 @@ function finRetry(){ if(finRetry.ran) return; finRetry.ran=1; var st=finStore(),
     done=done.filter(Boolean); if(done.length) finKeep(done,{},true); }); }
 function finBody(){
   var h='', d=FIN.d||{};
-  h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+(ROLE==='chelsea'?'':'<button class="fh-tab fh-guide" onclick="finGuideOpen()">Switch off Monarch</button>')+'</div></div>';
+  h+='<div class="fh-nav"><div class="fh-tabs">'+FIN_TABS.map(function(t){ return '<button class="fh-tab'+(FIN.tab===t[0]?' on':'')+'" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+''+'</div></div>';
   h+='<div class="fh-top"><span class="foot foot-dim">'+(FIN.d?'Updated '+fAgo(d.syncedAt):'Loading…')+(FIN.err?' · '+esc(FIN.err):'')+'</span><span class="spacer"></span><button class="ebtn" onclick="finRefresh(this)">Refresh</button></div>';
 
   if(FIN.msg) h+='<div class="fh-msg">'+esc(FIN.msg)+'</div>';
@@ -10073,7 +10073,6 @@ function finDash(){
   var r=d.recurring||{}, up=[]; ['recurring_expense_streams','recurring_credit_card_streams'].forEach(function(k){ ((r[k]||{}).recurring_transaction_streams||[]).forEach(function(s){ if(s.next_forecasted_date&&s.next_forecasted_date>=today) up.push(s); }); });
   up.sort(function(a,c){ return a.next_forecasted_date<c.next_forecasted_date?-1:1; });
   if(up.length) h+='<div class="fh-cardx"><div class="fh-ch"><b>Coming up</b><a href="javascript:void(0)" onclick="finGo(\'rec\')">Recurring →</a></div>'+up.slice(0,7).map(function(s){ return '<div class="fh-brow"><span class="fh-bn">'+finIco(s.category)+esc(s.name||s.merchant)+'<small> '+esc(fDay(s.next_forecasted_date))+'</small></span><span class="fh-bl">'+fm(Math.abs(s.amount||0),1)+'</span></div>'; }).join('')+'</div>';
-  if(ROLE!=='chelsea') h+='<div class="fh-cardx" onclick="finGuideOpen()" style="cursor:pointer"><div class="fh-ch"><b>Switch off Monarch</b><a href="javascript:void(0)">Step by step →</a></div><span class="foot foot-dim">Connect your banks directly (Plaid) and cancel Monarch safely, one tick at a time.</span></div>';
   h+='<div class="fh-chips2">'+FIN_TABS2.map(function(t){ return '<button class="fh-tab" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
   return h;
 }
@@ -10202,12 +10201,12 @@ function finInv(){
   return h;
 }
 function finGoals(){
-  var g=(FIN.d.goals||{}).goals||[]; if(!g.length) return '<div class="empty">No goals set up in Monarch.</div>';
+  var g=(FIN.d.goals||{}).goals||[]; if(!g.length) return '<div class="empty">No goals set up yet.</div>';
   return g.map(function(x){ var p=x.target_amount?x.current_amount/x.target_amount:0;
     return '<div class="fh-card2"><div class="fh-gh"><b>'+esc(x.name)+'</b><span>'+fm(x.current_amount)+' of '+fm(x.target_amount)+'</span></div>'+finBar(p)+'<div class="foot foot-dim">'+Math.round(p*100)+'% · '+(x.target_date?'target '+esc(fMon(x.target_date))+' · ':'')+(x.forecasted_completion_date?'on pace for '+esc(fMon(x.forecasted_completion_date))+' · ':'')+esc(x.status||'')+(x.current_month_planned_contribution?' · plan '+fm(x.current_month_planned_contribution)+' this month':'')+'</div></div>'; }).join('');
 }
 function finCredit(){
-  var s=((FIN.d.credit||{}).snapshots||[]).slice().sort(function(a,b){ return a.reported_date<b.reported_date?-1:1; }); if(!s.length) return '<div class="empty">No credit score connected in Monarch.</div>';
+  var s=((FIN.d.credit||{}).snapshots||[]).slice().sort(function(a,b){ return a.reported_date<b.reported_date?-1:1; }); if(!s.length) return '<div class="empty">No credit score history yet.</div>';
   var last=s[s.length-1], prev=s[s.length-2];
   return '<div class="fh-tiles"><div><small>Latest score</small><b>'+last.score+'</b><span>'+esc(last.score_category||'')+' · '+esc(last.reported_date)+'</span></div>'+(prev?'<div><small>Change</small><b class="'+fCls(last.score-prev.score)+'">'+(last.score-prev.score>0?'+':'')+(last.score-prev.score)+'</b><span>since last reading</span></div>':'')+'</div>'
     +'<div class="fh-card2"><h3>Score history</h3>'+finLine(s.map(function(x){ return [fMon(x.reported_date),x.score]; }),600,150,'var(--gold,#d4a017)')+'</div>'
