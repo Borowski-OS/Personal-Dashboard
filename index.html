@@ -10091,7 +10091,7 @@ function finBudget(){
       +'<span class="mb-c mb-cb">'+fm(p)+'</span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(rem,inc)+'</span></div>'; };
   var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; });
     list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); }); var shut=!!X[name];
-    return '<section class="mb-card'+(shut?' shut':'')+'"><div class="mb-gh"'+dn(node)+'><span class="mb-n"><button type="button" class="mb-tg" aria-label="'+(shut?'Show':'Hide')+' '+esc(name)+'" aria-expanded="'+!shut+'" onclick="FIN.mbx[\''+esc(name).replace(/'/g,"\\'")+'\']='+(!shut)+';finPaint()">'+(shut?'›':'⌄')+'</button><b>'+esc(name)+'</b></span>'
+    return '<section class="mb-card'+(shut?' shut':'')+'"><div class="mb-gh"'+dn(node)+'><span class="mb-n"><button type="button" class="mb-tg" aria-label="'+(shut?'Show':'Hide')+' '+esc(name)+'" aria-expanded="'+!shut+'" onclick="FIN.mbx[\''+esc(name).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\']='+(!shut)+';finPaint()">'+(shut?'›':'⌄')+'</button><b>'+esc(name)+'</b></span>'
       +'<span class="mb-c mb-cb">'+fm(p)+'</span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span></div>'
       +(shut?'':list.map(function(r){ return line(r,inc); }).join(''))+'</section>'; };
   var exp={}, inc=[]; rows.forEach(function(r){ if(r.category_type==='income') inc.push(r); else if(r.category_type==='expense') (exp[r.category_group]=exp[r.category_group]||[]).push(r); });
@@ -10412,7 +10412,7 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
   var _ts=themeShow; themeShow=function(){ var r=_ts.apply(this, arguments); var u=$('navUtilM'); if(u && document.body.classList.contains('nav-open')) u.innerHTML=navUtilHtml(); return r; };
   if(document.readyState!=='loading') navTreePaint(); else document.addEventListener('DOMContentLoaded', navTreePaint); })();
 </script>
-<script src="fin-drill.js?v=2"></script>
+<script src="fin-drill.js?v=3"></script>
 <script src="strength.js?v=3"></script>
 <script src="wk-move.js?v=2"></script>
 <script src="wk-tiers.js?v=6"></script>
