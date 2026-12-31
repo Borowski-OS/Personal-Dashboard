@@ -5671,7 +5671,7 @@ function budgetLiveHtml(){
   var extra=[]; Object.keys(m.cats).forEach(function(c){ if(!used[c]&&(m.cats[c][6]||0)>=1) extra.push({c:c,v:m.cats[c][6]}); });
   extra.sort(function(a,b){return b.v-a.v;});
   var ex=extra.length?'<div class="foot foot-dim" style="margin-top:8px">Also spent this month, not on a budget line: <b class="mono">'+money(extra.reduce(function(s,x){return s+x.v;},0))+'</b> ('+extra.slice(0,3).map(function(x){return esc(x.c)+' '+money(x.v);}).join(', ')+(extra.length>3?', …':'')+')</div>':'';
-  return head+body+ex+'<p class="foot foot-dim foot-gap">Grey tick on each bar = where the forecast lands. Forecast = spent so far ÷ days elapsed × days in the month; mortgage, insurance, phone and other lump bills use their usual amount, and the first week leans on your average. Avg = last 6 full months from Monarch (tap a line’s avg for the 3-month figure). Through '+esc(m.asof)+'. Savings lines are not spending, so they are left out.</p>';
+  return head+body+ex+'<p class="foot foot-dim foot-gap">Grey tick on each bar = where the forecast lands. Forecast = spent so far ÷ days elapsed × days in the month; mortgage, insurance, phone and other lump bills use their usual amount, and the first week leans on your average. Avg = last 6 full months (tap a line’s avg for the 3-month figure). Through '+esc(m.asof)+'. Savings lines are not spending, so they are left out.</p>';
 }
 
 /* Needs / Wants / Saving / Investing per month. Saving = income left after everything spent (Monarch's spending report does not
@@ -5708,7 +5708,7 @@ function moneyBucketsHtml(){
   var pt='<table class="mono" style="width:100%;font-size:11.5px;border-collapse:collapse;margin-top:8px"><tr><th style="'+th+';text-align:left">% of income</th>'+m.months.map(function(x){return '<th style="'+th+'">'+moneyMon(x)+'</th>';}).join('')+'</tr>'
     +show.map(function(n){ return '<tr style="border-top:1px solid var(--card-border)"><td style="'+th+';text-align:left">'+n+'</td>'+[0,1,2,3,4,5].map(function(k){ return '<td style="'+th+'">'+(inc[k]>0?Math.round(v[n][k]/inc[k]*100)+'%':'—')+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>';
   var unlist=Object.keys(unm).filter(function(c){return unm[c]>0 && !c2b[c];});
-  var note='<p class="foot foot-dim foot-gap">Needs, Wants, Investing and Giving come from your Monarch categories. Saving is what is left of your income after everything spent, because Monarch does not count transfers to savings as spending. Percent = share of that month’s income; for '+mon+' it is against your average monthly income ('+money(Math.round(avgInc))+'), since paychecks land unevenly. '
+  var note='<p class="foot foot-dim foot-gap">Needs, Wants, Investing and Giving come from your spending categories. Saving is what is left of your income after everything spent, because transfers to savings are not counted as spending. Percent = share of that month’s income; for '+mon+' it is against your average monthly income ('+money(Math.round(avgInc))+'), since paychecks land unevenly. '
     +(unlist.length?'Not sorted into a bucket yet (counted as Other): '+unlist.map(esc).join(', ')+'. ':'')
     +'To move a category, edit <span class="mono">bucket_map</span> in the Config tab of your sheet (✎ Edit); one line per bucket, categories separated by commas.</p>';
   return '<div class="foot foot-dim" style="margin-bottom:2px">Average month: income <b class="mono">'+money(Math.round(avgInc))+'</b> · spending <b class="mono">'+money(tot6)+'</b></div>'+rows
@@ -5758,7 +5758,7 @@ function budgetPlanFullHtml(){
   var grandAct=cats.reduce(function(s,c){var a=num(c.MonthlyActual);return s+(isNaN(a)?0:a);},0);
   var head='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span class="foot">'+(grandAct?'Avg spend / Planned':'Planned total')+'</span><span class="mono" style="font-size:18px;font-weight:700">'+(grandAct?money(grandAct)+' / ':'')+money(grand)+'/mo</span></div>';
   var note = anyActual
-    ? '<p class="foot foot-dim foot-gap">Avg = your average monthly spend on that line (last 6 full months in Monarch). Red = running over budget. Averages refresh from your linked banks; your budget targets here are never changed.</p>'
+    ? '<p class="foot foot-dim foot-gap">Avg = your average monthly spend on that line (last 6 full months). Red = running over budget. Averages refresh from your linked banks; your budget targets here are never changed.</p>'
     : '<p class="foot foot-dim foot-gap">Showing your plan. Each line gets an average-spend and trend vs budget once your linked banks have a few months of history.</p>';
   var ov=budgetOverruns(), ovTot=ov.reduce(function(s,o){return s+o.over;},0);
   var alert=ov.length?'<div class="bud-alert"><b>'+ov.length+' lines over plan · +'+money(ovTot)+'/mo.</b> Biggest: '+ov.slice(0,4).map(function(o){return esc(o.cat)+' +'+money(o.over);}).join(' · ')+'</div>':'';
@@ -5881,7 +5881,7 @@ function raisePlan(){
   function bar(pct,color){ pct=Math.max(0,Math.min(100,Math.round(pct))); return '<div class="bar" style="margin-top:6px"><span style="width:'+pct+'%;background:var('+color+')"></span></div>'; }
   var rows='';
   rows+=row('tithe','Tithe on the raise', tithe, 'Giving stays at 10% of household gross. The Giving line in the monthly plan is now '+money((arr('BudgetCategories').filter(function(c){return /giving|tithe/i.test(String(c.Category||''));})[0]||{}).MonthlyBudget)+'. Update the recurring church gift.');
-  rows+=row('cleaners','Home cleaners', cleaners, money(cleaners/2)+' every two weeks. Added as a Bills row and a “Home Cleaners” budget line so Monarch can track it.');
+  rows+=row('cleaners','Home cleaners', cleaners, money(cleaners/2)+' every two weeks. Added as a Bills row and a “Home Cleaners” budget line so it is tracked.');
   rows+=row('roth','Roth IRAs for both of you', roth, '$'+TAX26.ira.toLocaleString()+' each for 2026 ($'+Math.round(TAX26.ira/12)+'/mo each), fund by Apr 15, 2027. Do this first: next year’s income lands near the $'+(TAX26.rothLo/1000)+'k Roth phase-out, so 2026 room is the easy year.'+(num(t.roth_brad)||num(t.roth_chelsea)?' Contributed so far: '+money(num(t.roth_brad)||0)+' + '+money(num(t.roth_chelsea)||0)+'.':''));
   rows+=row('buffer','Cash buffer → '+money(target), phase==='buffer'?rest:null, (phase==='buffer'?'Everything left over goes here first: '+money(cash)+' liquid now'+(moBuf?', about '+moBuf+' month'+(moBuf===1?'':'s')+' to go at '+money(rest)+'/mo.':'.'):'Done — '+money(cash)+' liquid.'), {auto:cash>=target, bar:bar(cash/target*100,'--emerald')});
   rows+=row('heloc','Kill the Lahontan HELOC', phase==='heloc'?rest:null, heloc>0?('Balance '+money(heloc)+'. '+(phase==='heloc'?'The buffer is full, so the leftover '+money(rest)+'/mo goes here: gone in about '+moHeloc+' months.':'Starts after the buffer is full'+(moBuf&&moHeloc?' (~'+(moBuf+moHeloc)+' months total). ':'. ')+'Idle savings above the buffer can jump-start it.')):'Paid off.', {auto:heloc<=0, dim:phase==='buffer'});
@@ -6182,7 +6182,7 @@ function renderMoney(){
   return tiles
     + moneyNeedsCard(plan, yourRates)
     + card('This month: spend vs. budget','Spent, left, average and month-end forecast per line.', budgetHtml, '--emerald')
-    + (moneyBucketsHtml()?'<div style="height:22px"></div>'+card('Needs, wants, saving & investing','Where each month’s income goes (from Monarch).', moneyBucketsHtml(), '--gold'):'')
+    + (moneyBucketsHtml()?'<div style="height:22px"></div>'+card('Needs, wants, saving & investing','Where each month’s income goes.', moneyBucketsHtml(), '--gold'):'')
     + '<div style="height:22px"></div>'
     + moreDrawer('home', more, 'More on Finances');
 }
@@ -7072,8 +7072,8 @@ function taxMoves(r){
     save:'Tax-free growth forever. The 2026 limit is $7,500 each ($15,000 for both of you), and your income is under the $242K phase-out.',
     how:'Contribute for 2026 any time until April 15, 2027. Chelsea can use a spousal IRA.', due:'By Apr 15, 2027'});
   if(has(t.rental_ledger)) out.push({id:'rental', title:'Lahontan rental: reconciled from your records. 3 things to confirm',
-    save:'Rent, mortgage, escrow and repairs are matched to your Monarch transactions (see the rental card). Net comes to about '+taxMoney(r.rentNet)+' for 2026.',
-    how:'1) In January, replace the interest estimate with Evergreen’s Form 1098 and the insurance with the escrow statement. 2) Add any lawn care, repairs or supplies paid in cash, by Zelle, or on a card Monarch doesn’t see. 3) Log miles for any trip to Winnemucca for the rental (IRS standard mileage rate). Only count HELOC interest if that money went into the rental.', due:'January 2027'});
+    save:'Rent, mortgage, escrow and repairs are matched to your bank transactions (see the rental card). Net comes to about '+taxMoney(r.rentNet)+' for 2026.',
+    how:'1) In January, replace the interest estimate with Evergreen’s Form 1098 and the insurance with the escrow statement. 2) Add any lawn care, repairs or supplies paid in cash, by Zelle, or on a card that isn’t linked. 3) Log miles for any trip to Winnemucca for the rental (IRS standard mileage rate). Only count HELOC interest if that money went into the rental.', due:'January 2027'});
   else out.push({id:'rental', title:'Clean up the Lahontan rental numbers (Schedule E)',
     save:'Claims every legit expense and fixes depreciation. The loss is suspended (your income is over $150K) but carries forward and offsets tax when you sell.',
     how:'Add insurance ('+taxMoney(num(t.rental_insurance))+'), lawn care ('+taxMoney(num(t.rental_lawn))+'), repairs, and mileage for trips to Winnemucca. Depreciate only the building: about '+taxMoney(r.depr)+'/yr (land ~'+num(t.rental_land_pct)+'% per the county), not the full purchase price. Use the actual property tax bill ('+taxMoney(num(t.rental_prop_tax))+'), not the escrow estimate. Keep the HELOC interest out unless that money went into the rental.', due:'Before filing'});
