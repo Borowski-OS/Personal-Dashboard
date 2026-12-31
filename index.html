@@ -10109,8 +10109,14 @@ function finBudSheet(cat,type,val,hide){   // mirror the monthly target in the L
   if(hide===true){ full.Notes=HN; } else { if(full.Notes===HN) full.Notes=''; if(val!=null) full.MonthlyBudget=val; }
   if(r){ Object.keys(full).forEach(function(k){ r[k]=full[k]; }); }
   var q={action:'upsert',tab:'BudgetCategories',row:JSON.stringify(full)}; if(r&&r.__row) q.rownum=r.__row;
-  return apiWrite(q).then(function(res){ if(res&&res.ok&&!r) jsonp(API_URL+'?pw='+sessionStorage.getItem(SS_PW)).then(function(d){ if(d&&d.ok) DATA=dropPrivate(d.data); }).catch(function(){}); return res||{ok:false}; }).catch(function(){ return {ok:false}; });
+  return apiWrite(q).then(function(res){ if(!(res&&res.ok&&!r)) return res||{ok:false};   // a new row: reload so the next write updates it instead of adding another
+    return jsonp(API_URL+'?pw='+sessionStorage.getItem(SS_PW)).then(function(d){ if(d&&d.ok) DATA=dropPrivate(d.data); return res; }).catch(function(){ return res; }); }).catch(function(){ return {ok:false}; });
 }
+function finBudSheetQ(cat,type,hide){   // one write at a time; the sheet always gets the amount in effect THIS month (past or future-month edits never overwrite it wrongly)
+  var cm=new Date().toISOString().slice(0,7)+'-01';
+  FIN.mbQ=(FIN.mbQ||Promise.resolve()).then(function(){ var row=((FIN.d.budget||{}).data||[]).filter(function(x){ return x.category===cat&&x.month===cm&&!x.is_group_budget; })[0];
+    if(hide!==true&&hide!==false&&!row) return; return finBudSheet(cat,type,row?row.budget_amount:null,hide); }).catch(function(){});
+  return FIN.mbQ; }
 function finBudToast(msg,undo){ var o=$('mbToast'); if(o) o.remove(); var t=document.createElement('div'); t.id='mbToast'; t.setAttribute('role','status');
   t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:9600;display:flex;align-items:center;gap:14px;background:#1f2630;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw;border:1px solid rgba(255,255,255,.08)';
   t.innerHTML='<span><span style="color:#3fbf7f;font-weight:700">✓</span> '+esc(msg)+'</span>'+(undo?'<button type="button" style="background:none;border:0;color:#ff8a4c;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px">Undo</button>':'');
@@ -10122,13 +10128,13 @@ function finBudSet(el){ var cat=el.dataset.cat, type=el.dataset.type, m=FIN.mont
   v=Math.round(v*100)/100; if(v===old) return;
   var snap=((FIN.d.budget||{}).data||[]).filter(function(x){ return x.category===cat&&x.month>=m&&!x.is_group_budget; }).map(function(x){ return [x,x.budget_amount]; });
   finBudLocal(cat,m,v); finPaint();
-  var cm=new Date().toISOString().slice(0,7)+'-01', sheet=m>=cm;
+  var cm=new Date().toISOString().slice(0,7)+'-01';
   finPost({action:'budget-set',category:cat,month:m,amount:v}).then(function(r){
     if(!(r&&r.ok)){ snap.forEach(function(s){ s[0].budget_amount=s[1]; }); finBudRecalc(); finPaint(); toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
-    if(sheet) finBudSheet(cat,type,v);
+    finBudSheetQ(cat,type);
     finBudToast(cat+' set to '+fm(v)+(m<cm?' for '+fMon(m):''),function(){
       snap.forEach(function(s){ s[0].budget_amount=s[1]; }); finBudRecalc(); finPaint();
-      finPost({action:'budget-set',category:cat,month:m,restore:true,prev:r.prev===undefined?null:r.prev,amount:0}).then(function(u){ if(u&&u.ok){ if(sheet) finBudSheet(cat,type,old); toast('Put back to '+fm(old),2500); } else toast('Undo didn’t save: '+((u&&u.error)||'try again'),4500); }); });
+      finPost({action:'budget-set',category:cat,month:m,restore:true,prev:r.prev===undefined?null:r.prev,amount:0}).then(function(u){ if(u&&u.ok){ finBudSheetQ(cat,type); toast('Put back to '+fm(old),2500); } else toast('Undo didn’t save: '+((u&&u.error)||'try again'),4500); }); });
   }); }
 function finBudHide(cat,type,hidden){ var b=FIN.d.budget||{}, rows=(b.data||[]).filter(function(x){ return x.category===cat; });
   if(hidden){ FIN.mbHid=(FIN.mbHid||{}); FIN.mbHid[cat]=rows; b.data=(b.data||[]).filter(function(x){ return x.category!==cat; }); b.hidden=(b.hidden||[]).concat([cat]); }
@@ -10136,7 +10142,7 @@ function finBudHide(cat,type,hidden){ var b=FIN.d.budget||{}, rows=(b.data||[]).
   finBudRecalc(); finPaint();
   finPost({action:'budget-hide',category:cat,type:type,hidden:hidden}).then(function(r){
     if(!(r&&r.ok)){ toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
-    finBudSheet(cat,type,null,hidden);
+    finBudSheetQ(cat,type,hidden);
     if(hidden) finBudToast(cat+' hidden',function(){ finBudHide(cat,type,false); });
     else { if(!(FIN.mbHid&&FIN.mbHid[cat])) setTimeout(function(){ FIN.loading=false; finLoad(); },6000); /* hidden in an earlier visit: fetch the rebuilt plan */ finBudToast(cat+' is back',null); }
   }); }
@@ -10147,10 +10153,11 @@ function finBudAdd(){ var type=FIN.mbAdd||'expense', name=($('mbAddName').value|
   var b=FIN.d.budget||{}; b.data=b.data||[];
   if(b.data.some(function(x){ return x.category.toLowerCase()===name.toLowerCase()&&x.month===m; })) return finSay(name+' is already on your budget.');
   var made=[]; (b.totals_by_month||[]).forEach(function(t){ if(t.month>=m){ var row={category:name,category_group:type==='income'?'Income':grp,category_type:type,month:t.month,budget_amount:v,variability:'flexible',is_group_budget:false,actual_amount:0,difference:v,added:true}; b.data.push(row); made.push(row); } });
+  b.hidden=(b.hidden||[]).filter(function(x){ return x.toLowerCase()!==name.toLowerCase(); }); if(FIN.mbHid) Object.keys(FIN.mbHid).forEach(function(k){ if(k.toLowerCase()===name.toLowerCase()) delete FIN.mbHid[k]; });
   FIN.mbAdd=''; finBudRecalc(); finPaint();
   finPost({action:'budget-add',category:name,group:grp,type:type,month:m,amount:v}).then(function(r){
     if(!(r&&r.ok)){ b.data=b.data.filter(function(x){ return made.indexOf(x)<0; }); finBudRecalc(); finPaint(); toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
-    finBudSheet(name,type,v);
+    finBudSheetQ(name,type,false);
     finBudToast(name+' added'+(v?' at '+fm(v):''),function(){ finBudHide(name,type,true); });
   }); }
 function finBudget(){
@@ -10175,6 +10182,7 @@ function finBudget(){
   var line=function(r,inc){ var p=r.budget_amount||0, a=r.actual_amount||0, ic=icons[r.category];
     return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b><small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span><button type="button" class="mb-hd" title="Hide this category" aria-label="Hide '+esc(r.category)+'" onclick="finBudHide(\''+js(r.category)+'\',\''+(inc?'income':'expense')+'\',true)">×</button></span>'
       +'<span class="mb-c mb-cb"><input class="mb-bx mb-in" inputmode="decimal" aria-label="Budget for '+esc(r.category)+'" value="'+(Math.round(p*100)/100)+'" data-cat="'+esc(r.category)+'" data-type="'+(inc?'income':'expense')+'" data-old="'+(Math.round(p*100)/100)+'" enterkeyhint="done" title="Tap to change this budget" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur();if(event.key===\'Escape\'){this.value=this.dataset.old;this.blur();}" onchange="finBudSet(this)"></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
+  if(ROLE==='chelsea'){ var line0=line; line=function(r,inc){ return line0(r,inc).replace('<input class="mb-bx mb-in"','<input readonly tabindex="-1" class="mb-bx"').replace(/<button type="button" class="mb-hd"[^>]*>×<\/button>/,''); }; }
   var sum=function(list){ var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; }); return [p,a]; };
   var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var s=sum(list), shut=!!X[name];
     list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); });
