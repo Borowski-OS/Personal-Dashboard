@@ -2407,7 +2407,7 @@
     #finBody .mb { --mb-cols:minmax(0,1fr) auto; }
     #finBody .mb-sb .mb-cb, #finBody .mb-sb .mb-ca, #finBody .mb-gh .mb-cb, #finBody .mb-gh .mb-ca, #finBody .mb-row .mb-cb, #finBody .mb-row .mb-ca { display:none; }
     #finBody .mb-sb .mb-cr { display:block; }
-    #finBody .mb-row { grid-template-columns:minmax(0,1fr) auto auto; } #finBody .mb-row .mb-cb { display:block; padding-right:8px; } #finBody .mb-row .mb-bx { width:76px; min-width:0; font-size:16px; padding:5px 7px; }
+    #finBody .mb-row { grid-template-columns:minmax(0,1fr) 86px 82px; } #finBody .mb-row .mb-cr { text-align:right; } #finBody .mb-row .mb-cb { display:block; padding-right:8px; } #finBody .mb-row .mb-bx { width:76px; min-width:0; font-size:16px; padding:5px 7px; }
     #finBody .mb-addf #mbAddAmt { flex:1 1 100px; } #finBody .mb-addf .mb-bx { font-size:16px; }
     #finBody .mb-gh, #finBody .mb-row, #finBody .mb-sb { padding:0 12px; }
     #finBody .mb-row { min-height:56px; } #finBody .mb-row .mb-n { border-right:0; padding:8px 0; }
@@ -10097,7 +10097,7 @@ function finBudRecalc(){ var b=FIN.d.budget||{}, dm={}; (b.data||[]).forEach(fun
   (b.totals_by_month||[]).forEach(function(t){ var o=dm[t.month]||{i:0,e:0}; t.budgeted_income=Math.round(o.i*100)/100; t.budgeted_expenses=Math.round(o.e*100)/100; }); }
 function finBudLocal(cat,from,v){ ((FIN.d.budget||{}).data||[]).forEach(function(x){ if(x.category===cat&&x.month>=from&&!x.is_group_budget) x.budget_amount=v; }); finBudRecalc(); }
 function finBudSheet(cat,type,val,hide){   // mirror the monthly target in the Life OS sheet's BudgetCategories tab (source of Brad's budget targets)
-  if(ROLE==='chelsea'||typeof apiWrite!=='function') return Promise.resolve({ok:false});
+  if(ROLE==='chelsea'||type==='income'||typeof apiWrite!=='function') return Promise.resolve({ok:false});   // spending targets only: budgetTotals() sums every row, so income lines would inflate it
   var r=arr('BudgetCategories').filter(function(c){ return String(c.Category||'').toLowerCase()===String(cat).toLowerCase(); })[0], HN='Hidden on the Budget view';
   var full=r?Object.assign({},r):{Category:cat,Type:type==='income'?'Income':'Spending',MonthlyBudget:'',MonthlyActual:'',Notes:''}; delete full.__row;
   if(hide===true){ full.Notes=HN; } else { if(full.Notes===HN) full.Notes=''; if(val!=null) full.MonthlyBudget=val; }
