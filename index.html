@@ -10102,9 +10102,10 @@ function finBudRecalc(){ var b=FIN.d.budget||{}, dm={}; (b.data||[]).forEach(fun
     var o=dm[x.month]=dm[x.month]||{i:0,e:0}; if(x.category_type==='income') o.i+=x.budget_amount||0; else if(x.category_type==='expense') o.e+=x.budget_amount||0; });
   (b.totals_by_month||[]).forEach(function(t){ var o=dm[t.month]||{i:0,e:0}; t.budgeted_income=Math.round(o.i*100)/100; t.budgeted_expenses=Math.round(o.e*100)/100; }); }
 function finBudLocal(cat,from,v){ ((FIN.d.budget||{}).data||[]).forEach(function(x){ if(x.category===cat&&x.month>=from&&!x.is_group_budget) x.budget_amount=v; }); finBudRecalc(); }
-function finBudSheet(cat,type,val,hide){   // mirror the monthly target in the Life OS sheet's BudgetCategories tab (source of Brad's budget targets)
+function finBudSheet(cat,type,val,hide,isNew){   // mirror the monthly target in the Life OS sheet's BudgetCategories tab (source of Brad's budget targets)
   if(ROLE==='chelsea'||type==='income'||typeof apiWrite!=='function') return Promise.resolve({ok:false});   // spending targets only: budgetTotals() sums every row, so income lines would inflate it
   var r=arr('BudgetCategories').filter(function(c){ return String(c.Category||'').toLowerCase()===String(cat).toLowerCase(); })[0], HN='Hidden on the Budget view';
+  if(!r&&!isNew) return Promise.resolve({ok:false,skipped:true});   // the sheet has its own names ("Gas / Fuel"); only matching rows or categories Brad adds here, never a duplicate
   var full=r?Object.assign({},r):{Category:cat,Type:type==='income'?'Income':'Spending',MonthlyBudget:'',MonthlyActual:'',Notes:''}; delete full.__row;
   if(hide===true){ full.Notes=HN; } else { if(full.Notes===HN) full.Notes=''; if(val!=null) full.MonthlyBudget=val; }
   if(r){ Object.keys(full).forEach(function(k){ r[k]=full[k]; }); }
@@ -10112,10 +10113,10 @@ function finBudSheet(cat,type,val,hide){   // mirror the monthly target in the L
   return apiWrite(q).then(function(res){ if(!(res&&res.ok&&!r)) return res||{ok:false};   // a new row: reload so the next write updates it instead of adding another
     return jsonp(API_URL+'?pw='+sessionStorage.getItem(SS_PW)).then(function(d){ if(d&&d.ok) DATA=dropPrivate(d.data); return res; }).catch(function(){ return res; }); }).catch(function(){ return {ok:false}; });
 }
-function finBudSheetQ(cat,type,hide){   // one write at a time; the sheet always gets the amount in effect THIS month (past or future-month edits never overwrite it wrongly)
+function finBudSheetQ(cat,type,hide,isNew){   // one write at a time; the sheet always gets the amount in effect THIS month (past or future-month edits never overwrite it wrongly)
   var cm=new Date().toISOString().slice(0,7)+'-01';
   FIN.mbQ=(FIN.mbQ||Promise.resolve()).then(function(){ var row=((FIN.d.budget||{}).data||[]).filter(function(x){ return x.category===cat&&x.month===cm&&!x.is_group_budget; })[0];
-    if(hide!==true&&hide!==false&&!row) return; return finBudSheet(cat,type,row?row.budget_amount:null,hide); }).catch(function(){});
+    if(hide!==true&&hide!==false&&!row) return; return finBudSheet(cat,type,row?row.budget_amount:null,hide,isNew); }).catch(function(){});
   return FIN.mbQ; }
 function finBudToast(msg,undo){ var o=$('mbToast'); if(o) o.remove(); var t=document.createElement('div'); t.id='mbToast'; t.setAttribute('role','status');
   t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:9600;display:flex;align-items:center;gap:14px;background:#1f2630;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw;border:1px solid rgba(255,255,255,.08)';
@@ -10157,7 +10158,7 @@ function finBudAdd(){ var type=FIN.mbAdd||'expense', name=($('mbAddName').value|
   FIN.mbAdd=''; finBudRecalc(); finPaint();
   finPost({action:'budget-add',category:name,group:grp,type:type,month:m,amount:v}).then(function(r){
     if(!(r&&r.ok)){ b.data=b.data.filter(function(x){ return made.indexOf(x)<0; }); finBudRecalc(); finPaint(); toast('Not saved: '+((r&&r.error)||'try again'),4500); return; }
-    finBudSheetQ(name,type,false);
+    finBudSheetQ(name,type,false,true);
     finBudToast(name+' added'+(v?' at '+fm(v):''),function(){ finBudHide(name,type,true); });
   }); }
 function finBudget(){
