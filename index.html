@@ -7951,7 +7951,9 @@ function inboxUrl(){ var u=String(kv('Config').inbox_url||''); return /^https:\/
 function cronoLink(label){ return '<a class="ebtn" href="https://cronometer.com/#account" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+(label||'Cronometer export')+'</a>'; }
 /* "Sync inbox now": (1) Atlas (Brad's cloud assistant, on the tailnet) pulls live balances and spending from Monarch (or, if Monarch
    isn't connected to Atlas, the newest Balances_/Transactions_ CSVs in the Mac's Downloads) → Accounts, Investments, Debts and budget actuals; (2) the Apps Script (action=syncinbox → importInbox_)
-   imports ForeFlight / Cronometer files from the Drive inbox. A live backend without syncinbox is fine: the 4 AM sync covers those. */
+   imports ForeFlight / Cronometer files from the Drive inbox. A live backend without syncinbox is fine: the 4 AM sync covers those.
+   (3) action=logbook imports any new ForeFlight logbook CSV from the Drive inbox right away (replaces FlightLog from the full export,
+   skips files it already imported, recalcs Flying totals → CFI owed). */
 var ATLAS_URL='https://praxis-relay.lssr-api.workers.dev/lifeos';   // public relay to Atlas (works off the tailnet); routes are /open-convos and /sync-inbox
 async function syncInboxNow(btn){ if(!btn||btn.disabled) return; btn.disabled=true; var label=btn.textContent; btn.textContent='Syncing inbox…';
   var lines=[], changed=0, failed=false;
@@ -7964,6 +7966,10 @@ async function syncInboxNow(btn){ if(!btn||btn.disabled) return; btn.disabled=tr
     if(!(j.files||[]).length) { if(j.error) lines.push(j.error); }
     if(!j.ok&&!(j.files||[]).length) failed=true;
   }catch(e){ failed=true; lines.push('Couldn’t reach Atlas'+(e&&e.name==='AbortError'?' (timed out)':'')); }
+  try{ var lb=await apiWrite({action:'logbook'});   // ForeFlight logbook CSVs in the Drive inbox → FlightLog (files already imported are skipped; Flying totals recalc)
+    if(lb&&lb.ok) (lb.files||[]).forEach(function(f){ if(f.ok&&f.imported){ changed+=1; lines.push('Logbook: '+f.file+' imported, '+f.imported+' flights, '+f.total+' hrs total'); } });
+    else if(lb&&lb.error){ failed=true; lines.push('Logbook: '+lb.error); }
+  }catch(e){ failed=true; lines.push('Logbook import didn’t answer'); }
   try{ var res=await apiWrite({action:'syncinbox'});
     if(res&&res.ok){ var n=(res.imported||[]).length; changed+=n; if(n) lines.push('Drive inbox: imported '+(res.imported||[]).map(function(x){return typeof x==='string'?x:(x.name||'');}).filter(Boolean).join(', ')); }
   }catch(e){}
