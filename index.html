@@ -386,6 +386,12 @@
   .fh-cardx .fh-brow{flex-wrap:nowrap;gap:10px} .fh-cardx .fh-bn{flex:1 1 42%;min-width:0} .fh-cardx .fh-brow .fh-bar{flex:1 1 30%} .fh-cardx .fh-bv,.fh-cardx .fh-bl{flex:none}
   .fh-chips2{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
   .fh-bar2 .fh-in{font-size:15px;padding:11px 12px} .fh-brow{font-size:14.5px;padding:9px 2px}
+  /* Dec 31: account owner picker + add-an-account-by-hand form (Accounts tab) */
+  .fh-brow .fh-own{order:6;flex:1 1 100%;display:flex;gap:6px;align-items:center;margin-top:2px} .fh-own select{font:inherit;font-size:12px;padding:2px 6px;border-radius:8px;border:1px solid var(--border,#d9d4c7);background:transparent;color:inherit}
+  .fh-own .fh-x{font:inherit;font-size:12px;padding:2px 8px;border-radius:8px;border:1px solid var(--border,#d9d4c7);background:transparent;color:var(--rose,#b4533f);cursor:pointer}
+  .fh-addacct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px} .fh-addacct a.ebtn{text-decoration:none}
+  .fh-addform{flex-direction:column;align-items:stretch;max-width:460px;padding:14px;border:1px solid var(--border,#d9d4c7);border-radius:12px} .fh-addform small{color:var(--text-muted);font-size:13px}
+  .fh-addform input,.fh-addform select{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#d9d4c7);background:transparent;color:inherit} .fh-addform select option{color:#111}
   .fh-more{margin:18px 0} .fh-more>summary{cursor:pointer;list-style:none;padding:16px 18px;border:1px dashed var(--card-border);border-radius:14px;font-weight:700;font-size:15px;margin-bottom:14px} .fh-more>summary small{display:block;font-weight:500;color:var(--text-dim);font-size:12.5px;margin-top:2px}
   .fh-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}
   .fh-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px} .fh-top .spacer{flex:1}
@@ -2330,71 +2336,70 @@
     #finBody .fh-hero .fh-two { gap:24px; }
     #finBody .fh-bl { min-width:0; }
   }
-  /* ================= Budget, Monarch look (Dec 31 2026, Brad: "make it look exactly like Monarch's"). Scoped to #finBody .mb ================= */
-  #finBody .mb { --mb-g:#3fbf7f; --mb-gb:rgba(63,191,127,.14); --mb-r:#f0655a; --mb-rb:rgba(240,101,90,.15); --mb-o:#ff692d; --mb-card:#141820; --mb-line:rgba(255,255,255,.07); --mb-tx:#eef0f4; --mb-mut:#98a0ad; --mb-dim:#6b7280;
-    font-family:inherit; color:var(--mb-tx); }
+  /* ================= Budget, Monarch look (Dec 31 2026, Brad: "make it look exactly like Monarch's"; matched to Monarch's product screenshot, dark variant). Scoped to #finBody .mb ================= */
+  #finBody .mb { --mb-g:#43b968; --mb-gb:rgba(67,185,104,.16); --mb-r:#ef5b4c; --mb-rb:rgba(239,91,76,.16); --mb-o:#ff692d; --mb-card:#15181e; --mb-bar:#1d2128; --mb-line:rgba(255,255,255,.07); --mb-tx:#eef0f4; --mb-mut:#a0a7b3; --mb-dim:#727a87; --mb-track:rgba(255,255,255,.1);
+    color:var(--mb-tx); --mb-cols:minmax(0,1fr) 130px 110px 120px; }
   #finBody .mb-top { display:flex; align-items:center; gap:12px; margin:2px 0 16px; }
-  #finBody .mb-mo { display:flex; align-items:center; gap:4px; }
-  #finBody .mb-mo button, #finBody .mb-today { background:transparent; border:1px solid var(--mb-line); color:var(--mb-tx); width:34px; height:34px; border-radius:8px; font-size:20px; line-height:1; cursor:pointer; font-family:inherit; }
-  #finBody .mb-mo button:disabled { opacity:.3; cursor:default; } #finBody .mb-mo button:not(:disabled):hover, #finBody .mb-today:hover { border-color:var(--mb-o); color:var(--mb-o); }
-  #finBody .mb-today { width:auto; font-size:13px; font-weight:600; padding:0 14px; }
-  #finBody .mb-mt { position:relative; display:inline-flex; align-items:center; padding:0 10px; font-size:20px; font-weight:700; letter-spacing:-.01em; cursor:pointer; }
+  #finBody .mb-mt { position:relative; display:inline-flex; align-items:center; gap:6px; font-size:20px; font-weight:600; letter-spacing:-.01em; cursor:pointer; }
+  #finBody .mb-mc { font-size:14px; color:var(--mb-dim); margin-top:-6px; }
   #finBody .mb-mt select { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
-  #finBody .mb-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:18px; align-items:start; }
-  #finBody .mb-card { background:var(--mb-card); border:1px solid var(--mb-line); border-radius:12px; margin:0 0 12px; overflow:hidden; }
-  #finBody .mb-head, #finBody .mb-gh, #finBody .mb-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 110px 120px; align-items:center; gap:8px; padding:0 18px; }
-  #finBody .mb-head { padding-bottom:8px; font-size:11.5px; font-weight:600; color:var(--mb-dim); text-transform:uppercase; letter-spacing:.06em; }
-  #finBody .mb-c { text-align:right; font-variant-numeric:tabular-nums; font-size:14px; }
-  #finBody .mb-ca { color:var(--mb-mut); }
+  #finBody .mb-tr { margin-left:auto; display:flex; align-items:center; gap:6px; }
+  #finBody .mb-ar { background:none; border:0; color:var(--mb-tx); width:34px; height:34px; border-radius:8px; font-size:17px; cursor:pointer; font-family:inherit; }
+  #finBody .mb-ar:not(:disabled):hover { background:rgba(255,255,255,.06); } #finBody .mb-ar:disabled, #finBody .mb-today:disabled { opacity:.35; cursor:default; }
+  #finBody .mb-today { background:var(--mb-card); border:1px solid var(--mb-line); color:var(--mb-tx); height:34px; padding:0 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  #finBody .mb-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+  #finBody .mb-sb, #finBody .mb-gh, #finBody .mb-row { display:grid; grid-template-columns:var(--mb-cols); align-items:center; gap:0; padding:0 16px; }
+  #finBody .mb-sb { background:var(--mb-bar); border-radius:8px; min-height:34px; margin:0 0 8px; font-size:12.5px; color:var(--mb-mut); }
+  #finBody .mb-sb .mb-n { display:flex; align-items:center; gap:6px; }
+  #finBody .mb-card { background:var(--mb-card); border:1px solid var(--mb-line); border-radius:10px; margin:0 0 10px; overflow:hidden; }
+  #finBody .mb-card + .mb-sb { margin-top:6px; }
+  #finBody .mb-c { text-align:right; font-variant-numeric:tabular-nums; font-size:14px; padding-left:8px; }
   #finBody .mb-gh { min-height:52px; border-bottom:1px solid var(--mb-line); cursor:pointer; }
-  #finBody .mb-card.shut .mb-gh { border-bottom:0; }
-  #finBody .mb-gh b { font-size:15px; font-weight:700; } #finBody .mb-gh .mb-c { font-weight:600; } #finBody .mb-gh .mb-ca { color:var(--mb-tx); }
-  #finBody .mb-gh .mb-n { display:flex; align-items:center; gap:6px; min-width:0; }
-  #finBody .mb-tg { background:none; border:0; color:var(--mb-mut); width:24px; height:24px; font-size:16px; cursor:pointer; padding:0; margin-left:-6px; font-family:inherit; }
-  #finBody .mb-row { min-height:58px; padding-top:8px; padding-bottom:8px; border-bottom:1px solid var(--mb-line); cursor:pointer; }
+  #finBody .mb-card.shut .mb-gh, #finBody .mb-tot .mb-gh { border-bottom:0; }
+  #finBody .mb-gh b { font-size:15px; font-weight:600; } #finBody .mb-gh .mb-c { font-size:15px; font-weight:600; }
+  #finBody .mb-gh .mb-n { display:flex; align-items:center; gap:8px; min-width:0; }
+  #finBody .mb-gr.g { color:var(--mb-g); } #finBody .mb-gr.r { color:var(--mb-r); } #finBody .mb-gr.z { color:var(--mb-tx); }
+  #finBody .mb-tg { background:none; border:0; color:var(--mb-mut); width:20px; height:22px; font-size:14px; cursor:pointer; padding:0; font-family:inherit; }
+  #finBody .mb-row { position:relative; min-height:42px; border-bottom:1px solid var(--mb-line); cursor:pointer; }
   #finBody .mb-row:last-child { border-bottom:0; }
-  #finBody .mb-row:hover, #finBody .mb-gh:hover { background:rgba(255,255,255,.03); }
-  #finBody .mb-row .mb-n { display:flex; align-items:center; gap:12px; min-width:0; }
-  #finBody .mb-ic { width:32px; height:32px; flex:0 0 32px; border-radius:50%; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:16px; }
-  #finBody .mb-ic svg { width:16px; height:16px; }
-  #finBody .mb-nt { display:flex; flex-direction:column; gap:6px; min-width:0; flex:1; }
-  #finBody .mb-nt b { font-size:14.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #finBody .mb-row:hover, #finBody .mb-gh:hover { background:rgba(255,255,255,.025); }
+  #finBody .mb-row .mb-n { display:flex; align-items:center; gap:10px; min-width:0; border-right:1px solid var(--mb-line); align-self:stretch; }
+  #finBody .mb-ic { width:20px; flex:0 0 20px; text-align:center; font-size:14px; } #finBody .mb-ic svg { width:15px; height:15px; }
+  #finBody .mb-nt { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; justify-content:center; }
+  #finBody .mb-nt b { font-size:14px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #finBody .mb-roll { font-style:normal; color:var(--mb-dim); font-size:12px; }
-  #finBody .mb-bar { display:block; height:5px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden; max-width:260px; }
-  #finBody .mb-bar i { display:block; height:100%; border-radius:3px; background:var(--mb-g); }
-  #finBody .mb-bar i.r { background:var(--mb-r); }
+  #finBody .mb-bx { display:inline-block; min-width:74px; padding:4px 8px; border:1px solid var(--mb-track); border-radius:4px; text-align:right; font-size:13.5px; background:rgba(255,255,255,.02); }
+  #finBody .mb-ca { font-size:13.5px; }
+  #finBody .mb-pill { display:inline-block; min-width:40px; text-align:center; padding:3px 9px; border-radius:999px; font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+  #finBody .mb-pill.g { color:var(--mb-g); background:var(--mb-gb); } #finBody .mb-pill.r { color:var(--mb-r); background:var(--mb-rb); } #finBody .mb-pill.z { color:var(--mb-mut); background:rgba(255,255,255,.08); }
+  #finBody .mb-pl { position:absolute; bottom:-1px; right:0; left:calc(100% - 376px); height:3px; background:var(--mb-track); z-index:1; }
+  #finBody .mb-pl i, #finBody .mb-bar i { display:block; height:100%; background:var(--mb-g); } #finBody .mb-pl i.r, #finBody .mb-bar i.r { background:var(--mb-r); }
   #finBody .mb-sub { display:none; font-size:12px; color:var(--mb-mut); }
-  #finBody .mb-pill { display:inline-block; min-width:64px; text-align:center; padding:4px 10px; border-radius:999px; font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; }
-  #finBody .mb-pill.g { color:var(--mb-g); background:var(--mb-gb); } #finBody .mb-pill.r { color:var(--mb-r); background:var(--mb-rb); } #finBody .mb-pill.z { color:var(--mb-mut); background:rgba(255,255,255,.06); }
-  #finBody .mb-sec { margin:20px 2px 8px; font-size:12px; font-weight:700; color:var(--mb-dim); text-transform:uppercase; letter-spacing:.07em; }
   #finBody .mb-side { position:sticky; top:70px; }
-  #finBody .mb-sum, #finBody .mb-vars { padding:18px; }
-  #finBody .mb-ltb { display:flex; flex-direction:column; gap:4px; padding-bottom:16px; margin-bottom:14px; border-bottom:1px solid var(--mb-line); }
-  #finBody .mb-ltb small { font-size:12px; font-weight:600; color:var(--mb-mut); text-transform:uppercase; letter-spacing:.06em; }
-  #finBody .mb-ltb b { font-size:30px; font-weight:700; letter-spacing:-.02em; } #finBody .mb-ltb b.g { color:var(--mb-g); } #finBody .mb-ltb b.r { color:var(--mb-r); }
-  #finBody .mb-ltb span { font-size:12px; color:var(--mb-dim); }
-  #finBody .mb-sv, #finBody .mb-vr { display:flex; flex-direction:column; gap:8px; padding:10px 6px; margin:0 -6px; border-radius:8px; cursor:pointer; }
-  #finBody .mb-sv:hover, #finBody .mb-vr:hover { background:rgba(255,255,255,.03); }
-  #finBody .mb-sv .mb-bar, #finBody .mb-vr .mb-bar { max-width:none; height:8px; border-radius:4px; }
-  #finBody .mb-svh { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; }
-  #finBody .mb-svh b { font-weight:600; } #finBody .mb-svh span { font-weight:600; font-variant-numeric:tabular-nums; } #finBody .mb-svh small { color:var(--mb-mut); font-weight:400; font-size:12.5px; }
-  #finBody .mb-svf { display:flex; justify-content:space-between; font-size:12.5px; color:var(--mb-mut); } #finBody .mb-svf .g { color:var(--mb-g); } #finBody .mb-svf .r { color:var(--mb-r); }
-  #finBody .mb-vt { font-size:12px; font-weight:600; color:var(--mb-mut); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
-  #finBody .mb-foot { margin-top:10px; padding-top:10px; border-top:1px solid var(--mb-line); font-size:12.5px; color:var(--mb-mut); line-height:1.6; }
-  #finBody .mb-note { font-size:12px; color:var(--mb-dim); padding:0 4px; line-height:1.5; }
-  #finBody .mb [data-fdr].fh-tap::after { display:none; }
-  @media (max-width:1100px) { #finBody .mb-grid { grid-template-columns:1fr; } #finBody .mb-side { position:static; order:-1; display:grid; grid-template-columns:1fr 1fr; gap:12px; } #finBody .mb-side .mb-card { margin:0; } #finBody .mb-note { grid-column:1/-1; } }
+  #finBody .mb-sum { padding:12px 0 4px; }
+  #finBody .mb-ltb { margin:0 12px 12px; padding:16px 12px; border-radius:8px; text-align:center; display:flex; flex-direction:column; gap:4px; }
+  #finBody .mb-ltb.g { background:var(--mb-gb); color:var(--mb-g); } #finBody .mb-ltb.r { background:var(--mb-rb); color:var(--mb-r); }
+  #finBody .mb-ltb b { font-size:26px; font-weight:600; letter-spacing:-.01em; } #finBody .mb-ltb span { font-size:14px; font-weight:500; }
+  #finBody .mb-tabs { display:flex; justify-content:center; gap:6px; padding:0 12px 12px; border-bottom:1px solid var(--mb-line); }
+  #finBody .mb-tabs button { background:none; border:0; color:var(--mb-mut); font:inherit; font-size:12.5px; font-weight:500; padding:7px 13px; border-radius:999px; cursor:pointer; }
+  #finBody .mb-tabs button.on { background:rgba(255,255,255,.08); color:var(--mb-tx); font-weight:600; }
+  #finBody .mb-vr { display:flex; flex-direction:column; gap:8px; padding:14px 14px; border-bottom:1px solid var(--mb-line); cursor:pointer; }
+  #finBody .mb-vr:last-child { border-bottom:0; } #finBody .mb-vr:hover { background:rgba(255,255,255,.025); }
+  #finBody .mb-vh { display:flex; justify-content:space-between; align-items:baseline; font-size:13.5px; } #finBody .mb-vh small { color:var(--mb-mut); font-size:12.5px; }
+  #finBody .mb-bar { display:block; height:8px; border-radius:4px; background:var(--mb-track); overflow:hidden; } #finBody .mb-bar i { border-radius:4px; }
+  #finBody .mb-vf { display:flex; justify-content:space-between; font-size:12.5px; color:var(--mb-mut); } #finBody .mb-vf > b { color:var(--mb-tx); font-weight:600; }
+  #finBody .mb-vf .g, #finBody .mb-vf .g b { color:var(--mb-g); } #finBody .mb-vf .r, #finBody .mb-vf .r b { color:var(--mb-r); } #finBody .mb-vf span b { font-weight:600; }
+  #finBody .mb-foot { padding:10px 14px; border-top:1px solid var(--mb-line); font-size:12.5px; color:var(--mb-mut); }
+  #finBody .mb-note { font-size:12px; color:var(--mb-dim); padding:8px 4px 0; }
+  @media (max-width:1100px) { #finBody .mb-grid { grid-template-columns:1fr; } #finBody .mb-side { position:static; order:-1; } }
   @media (max-width:700px) {
-    #finBody .mb-side { grid-template-columns:1fr; }
-    #finBody .mb-head, #finBody .mb-cb, #finBody .mb-ca { display:none; }
-    #finBody .mb-gh, #finBody .mb-row { grid-template-columns:minmax(0,1fr) auto; padding:0 14px; }
-    #finBody .mb-row { padding-top:10px; padding-bottom:10px; }
-    #finBody .mb-sub { display:block; } #finBody .mb-bar { max-width:none; }
-    #finBody .mb-mt { font-size:18px; } #finBody .mb-ltb b { font-size:26px; }
-    #finBody .mb-sum, #finBody .mb-vars { padding:14px; } #finBody .mb-ltb { padding-bottom:10px; margin-bottom:6px; } #finBody .mb-sv { padding:8px 6px; gap:6px; }
-    #finBody .mb-vars { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } #finBody .mb-vt, #finBody .mb-foot { grid-column:1/-1; margin:0; }
-    #finBody .mb-vr { margin:0; padding:8px; border:1px solid var(--mb-line); gap:6px; } #finBody .mb-vr .mb-svh { flex-direction:column; align-items:flex-start; gap:2px; font-size:12.5px; }
-    #finBody .mb-vr .mb-svh small { display:block; font-size:11px; } #finBody .mb-vr .mb-bar { height:5px; } #finBody .mb-note { display:none; }
+    #finBody .mb { --mb-cols:minmax(0,1fr) auto; }
+    #finBody .mb-sb .mb-cb, #finBody .mb-sb .mb-ca, #finBody .mb-gh .mb-cb, #finBody .mb-gh .mb-ca, #finBody .mb-row .mb-cb, #finBody .mb-row .mb-ca { display:none; }
+    #finBody .mb-sb .mb-cr { display:block; }
+    #finBody .mb-gh, #finBody .mb-row, #finBody .mb-sb { padding:0 12px; }
+    #finBody .mb-row { min-height:56px; } #finBody .mb-row .mb-n { border-right:0; padding:8px 0; }
+    #finBody .mb-sub { display:block; } #finBody .mb-pl { left:0; }
+    #finBody .mb-mt { font-size:18px; } #finBody .mb-note { display:none; }
   }
 </style>
 </head>
@@ -10073,44 +10078,51 @@ function finDash(){
   return h;
 }
 function finBudget(){
-  /* Monarch-style Budget (Dec 31 2026, Brad: "Monarch's looks better and I'd like you to make it look exactly like Monarch's").
-     Month switcher, Income + one card per category group (Budget / Actual / Remaining columns, emoji icons, green/red remaining pills, thin
-     progress bars, collapsible groups) and a right-hand summary (Left to budget, Income / Expenses bars, Fixed / Flexible / Non-monthly).
-     Rows carry data-fdr so fin-drill.js opens the transactions behind each number. Phones stack the summary on top and fold the columns. */
+  /* Monarch-style Budget (Dec 31 2026, Brad: "Monarch's looks better and I'd like you to make it look exactly like Monarch's"). Matched against
+     Monarch's own product screenshot (monarch.com/features/budgeting): month title top left, ← → Today top right; gray section bars (Income /
+     Expenses with Budget / Actual / Remaining labels); a card per group (bold totals, green/red Remaining), rows with icon, budget box, actual,
+     remaining pill and a progress line along the bottom; Total Income / Total Expenses cards; right panel = green "Left to budget" box +
+     Summary / Income / Expenses tabs (Fixed / Flexible / Non-Monthly bars). Rows carry data-fdr so fin-drill.js opens their transactions. */
   var b=FIN.d.budget||{}, data=b.data||[], months=Object.keys(data.reduce(function(o,r){ o[r.month]=1; return o; },{})).sort(), cm=new Date().toISOString().slice(0,7)+'-01';
   if(!FIN.month||months.indexOf(FIN.month)<0) FIN.month=months.indexOf(cm)>=0?cm:months[months.length-1]; var m=FIN.month, mi=months.indexOf(m), ix=finIdx();
   var tot=(b.totals_by_month||[]).filter(function(x){ return x.month===m; })[0]||{}, rows=data.filter(function(r){ return r.month===m&&!r.is_group_budget; });
   var icons={}, order=[]; ((FIN.d.categories&&FIN.d.categories.category_groups)||[]).forEach(function(g){ order.push(g.name); (g.categories||[]).forEach(function(c){ icons[c.name]=c.icon||''; }); });
-  var X=FIN.mbx=FIN.mbx||{}, dn=function(o){ return ' data-fdr=\''+esc(JSON.stringify(o)).replace(/'/g,'&#39;')+'\''; };
+  var X=FIN.mbx=FIN.mbx||{}, T=FIN.mbt||'exp', dn=function(o){ return ' data-fdr=\''+esc(JSON.stringify(o)).replace(/'/g,'&#39;')+'\''; };
+  var js=function(s){ return esc(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); };
   var mname=function(x){ var d=new Date(x.slice(0,10)+'T12:00:00'); return d.toLocaleDateString('en-US',{month:'long',year:'numeric'}); };
-  var pill=function(v,inc){ var good=inc?v<=0:v>=0, z=Math.abs(v)<0.5||(inc&&v>0); return '<span class="mb-pill '+(z?'z':good?'g':'r')+'">'+(inc&&v<0?'+'+fm(-v):fm(v))+'</span>'; };
-  var bar=function(a,p,inc){ var f=p>0?Math.min(1,a/p):(a>0?1:0), over=!inc&&a>p+0.5; return '<span class="mb-bar"><i class="'+(over?'r':inc?'g':'')+'" style="width:'+(f*100).toFixed(1)+'%"></i></span>'; };
+  var cls=function(v,inc){ return Math.abs(v)<0.5?'z':(inc||v>0)?'g':'r'; };
+  var amt=function(v,inc){ return inc&&v<0?'+'+fm(-v):fm(v); };
+  var pill=function(v,inc){ return '<span class="mb-pill '+cls(v,inc)+'">'+amt(v,inc)+'</span>'; };
+  var frac=function(a,p){ return p>0?Math.min(1,a/p):(a>0?1:0); };
+  var bar=function(a,p,inc,c){ var over=!inc&&a>p+0.5; return '<span class="'+(c||'mb-bar')+'"><i class="'+(over?'r':'')+'" style="width:'+(frac(a,p)*100).toFixed(1)+'%"></i></span>'; };
   var keep=function(r){ return Math.abs(r.budget_amount||0)>=0.5||Math.abs(r.actual_amount||0)>=0.5; };
-  var line=function(r,inc){ var p=r.budget_amount||0, a=r.actual_amount||0, rem=p-a, ic=icons[r.category];
-    return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b>'+bar(a,p,inc)+'<small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span></span>'
-      +'<span class="mb-c mb-cb">'+fm(p)+'</span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(rem,inc)+'</span></div>'; };
-  var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; });
-    list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); }); var shut=!!X[name];
-    return '<section class="mb-card'+(shut?' shut':'')+'"><div class="mb-gh"'+dn(node)+'><span class="mb-n"><button type="button" class="mb-tg" aria-label="'+(shut?'Show':'Hide')+' '+esc(name)+'" aria-expanded="'+!shut+'" onclick="FIN.mbx[\''+esc(name).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\']='+(!shut)+';finPaint()">'+(shut?'›':'⌄')+'</button><b>'+esc(name)+'</b></span>'
-      +'<span class="mb-c mb-cb">'+fm(p)+'</span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span></div>'
+  var line=function(r,inc){ var p=r.budget_amount||0, a=r.actual_amount||0, ic=icons[r.category];
+    return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b><small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span></span>'
+      +'<span class="mb-c mb-cb"><span class="mb-bx">'+fm(p)+'</span></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
+  var sum=function(list){ var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; }); return [p,a]; };
+  var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var s=sum(list), shut=!!X[name];
+    list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); });
+    return '<section class="mb-card'+(shut?' shut':'')+'"><div class="mb-gh"'+dn(node)+'><span class="mb-n"><button type="button" class="mb-tg" aria-label="'+(shut?'Show':'Hide')+' '+esc(name)+'" aria-expanded="'+!shut+'" onclick="FIN.mbx[\''+js(name)+'\']='+(!shut)+';finPaint()">'+(shut?'›':'⌄')+'</button><b>'+esc(name)+'</b></span>'
+      +'<span class="mb-c mb-cb">'+fm(s[0])+'</span><span class="mb-c mb-ca">'+fm(s[1])+'</span><span class="mb-c mb-cr"><span class="mb-gr '+cls(s[0]-s[1],inc)+'">'+amt(s[0]-s[1],inc)+'</span></span></div>'
       +(shut?'':list.map(function(r){ return line(r,inc); }).join(''))+'</section>'; };
-  var exp={}, inc=[]; rows.forEach(function(r){ if(r.category_type==='income') inc.push(r); else if(r.category_type==='expense') (exp[r.category_group]=exp[r.category_group]||[]).push(r); });
+  var total=function(lbl,list,inc,node){ var s=sum(list.filter(keep)); return '<section class="mb-card mb-tot"><div class="mb-gh"'+dn(node)+'><span class="mb-n"><b>'+lbl+'</b></span><span class="mb-c mb-cb">'+fm(s[0])+'</span><span class="mb-c mb-ca">'+fm(s[1])+'</span><span class="mb-c mb-cr"><span class="mb-gr '+cls(s[0]-s[1],inc)+'">'+amt(s[0]-s[1],inc)+'</span></span></div></section>'; };
+  var secbar=function(key,lbl){ var shut=!!X['§'+key]; return '<div class="mb-sb"><span class="mb-n"><button type="button" class="mb-tg" aria-expanded="'+!shut+'" aria-label="'+(shut?'Show':'Hide')+' '+lbl+'" onclick="FIN.mbx[\'§'+key+'\']='+(!shut)+';finPaint()">'+(shut?'›':'⌄')+'</button>'+lbl+'</span><span class="mb-c mb-cb">Budget</span><span class="mb-c mb-ca">Actual</span><span class="mb-c mb-cr">Remaining</span></div>'; };
+  var exp={}, inc=[], allExp=[]; rows.forEach(function(r){ if(r.category_type==='income') inc.push(r); else if(r.category_type==='expense'){ allExp.push(r); (exp[r.category_group]=exp[r.category_group]||[]).push(r); } });
   var gs=Object.keys(exp).sort(function(x,y){ var a=order.indexOf(x), c=order.indexOf(y); return (a<0?99:a)-(c<0?99:c)||(x<y?-1:1); });
   var ti=tot.actual_income||0, pi=tot.budgeted_income||0, te=tot.actual_expenses||0, pe=tot.budgeted_expenses||0, left=pi-pe-(tot.goal_contributions||0);
-  var h='<div class="mb"><div class="mb-top"><div class="mb-mo"><button type="button" aria-label="Previous month" '+(mi<=0?'disabled':'')+' onclick="FIN.month=\''+(months[mi-1]||'')+'\';finPaint()">‹</button>'
-    +'<label class="mb-mt"><span>'+esc(mname(m))+'</span><select aria-label="Pick a month" onchange="FIN.month=this.value;finPaint()">'+months.slice().reverse().map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+esc(mname(x))+'</option>'; }).join('')+'</select></label>'
-    +'<button type="button" aria-label="Next month" '+(mi>=months.length-1?'disabled':'')+' onclick="FIN.month=\''+(months[mi+1]||'')+'\';finPaint()">›</button></div>'
-    +(m!==cm&&months.indexOf(cm)>=0?'<button type="button" class="mb-today" onclick="FIN.month=\''+cm+'\';finPaint()">Today</button>':'')+'</div><div class="mb-grid"><div class="mb-main">'
-    +'<div class="mb-head"><span class="mb-n"></span><span class="mb-c mb-cb">Budget</span><span class="mb-c mb-ca">Actual</span><span class="mb-c mb-cr">Remaining</span></div>'
-    +card('Income',inc,true,{kind:'type',key:'income',src:'budget'})+'<div class="mb-sec">Expenses</div>'+gs.map(function(g){ return card(g,exp[g],false,{kind:'group',key:g,src:'budget'}); }).join('')+'</div>';
-  var sv=function(lbl,a,p,inc,node,verb){ var r=p-a; return '<div class="mb-sv"'+dn(node)+'><div class="mb-svh"><b>'+lbl+'</b><span>'+fm(a)+' <small>'+verb+'</small></span></div>'+bar(a,p,inc)+'<div class="mb-svf"><span>'+fm(p)+' budget</span><span class="'+(inc?(r<=0?'g':''):(r<0?'r':'g'))+'">'+(inc?(r<=0?fm(-r)+' over plan':fm(r)+' to go'):(r<0?fm(-r)+' over':fm(r)+' remaining'))+'</span></div></div>'; };
+  var h='<div class="mb"><div class="mb-top"><label class="mb-mt"><span>'+esc(mname(m))+'</span><span class="mb-mc">⌄</span><select aria-label="Pick a month" onchange="FIN.month=this.value;finPaint()">'+months.slice().reverse().map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+esc(mname(x))+'</option>'; }).join('')+'</select></label>'
+    +'<span class="mb-tr"><button type="button" class="mb-ar" aria-label="Previous month" '+(mi<=0?'disabled':'')+' onclick="FIN.month=\''+(months[mi-1]||'')+'\';finPaint()">←</button><button type="button" class="mb-ar" aria-label="Next month" '+(mi>=months.length-1?'disabled':'')+' onclick="FIN.month=\''+(months[mi+1]||'')+'\';finPaint()">→</button>'
+    +'<button type="button" class="mb-today" '+(m===cm||months.indexOf(cm)<0?'disabled':'')+' onclick="FIN.month=\''+cm+'\';finPaint()">Today</button></span></div><div class="mb-grid"><div class="mb-main">'
+    +secbar('inc','Income')+(X['§inc']?'':card('Income',inc,true,{kind:'type',key:'income',src:'budget'}))+total('Total Income',inc,true,{kind:'type',key:'income',src:'budget'})
+    +secbar('exp','Expenses')+(X['§exp']?'':gs.map(function(g){ return card(g,exp[g],false,{kind:'group',key:g,src:'budget'}); }).join(''))+total('Total Expenses',allExp,false,{kind:'type',key:'expense',src:'budget'})+'</div>';
+  var blk=function(lbl,a,p,inc,node,verb){ var r=p-a; return '<div class="mb-vr"'+dn(node)+'><div class="mb-vh"><span>'+lbl+'</span><small>'+fm(p)+' budget</small></div>'+bar(a,p,inc)+'<div class="mb-vf"><b>'+fm(a)+' '+verb+'</b><span class="'+(inc?(r<=0?'g':''):(r<0?'r':'g'))+'"><b>'+fm(Math.abs(r))+'</b> '+(inc?(r<=0?'over plan':'to go'):(r<0?'over':'remaining'))+'</span></div></div>'; };
   var vs={fixed:[0,0],flexible:[0,0],non_monthly:[0,0]}; rows.forEach(function(r){ var k=String(r.variability||'').replace(/[- ]/g,'_'); if(r.category_type==='expense'&&vs[k]){ vs[k][0]+=r.actual_amount||0; vs[k][1]+=r.budget_amount||0; } });
-  h+='<aside class="mb-side"><section class="mb-card mb-sum"><div class="mb-ltb"><small>Left to budget</small><b class="'+(left<-0.5?'r':'g')+'">'+fm(left)+'</b><span>'+fm(pi)+' income − '+fm(pe)+' expenses'+(tot.goal_contributions?' − '+fm(tot.goal_contributions)+' goals':'')+'</span></div>'
-    +sv('Income',ti,pi,true,{kind:'type',key:'income',src:'budget'},'earned')+sv('Expenses',te,pe,false,{kind:'type',key:'expense',src:'budget'},'spent')+'</section>'
-    +'<section class="mb-card mb-vars"><div class="mb-vt">Spending by type</div>'+[['fixed','Fixed'],['flexible','Flexible'],['non_monthly','Non-monthly']].map(function(v){ var a=vs[v[0]][0], p=vs[v[0]][1];
-      return '<div class="mb-vr"'+dn({kind:'var',key:v[0],src:'budget'})+'><div class="mb-svh"><b>'+v[1]+'</b><span>'+fm(a)+' <small>of '+fm(p)+'</small></span></div>'+bar(a,p,false)+'</div>'; }).join('')
-    +((tot.expense_rollover||tot.unallocated)?'<div class="mb-foot">'+(tot.expense_rollover?'Rolled over into this month: '+fm(tot.expense_rollover)+'<br>':'')+(tot.unallocated?'Unallocated: '+fm(tot.unallocated):'')+'</div>':'')+'</section>'
-    +'<div class="mb-note">Tap any line to see its transactions. Budget amounts are the plan saved in Monarch; actuals update from your banks.</div></aside></div></div>';
+  var tab=function(k,l){ return '<button type="button" class="'+(T===k?'on':'')+'" aria-pressed="'+(T===k)+'" onclick="FIN.mbt=\''+k+'\';finPaint()">'+l+'</button>'; };
+  var body=T==='sum'?blk('Income',ti,pi,true,{kind:'type',key:'income',src:'budget'},'earned')+blk('Expenses',te,pe,false,{kind:'type',key:'expense',src:'budget'},'spent')
+    :T==='inc'?blk('Income',ti,pi,true,{kind:'type',key:'income',src:'budget'},'earned')+(tot.goal_contributions?'<div class="mb-foot">Goals set aside: '+fm(tot.goal_contributions)+'</div>':'')
+    :[['fixed','Fixed'],['flexible','Flexible'],['non_monthly','Non-Monthly']].map(function(v){ return blk(v[1],vs[v[0]][0],vs[v[0]][1],false,{kind:'var',key:v[0],src:'budget'},'spent'); }).join('')+(tot.expense_rollover?'<div class="mb-foot">↻ Rolled over into this month: '+fm(tot.expense_rollover)+'</div>':'');
+  h+='<aside class="mb-side"><section class="mb-card mb-sum"><div class="mb-ltb '+(left<-0.5?'r':'g')+'"><b>'+fm(left)+'</b><span>Left to budget</span></div><div class="mb-tabs">'+tab('sum','Summary')+tab('inc','Income')+tab('exp','Expenses')+'</div>'+body+'</section>'
+    +'<div class="mb-note">Tap any line to see its transactions.</div></aside></div></div>';
   return h;
 }
 /* ---- Cash flow ---- */
@@ -10139,10 +10151,30 @@ function finAccts(){
   var a=FIN.d.accounts||{}, list=a.accounts||[], by={}; list.forEach(function(x){ (by[x.type]=by[x.type]||[]).push(x); });
   var h='<div class="fh-tiles"><div><small>Net worth</small><b>'+fm(a.total_balance)+'</b></div><div><small>Assets</small><b>'+fm(a.total_asset_balance)+'</b></div><div><small>Debts</small><b>'+fm(a.total_liabilities_balance)+'</b></div></div>';
   h+=cryCard();
+  if(ROLE!=='chelsea') h+=finAddAcctHtml();
   Object.keys(by).sort().forEach(function(t){ var tot=by[t].reduce(function(s,x){ return s+x.balance; },0);
-    h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(x.owner?' · '+esc(x.owner):'')+(x.is_new?' · new':'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl">'+fm(x.balance,1)+'</span></div>'; }).join(''); });
+    h+='<div class="fh-gh"><b>'+esc(t)+'</b><span>'+fm(tot)+'</span></div>'+by[t].sort(function(x,y){ return Math.abs(y.balance)-Math.abs(x.balance); }).map(function(x){ return '<div class="fh-brow"><span class="fh-bn">'+esc(x.name)+'<small> '+esc(x.institution||'')+(ROLE==='chelsea'?(x.owner?' · '+esc(x.owner):''):'')+(x.is_new?' · new':'')+(x.needs_reconnect?' · needs reconnecting':'')+(x.is_manual?' · manual':'')+'</small></span><span class="fh-bv">'+esc((x.last_updated_at||'').slice(0,10))+'</span><span class="fh-bl">'+fm(x.balance,1)+'</span>'+(ROLE==='chelsea'?'':finOwnerSel(x))+'</div>'; }).join(''); });
   return h;
 }
+/* Dec 31 (Monarch dropped): label any account Brad / Chelsea / Joint, and add an account Plaid can't reach by hand (e.g. Chelsea's Robinhood Roth IRA).
+   Both save on Atlas (finances-edit owner / manual-add); hand-added accounts count in net worth, and IRA/brokerage ones in Investments too. */
+function finOwnerSel(x){ var o=x.owner||'', id=String(x.id).replace(/[\\']/g,'');
+  return '<span class="fh-own"><select aria-label="Whose account" onchange="finOwner(\''+id+'\',this.value)">'+[['','Owner'],['Brad','Brad'],['Chelsea','Chelsea'],['Joint','Joint']].map(function(p){ return '<option value="'+p[0]+'"'+(p[0]===o?' selected':'')+'>'+p[1]+'</option>'; }).join('')+'</select>'
+    +(/^man:/.test(id)?' <button class="fh-x" onclick="finManDel(\''+id+'\')" title="Remove this hand-added account">Remove</button>':'')+'</span>'; }
+function finOwner(id,o){ finPost({action:'owner',id:id,owner:o}).then(function(r){ if(r&&r.ok){ (((FIN.d.accounts||{}).accounts)||[]).forEach(function(a){ if(String(a.id)===id) a.owner=r.owner; }); finSay(o?'Marked as '+o+'\u2019s.':'Owner cleared.'); FIN.tried=0; finLoad(); } else finSay('Not saved: '+((r&&r.error)||'try again')); }); }
+function finManDel(id){ if(!confirm('Remove this hand-added account?')) return; finPost({action:'manual-remove',id:id}).then(function(r){ finSay(r&&r.ok?'Removed.':'Not removed: '+((r&&r.error)||'try again')); if(r&&r.ok){ FIN.tried=0; finLoad(); } }); }
+function finAddAcctHtml(){
+  if(!FIN.addOpen) return '<div class="fh-addacct"><button class="ebtn" onclick="FIN.addOpen=1;finPaint()">\uff0b Add an account by hand</button> <a class="ebtn" href="https://atlas-front.lssr-api.workers.dev/plaid.html" target="_blank" rel="noopener">Link a bank (Plaid) \u2192</a></div>';
+  var types=['Roth IRA','Individual Retirement Account (IRA)','Brokerage (Taxable)','401k','Savings','Checking','Cryptocurrency','Other','Loan'];
+  return '<div class="fh-addacct fh-addform"><b>Add an account by hand</b><small>For an account Plaid can\u2019t link. It counts in net worth, and retirement or brokerage accounts count in Investments. Update the balance any time.</small>'
+    +'<input id="faName" placeholder="Name, e.g. Robinhood Roth IRA" value="Robinhood Roth IRA"><select id="faType">'+types.map(function(t){ return '<option>'+t+'</option>'; }).join('')+'</select>'
+    +'<input id="faInst" placeholder="Institution" value="Robinhood"><input id="faBal" inputmode="decimal" placeholder="Balance, e.g. 12,500">'
+    +'<select id="faOwn"><option value="Chelsea">Chelsea\u2019s</option><option value="Brad">Brad\u2019s</option><option value="Joint">Joint</option></select>'
+    +'<span><button class="ebtn pri" onclick="finAddAcct(this)">Save account</button> <button class="ebtn" onclick="FIN.addOpen=0;finPaint()">Cancel</button></span></div>'; }
+function finAddAcct(btn){ var v=function(id){ return (document.getElementById(id)||{}).value||''; };
+  if(!v('faName').trim()||!v('faBal').trim()) return finSay('Give the account a name and a balance.');
+  btn.disabled=true; finPost({action:'manual-add',name:v('faName'),type:v('faType'),institution:v('faInst'),balance:v('faBal'),owner:v('faOwn')}).then(function(r){ btn.disabled=false;
+    if(r&&r.ok){ FIN.addOpen=0; finSay('Added '+v('faName')+'. It now counts in net worth.'); FIN.tried=0; finLoad(); } else finSay('Not saved: '+((r&&r.error)||'try again')); }); }
 function finNw(){
   var n=(FIN.d.networth||{}).snapshots||[]; if(!n.length) return '<div class="empty">No history yet.</div>';
   var last=n[n.length-1], yr=n.filter(function(s){ return s.date<=new Date(Date.now()-365*86400000).toISOString().slice(0,10); }).pop()||n[0];
@@ -10412,7 +10444,7 @@ window.addEventListener('resize', function(){ if(document.body.classList.contain
   var _ts=themeShow; themeShow=function(){ var r=_ts.apply(this, arguments); var u=$('navUtilM'); if(u && document.body.classList.contains('nav-open')) u.innerHTML=navUtilHtml(); return r; };
   if(document.readyState!=='loading') navTreePaint(); else document.addEventListener('DOMContentLoaded', navTreePaint); })();
 </script>
-<script src="fin-drill.js?v=3"></script>
+<script src="fin-drill.js?v=4"></script>
 <script src="strength.js?v=3"></script>
 <script src="wk-move.js?v=2"></script>
 <script src="wk-tiers.js?v=6"></script>
