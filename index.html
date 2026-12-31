@@ -2368,7 +2368,7 @@
   #finBody .mb-nt { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; justify-content:center; }
   #finBody .mb-nt b { font-size:14px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #finBody .mb-roll { font-style:normal; color:var(--mb-dim); font-size:12px; }
-  #finBody .mb-bx { display:inline-block; min-width:74px; padding:4px 8px; border:1px solid var(--mb-track); border-radius:4px; text-align:right; font-size:13.5px; background:rgba(255,255,255,.02); }
+  #finBody .mb-bx { display:inline-block;color:inherit;font:inherit;font-size:13.5px;width:84px; min-width:74px; padding:4px 8px; border:1px solid var(--mb-track); border-radius:4px; text-align:right; font-size:13.5px; background:rgba(255,255,255,.02); }
   #finBody .mb-ca { font-size:13.5px; }
   #finBody .mb-pill { display:inline-block; min-width:40px; text-align:center; padding:3px 9px; border-radius:999px; font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; }
   #finBody .mb-pill.g { color:var(--mb-g); background:var(--mb-gb); } #finBody .mb-pill.r { color:var(--mb-r); background:var(--mb-rb); } #finBody .mb-pill.z { color:var(--mb-mut); background:rgba(255,255,255,.08); }
@@ -9837,7 +9837,7 @@ function finKeep(ids,ov,pushed,extra){ var st=finStore(), now=new Date().toISOSt
   return finSaveStore(st); }
 function finBodyOf(id,e){ var b={action:'update',id:id}; if(e.cid!==undefined){ b.category_id=e.cid; b.category_name=e.cat; } if(e.notes!==undefined) b.notes=e.notes; if(e.rev!==undefined) b.review_status=e.rev?'needs_review':'reviewed';
   if(e.hide!==undefined) b.hide_from_reports=e.hide; if(e.rec!==undefined) b.is_recurring=e.rec; if(e.tags!==undefined){ b.tag_ids=e.tags; } return b; }
-function finResult(saved,r,what){ var ok=r&&r.ok, m=saved&&ok?what+'. Saved in your dashboard and Monarch.':saved?what+'. Saved in your dashboard. Monarch didn’t take it yet ('+((r&&r.error)||'no answer')+'); it retries by itself.':ok?what+'. Saved in Monarch (dashboard copy didn’t save, try again).':'Not saved: '+((r&&r.error)||'try again'); finSay(m); toast(m,4500); }
+function finResult(saved,r,what){ var ok=r&&r.ok, m=saved&&ok?what+'. Saved.':saved?what+'. Saved in your dashboard; Atlas didn’t confirm yet ('+((r&&r.error)||'no answer')+'), it retries by itself.':ok?what+'. Saved (dashboard copy didn’t save, try again).':'Not saved: '+((r&&r.error)||'try again'); finSay(m); toast(m,4500); }
 function finRetry(){ if(finRetry.ran) return; finRetry.ran=1; var st=finStore(), ids=Object.keys(st).filter(function(i){ return st[i].m===0; }).slice(0,150); if(!ids.length) return;
   Promise.all(ids.map(function(id){ var e=st[id], b=finBodyOf(id,e), up=Object.keys(b).length>2;
     return (e.sp?finPost({action:'splits',id:id,splits:e.sp}):Promise.resolve({ok:true})).then(function(r1){ if(!(r1&&r1.ok)) return null; return (up?finPost(b):Promise.resolve({ok:true})).then(function(r2){ return r2&&r2.ok?id:null; }); }); })).then(function(done){
@@ -10077,6 +10077,14 @@ function finDash(){
   h+='<div class="fh-chips2">'+FIN_TABS2.map(function(t){ return '<button class="fh-tab" onclick="finGo(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
   return h;
 }
+function finBudSet(el){ var cat=el.dataset.cat, m=FIN.month, v=parseFloat(String(el.value).replace(/[$,\s]/g,''));
+  if(!isFinite(v)||v<0){ el.value=el.dataset.old; return finSay('Type a dollar amount.'); }
+  if(v===parseFloat(el.dataset.old)) return;
+  el.disabled=true; finPost({action:'budget-set',category:cat,month:m,amount:v}).then(function(r){
+    if(r&&r.ok){ var b=FIN.d.budget||{}, from=m, dm={}; (b.data||[]).forEach(function(x){ if(x.category===cat&&x.month>=from&&!x.is_group_budget){ x.budget_amount=v; x.difference=(x.category_type==='income'?(x.actual_amount||0)-v:v-(x.actual_amount||0)); } });
+      (b.data||[]).forEach(function(x){ if(x.is_group_budget) return; var o=dm[x.month]=dm[x.month]||{i:0,e:0}; if(x.category_type==='income') o.i+=x.budget_amount||0; else if(x.category_type==='expense') o.e+=x.budget_amount||0; });
+      (b.totals_by_month||[]).forEach(function(t){ var o=dm[t.month]; if(o&&t.month>=from){ t.budgeted_income=o.i; t.budgeted_expenses=o.e; } });
+      finSay(cat+' budget set to '+fm(v)+' from '+fMon(m)+' on.'); } else { el.disabled=false; el.value=el.dataset.old; finSay('Not saved: '+((r&&r.error)||'try again')); } }); }
 function finBudget(){
   /* Monarch-style Budget (Dec 31 2026, Brad: "Monarch's looks better and I'd like you to make it look exactly like Monarch's"). Matched against
      Monarch's own product screenshot (monarch.com/features/budgeting): month title top left, ← → Today top right; gray section bars (Income /
@@ -10098,7 +10106,7 @@ function finBudget(){
   var keep=function(r){ return Math.abs(r.budget_amount||0)>=0.5||Math.abs(r.actual_amount||0)>=0.5; };
   var line=function(r,inc){ var p=r.budget_amount||0, a=r.actual_amount||0, ic=icons[r.category];
     return '<div class="mb-row"'+dn({kind:'cat',key:r.category,src:'budget'})+'><span class="mb-n"><span class="mb-ic">'+(ic?esc(ic):finIcon(r.category))+'</span><span class="mb-nt"><b>'+esc(r.category)+(ix.catRoll[r.category]?' <em class="mb-roll" title="Unused money rolls into next month">↻</em>':'')+'</b><small class="mb-sub">'+fm(a)+' of '+fm(p)+'</small></span></span>'
-      +'<span class="mb-c mb-cb"><span class="mb-bx">'+fm(p)+'</span></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
+      +'<span class="mb-c mb-cb"><input class="mb-bx mb-in" inputmode="decimal" aria-label="Budget for '+esc(r.category)+'" value="'+(Math.round(p*100)/100)+'" data-cat="'+esc(r.category)+'" data-old="'+(Math.round(p*100)/100)+'" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur();if(event.key===\'Escape\'){this.value=this.dataset.old;this.blur();}" onchange="finBudSet(this)"></span><span class="mb-c mb-ca">'+fm(a)+'</span><span class="mb-c mb-cr">'+pill(p-a,inc)+'</span>'+bar(a,p,inc,'mb-pl')+'</div>'; };
   var sum=function(list){ var p=0,a=0; list.forEach(function(r){ p+=r.budget_amount||0; a+=r.actual_amount||0; }); return [p,a]; };
   var card=function(name,list,inc,node){ list=list.filter(keep); if(!list.length) return ''; var s=sum(list), shut=!!X[name];
     list.sort(function(x,y){ return (y.budget_amount||0)-(x.budget_amount||0)||(y.actual_amount||0)-(x.actual_amount||0); });
@@ -10122,7 +10130,7 @@ function finBudget(){
     :T==='inc'?blk('Income',ti,pi,true,{kind:'type',key:'income',src:'budget'},'earned')+(tot.goal_contributions?'<div class="mb-foot">Goals set aside: '+fm(tot.goal_contributions)+'</div>':'')
     :[['fixed','Fixed'],['flexible','Flexible'],['non_monthly','Non-Monthly']].map(function(v){ return blk(v[1],vs[v[0]][0],vs[v[0]][1],false,{kind:'var',key:v[0],src:'budget'},'spent'); }).join('')+(tot.expense_rollover?'<div class="mb-foot">↻ Rolled over into this month: '+fm(tot.expense_rollover)+'</div>':'');
   h+='<aside class="mb-side"><section class="mb-card mb-sum"><div class="mb-ltb '+(left<-0.5?'r':'g')+'"><b>'+fm(left)+'</b><span>Left to budget</span></div><div class="mb-tabs">'+tab('sum','Summary')+tab('inc','Income')+tab('exp','Expenses')+'</div>'+body+'</section>'
-    +'<div class="mb-note">Tap any line to see its transactions.</div></aside></div></div>';
+    +'<div class="mb-note">Tap a budget amount to change it (applies from this month on). Tap the rest of a line to see its transactions.</div></aside></div></div>';
   return h;
 }
 /* ---- Cash flow ---- */
