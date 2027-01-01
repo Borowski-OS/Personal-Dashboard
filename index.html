@@ -2414,6 +2414,49 @@
     #finBody .mb-sub { display:block; } #finBody .mb-pl { left:0; }
     #finBody .mb-mt { font-size:18px; } #finBody .mb-note { display:none; }
   }
+  /* Daily Office (Faith tab) */
+  .of-hero { display:flex; justify-content:space-between; gap:18px; align-items:center; padding:22px 24px; margin-bottom:22px; border-radius:var(--soft-r,18px); background:linear-gradient(135deg, rgba(var(--tab-hue,146,105,31),.22), rgba(var(--tab-hue,146,105,31),.06)); border:1px solid rgba(var(--tab-hue,146,105,31),.35); }
+  .of-eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); font-weight:700; }
+  .of-hero-t { font-size:22px; margin:6px 0 4px; line-height:1.3; } .of-hero-t b { color:var(--gold); }
+  .of-hero-s { font-size:13px; color:var(--text-muted); }
+  .of-hero-r { display:grid; grid-template-columns:auto auto; gap:2px 10px; align-items:baseline; text-align:right; flex-shrink:0; }
+  .of-big { font-size:28px; font-weight:700; line-height:1; color:var(--gold); } .of-big small { font-size:15px; color:var(--text-dim); font-weight:600; }
+  .of-lbl { font-size:12px; color:var(--text-dim); text-align:left; }
+  .of-step { display:grid; grid-template-columns:130px 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-border); font-size:14.5px; line-height:1.5; }
+  .of-k { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); }
+  .of-step .of-k { padding-top:2px; } .of-v a { color:var(--gold); text-decoration:none; }
+  .of-d { display:block; color:var(--text-muted); font-size:13px; margin-top:2px; }
+  .of-top { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+  .of-in { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--card-border-2); background:var(--card-2,rgba(255,255,255,.04)); color:var(--text); font-size:15px; }
+  .of-checks { display:flex; flex-direction:column; gap:6px; }
+  .of-chk { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:11px 12px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text); font-size:15px; cursor:pointer; }
+  .of-chk.on { background:rgba(var(--tab-hue,146,105,31),.14); border-color:rgba(var(--tab-hue,146,105,31),.45); color:var(--text-muted); }
+  .of-box { width:22px; height:22px; border-radius:7px; border:2px solid var(--card-border-2); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+  .of-chk.on .of-box { background:var(--gold); border-color:var(--gold); color:#fff; }
+  .of-seg { display:inline-flex; border:1px solid var(--card-border-2); border-radius:12px; overflow:hidden; margin:2px 0 14px; }
+  .of-seg button { padding:8px 14px; border:0; background:transparent; color:var(--text-muted); font-size:13.5px; cursor:pointer; }
+  .of-seg button.on { background:rgba(var(--tab-hue,146,105,31),.22); color:var(--text); font-weight:700; }
+  .of-tl { list-style:none; margin:0; padding:0; }
+  .of-tl li { display:grid; grid-template-columns:78px 1fr; gap:12px; padding:9px 0 9px; border-left:2px solid rgba(var(--tab-hue,146,105,31),.35); margin-left:6px; padding-left:14px; position:relative; font-size:14.5px; }
+  .of-tl li::before { content:''; position:absolute; left:-6px; top:15px; width:10px; height:10px; border-radius:50%; background:var(--card-bg); border:2px solid var(--gold); }
+  .of-tl li.mark::before { width:6px; height:6px; left:-4px; top:17px; background:var(--gold); }
+  .of-tl li.now { background:rgba(var(--tab-hue,146,105,31),.14); border-radius:0 12px 12px 0; }
+  .of-tl li.now::before { background:var(--gold); }
+  .of-t { color:var(--text-dim); font-variant-numeric:tabular-nums; font-size:13px; padding-top:2px; }
+  .of-m { font-size:12px; color:var(--text-dim); margin-left:4px; }
+  .of-now { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gold); margin-left:6px; }
+  .of-today { background:rgba(var(--tab-hue,146,105,31),.12); border-radius:10px; padding-left:8px; padding-right:8px; }
+  .of-rows .kv-row { justify-content:flex-start; flex-wrap:nowrap; padding:9px 0; font-size:14.5px; } .of-rows .kv-row .k { flex:0 0 118px; } .of-rows .kv-row .v { flex:1; text-align:left; color:var(--text-muted); }
+  .of-pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .of-pill { font-size:12.5px; padding:5px 10px; border-radius:20px; border:1px solid var(--card-border-2); }
+  .of-pill.g { border-color:rgba(34,197,94,.5); } .of-pill.y { border-color:rgba(234,179,8,.6); } .of-pill.r { border-color:rgba(239,68,68,.55); }
+  @media (max-width:640px){
+    .of-hero { flex-direction:column; align-items:flex-start; padding:18px; }
+    .of-hero-r { text-align:left; } .of-hero-t { font-size:19px; }
+    .of-step { grid-template-columns:1fr; gap:2px; }
+    .of-tl li { grid-template-columns:64px 1fr; }
+    .of-rows .kv-row .k { flex-basis:96px; }
+  }
 </style>
 </head>
 <body>
@@ -2538,7 +2581,7 @@ var TABS = {
   flying:{title:'Flying', sub:'Weather, go/no-go, training progress, and your aircraft.'},
   health:{title:'Health & Fitness', sub:'Training rhythm, body metrics, and health admin.'},
   life:{title:'Home & Life', sub:'Family, household, projects, vehicles, hunting & hobbies, travel.'},
-  faith:{title:'Faith & Rhythm', sub:'Rule of life, people to pray for, and decisions made in prayer.'}
+  faith:{title:'Daily Office', sub:'A rule of life: morning, midday and evening offices, worked back from Reno by 9:00.'}
 };
 /* Six main tabs; each holds the old tabs as sub-pages (nothing removed). sub = navGo key; Chelsea only sees the ones her role can open. */
 var GROUPS = {
@@ -8844,6 +8887,167 @@ function readingCard(){ var r=todaysReading();
     '<div class="kv-row"><span class="k">Old Testament</span><span class="v">'+esc(r.ot)+'</span></div>'
     +'<div class="kv-row"><span class="k">New Testament</span><span class="v">'+esc(r.nt)+'</span></div>'
     +'<div style="margin-top:12px"><a class="ebtn pri" style="text-decoration:none;color:inherit" href="'+r.url+'" target="_blank" rel="noopener">Open today’s passages ↗</a></div>', '--gold'); }
+/* ---------- Daily Office / Rule of Life (Jan 1 2027, Brad): work backwards from Reno by 9:00 AM.
+   Checklist + top 3 save to Config kv office_log (JSON {ymd:"id,id"}, last 120 days) and office_top3 (JSON {d,a}).
+   No prayer names or journal text here: those stay in the Studio vault. Research sources in officeWhyCard(). ---------- */
+var OFFICE_DAY=[ // [start "H:MM" 24h, minutes, title, detail]
+  ['5:45',15,'Wake, water, daylight','Same time every day. 16 oz water, coffee, 5–10 min of outdoor light. Phone stays on the charger.'],
+  ['6:00',30,'Morning office','Psalm, Scripture, catechism, gratitude, intercession, then write today’s top 3.'],
+  ['6:30',60,'Lift or move','Home gym. Let Whoop recovery set the intensity.'],
+  ['7:30',25,'Shower and get ready',''],
+  ['7:55',20,'Breakfast with Chelsea','30–40 g protein. Look at the day together.'],
+  ['8:15',45,'Drive to Reno','About 35 min plus a 10 min cushion. German or Spanish audio.'],
+  ['9:00',120,'Deep work','Top priority first, before email. Phone in the drawer.'],
+  ['12:00',15,'Midday office + walk','Lord’s Prayer, one Psalm, a 10 min walk after lunch.'],
+  ['13:45',0,'Last caffeine','Eight hours before bed.'],
+  ['17:00',10,'Shutdown','Close loops, pick tomorrow’s top 3, then leave work at work.'],
+  ['19:00',0,'Last big meal',''],
+  ['20:45',30,'Screens off, wind down','Dim lights, tidy, lay out gym clothes, a paper book.'],
+  ['21:15',15,'Evening office','Examen, confession, a Psalm, commit tomorrow to God.'],
+  ['21:30',15,'In bed','Cool, dark room, 65–68°F.'],
+  ['21:45',0,'Lights out','8 hours to a 5:45 wake. Latest 10:15 for 7.5 hours.']
+];
+var OFFICE_SAB=[
+  ['6:45',15,'Wake, no alarm','Within an hour of the weekday time so Sunday stays easy.'],
+  ['7:00',45,'Long morning office','An extra Psalm, slower prayer, read for joy.'],
+  ['7:45',45,'Slow breakfast with Chelsea',''],
+  ['8:30',240,'Outside together','Hike, walk, fishing, or a fun flight if it’s rest and not training.'],
+  ['12:30',90,'Lunch, nap allowed',''],
+  ['14:00',240,'Free and unhurried','Friends, reading, hobbies. No work email, no to-do list.'],
+  ['18:00',120,'Dinner, ready for the Lord’s Day','Clothes out, a quick look at tomorrow’s service.'],
+  ['20:45',30,'Screens off, wind down',''],
+  ['21:15',15,'Evening office',''],
+  ['21:45',0,'Lights out','Back to 5:45 for Sunday.']
+];
+var OFFICE_CHECK=[['wake','Up on time, water and daylight'],['office','Morning office'],['top3','Top 3 written'],['move','Lift or move'],['protein','Protein breakfast'],['deep','Deep work before email'],['lang','German or Spanish'],['midday','Midday office and walk'],['evening','Evening office'],['bed','Screens off 8:45, lights out 9:45']];
+var OFFICE_CHECK_SAB=[['wake','Rested, no alarm'],['office','Long morning office'],['chelsea','Unhurried time with Chelsea'],['outside','Outside'],['nowork','No work email or to-dos'],['lordsday','Ready for the Lord’s Day'],['evening','Evening office'],['bed','Lights out 9:45']];
+var OFFICE_CAT=[ // Westminster Shorter Catechism (shared wording with the Baptist Catechism on most of these)
+  [1,'What is the chief end of man?','Man’s chief end is to glorify God, and to enjoy him forever.'],
+  [2,'What rule hath God given to direct us how we may glorify and enjoy him?','The Word of God, which is contained in the scriptures of the Old and New Testaments, is the only rule to direct us how we may glorify and enjoy him.'],
+  [3,'What do the scriptures principally teach?','The scriptures principally teach what man is to believe concerning God, and what duty God requires of man.'],
+  [4,'What is God?','God is a Spirit, infinite, eternal, and unchangeable, in his being, wisdom, power, holiness, justice, goodness, and truth.'],
+  [6,'How many persons are there in the Godhead?','There are three persons in the Godhead; the Father, the Son, and the Holy Ghost; and these three are one God, the same in substance, equal in power and glory.'],
+  [7,'What are the decrees of God?','The decrees of God are his eternal purpose, according to the counsel of his will, whereby, for his own glory, he hath foreordained whatsoever comes to pass.'],
+  [14,'What is sin?','Sin is any want of conformity unto, or transgression of, the law of God.'],
+  [21,'Who is the Redeemer of God’s elect?','The only Redeemer of God’s elect is the Lord Jesus Christ, who, being the eternal Son of God, became man, and so was, and continueth to be, God and man in two distinct natures, and one person, for ever.'],
+  [33,'What is justification?','Justification is an act of God’s free grace, wherein he pardoneth all our sins, and accepteth us as righteous in his sight, only for the righteousness of Christ imputed to us, and received by faith alone.'],
+  [34,'What is adoption?','Adoption is an act of God’s free grace, whereby we are received into the number, and have a right to all the privileges of the sons of God.'],
+  [35,'What is sanctification?','Sanctification is the work of God’s free grace, whereby we are renewed in the whole man after the image of God, and are enabled more and more to die unto sin, and live unto righteousness.'],
+  [86,'What is faith in Jesus Christ?','Faith in Jesus Christ is a saving grace, whereby we receive and rest upon him alone for salvation, as he is offered to us in the gospel.'],
+  [87,'What is repentance unto life?','Repentance unto life is a saving grace, whereby a sinner, out of a true sense of his sin, and apprehension of the mercy of God in Christ, doth, with grief and hatred of his sin, turn from it unto God, with full purpose of, and endeavor after, new obedience.'],
+  [98,'What is prayer?','Prayer is an offering up of our desires unto God, for things agreeable to his will, in the name of Christ, with confession of our sins, and thankful acknowledgment of his mercies.']
+];
+var OFFICE_PRAY=['Lord’s Day worship, the preaching, guests and first-timers','Chelsea and family','The staff team','Elders and deacons','Members in need, new people, groups','Reno, Carson City, civic leaders, the nations','Rest, friends, the new building'];
+var OFFICE_MOVE=[['Sun','Lord’s Day','Walk. Rest.'],['Mon','Lower','Squat (rack), then RDLs and lunges off the rack'],['Tue','Upper push','Bench (rack), then rows and dips'],['Wed','Engine','Zone 2 for 40 min, mobility'],['Thu','Lower pull','Deadlift (floor), then split squats'],['Fri','Upper pull','Overhead press (rack), then pull-ups'],['Sat','Sabbath','Hike or walk with Chelsea. No training.']];
+var OFFICE_VIEW=null;
+function officeLog(){ var s=(DATA&&DATA.Config&&DATA.Config.office_log)||''; try{ var o=typeof s==='object'?s:JSON.parse(s||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function officeTop3(){ var s=(DATA&&DATA.Config&&DATA.Config.office_top3)||''; try{ var o=typeof s==='object'?s:JSON.parse(s||'{}'); return o&&o.d===ymd(laNow())&&Array.isArray(o.a)?o.a:['','','']; }catch(e){ return ['','','']; } }
+function officeDone(day){ var v=officeLog()[day]; return v?String(v).split(',').filter(Boolean):[]; }
+function officeStreak(){ var log=officeLog(), d=laNow(), n=0, first=true;
+  for(var i=0;i<400;i++){ var k=ymd(d), on=String(log[k]||'').split(',').indexOf('office')>=0;
+    if(on) n++; else if(!first) break;   // today not kept yet doesn't break the run
+    first=false; d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1); }
+  return n; }
+function officeToggle(id){ var log=officeLog(), k=ymd(laNow()), cur=officeDone(k), i=cur.indexOf(id);
+  if(i>=0) cur.splice(i,1); else cur.push(id);
+  log[k]=cur.join(','); var keys=Object.keys(log).sort(); while(keys.length>120) delete log[keys.shift()];
+  cardSaveKv({office_log:JSON.stringify(log)}); render(CURRENT); }
+function officeSaveTop3(){ var a=[0,1,2].map(function(i){ var el=$('of_top_'+i); return el?el.value.trim().slice(0,120):''; });
+  var o={office_top3:JSON.stringify({d:ymd(laNow()),a:a})};
+  if(a.some(Boolean) && officeDone(ymd(laNow())).indexOf('top3')<0){ var log=officeLog(), k=ymd(laNow()); log[k]=officeDone(k).concat('top3').join(','); o.office_log=JSON.stringify(log); }
+  cardSaveKv(o); }
+function officeView(v){ OFFICE_VIEW=v; render(CURRENT); }
+function officeMin(s){ var p=String(s).split(':'); return (+p[0])*60+(+p[1]); }
+function officeClock(s){ var m=officeMin(s), h=Math.floor(m/60), mm=m%60; return ((h+11)%12+1)+':'+('0'+mm).slice(-2)+(h<12?' AM':' PM'); }
+function officeTimeline(list, live){
+  var now=laNow(), nm=now.getHours()*60+now.getMinutes(), cur=-1;
+  if(live) list.forEach(function(b,i){ var s=officeMin(b[0]); if(nm>=s && nm<s+Math.max(b[1],1)) cur=i; });
+  return '<ol class="of-tl">'+list.map(function(b,i){
+    return '<li class="'+(i===cur?'now':'')+(b[1]?'':' mark')+'"><span class="of-t">'+officeClock(b[0])+'</span>'
+      +'<span class="of-b"><b>'+esc(b[2])+'</b>'+(b[1]?' <span class="of-m">'+b[1]+' min</span>':'')+(i===cur?' <span class="of-now">now</span>':'')
+      +(b[3]?'<span class="of-d">'+esc(b[3])+'</span>':'')+'</span></li>'; }).join('')+'</ol>'; }
+function officeHero(sab){
+  var now=laNow(), nm=now.getHours()*60+now.getMinutes(), list=sab?OFFICE_SAB:OFFICE_DAY, cur=null, next=null;
+  list.forEach(function(b){ var s=officeMin(b[0]); if(nm>=s && nm<s+Math.max(b[1],1)) cur=b; if(!next && s>nm) next=b; });
+  var done=officeDone(ymd(now)).length, tot=(sab?OFFICE_CHECK_SAB:OFFICE_CHECK).length, st=officeStreak();
+  var line=cur?('Now: <b>'+esc(cur[2])+'</b>'):(next?('Next: <b>'+esc(next[2])+'</b> at '+officeClock(next[0])):'Rest well. Lights out by 9:45.');
+  return '<div class="of-hero"><div class="of-hero-l"><div class="of-eyebrow">'+(sab?'Sabbath':'Daily office')+' · '+now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</div>'
+    +'<div class="of-hero-t">'+line+'</div><div class="of-hero-s">Up 5:45 · at work in Reno 9:00 · lights out 9:45</div></div>'
+    +'<div class="of-hero-r"><div class="of-big">'+done+'<small>/'+tot+'</small></div><div class="of-lbl">kept today</div>'
+    +'<div class="of-big">'+st+'</div><div class="of-lbl">day office streak</div></div></div>'; }
+function officeMorningCard(){
+  var n=laNow(), y=n.getFullYear(), doy=Math.floor((new Date(y,n.getMonth(),n.getDate())-new Date(y,0,0))/864e5);
+  var ps=((doy-1)%150)+1, c=OFFICE_CAT[(doy-1)%OFFICE_CAT.length], r=todaysReading(), t3=officeTop3();
+  function row(k,v){ return '<div class="of-step"><span class="of-k">'+k+'</span><div class="of-v">'+v+'</div></div>'; }
+  var psUrl='https://www.biblegateway.com/passage/?search='+encodeURIComponent('Psalm '+ps)+'&version=ESV';
+  return card('Morning office','30 minutes before the phone. Adore, confess, thank, ask.',
+    row('1 · Call to worship','“O Lord, open my lips, and my mouth will declare your praise.” Psalm 51:15')
+    +row('2 · Psalm','<a href="'+psUrl+'" target="_blank" rel="noopener">Psalm '+ps+' ↗</a> <span class="of-d">Read it slowly, then pray it back.</span>')
+    +row('3 · Scripture','<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.ot)+'; '+esc(r.nt)+' ↗</a> <span class="of-d">Bible in a year, day '+r.day+'.</span>')
+    +row('4 · Catechism','<b>Q'+c[0]+'. '+esc(c[1])+'</b><span class="of-d">'+esc(c[2])+'</span>')
+    +row('5 · Gratitude','Name three specific gifts from yesterday, out loud or in your private journal.')
+    +row('6 · Intercession','Chelsea and Living Stones every day, plus today: <b>'+esc(OFFICE_PRAY[n.getDay()])+'</b>. <span class="of-d">Names stay in your private prayer list.</span>')
+    +row('7 · Lord’s Prayer','Then commit the day: “Not my will, but yours.”')
+    +'<div class="of-top"><div class="of-k">Today’s top 3</div>'+[0,1,2].map(function(i){ return '<input id="of_top_'+i+'" class="of-in" maxlength="120" placeholder="'+(i===0?'The one thing that matters most':'Priority '+(i+1))+'" value="'+esc(t3[i]||'')+'" onchange="officeSaveTop3()">'; }).join('')+'</div>',
+    '--gold'); }
+function officeChecklistCard(sab){
+  var done=officeDone(ymd(laNow())), items=sab?OFFICE_CHECK_SAB:OFFICE_CHECK;
+  return card(sab?'Sabbath checklist':'Today’s rule','Tap to check off. Saves to every device.',
+    '<div class="of-checks">'+items.map(function(it){ var on=done.indexOf(it[0])>=0;
+      return '<button class="of-chk'+(on?' on':'')+'" onclick="officeToggle(\''+it[0]+'\')"><span class="of-box">'+(on?'✓':'')+'</span>'+esc(it[1])+'</button>'; }).join('')+'</div>'
+    +'<div class="foot foot-dim" style="margin-top:10px">Miss a day, never miss two. The streak counts days the morning office was kept.</div>', '--gold'); }
+function officeScheduleCard(sab){
+  var view=OFFICE_VIEW||(sab?'sab':'day'), isSab=view==='sab';
+  return card('The day, worked back from 9:00','',
+    '<div class="of-seg"><button class="'+(isSab?'':'on')+'" onclick="officeView(\'day\')">Weekday</button><button class="'+(isSab?'on':'')+'" onclick="officeView(\'sab\')">Saturday Sabbath</button></div>'
+    +officeTimeline(isSab?OFFICE_SAB:OFFICE_DAY, isSab===sab)
+    +(isSab?'':'<div class="foot foot-dim" style="margin-top:8px">The math: leave 8:15 ← breakfast 20 ← ready 25 ← lift 60 ← office 30 ← wake routine 15 = up at 5:45. Eight hours before that = asleep 9:45. Sunday keeps the 5:45 wake; walk instead of lift.</div>'), '--gold'); }
+function officeShortCard(){
+  return card('Midday and evening offices','Five and fifteen minutes.',
+    '<div class="of-rows">'+'<div class="kv-row"><span class="k"><b>Midday</b> · noon</span><span class="v">Lord’s Prayer, Psalm 121 or 23, one line of thanks, then a 10 min walk.</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Evening</b> · 9:15</span><span class="v">Where did I see God today? Where did I fall short? Confess, receive grace, Psalm 4 or 91, then “Into your hands.”</span></div>'
+    +'<div class="kv-row" style="border-bottom:none"><span class="k"><b>With Chelsea</b></span><span class="v">Pray together at dinner or lights out, even one minute.</span></div>'+'</div>', '--gold'); }
+function officeBodyCard(){
+  var dow=laNow().getDay();
+  return card('Body: move, sleep, fuel','The Health tab’s workout plan wins on the details.',
+    '<div class="of-rows">'+'<div class="of-k" style="margin-bottom:6px">Lifting week · one rack, never two rack lifts back to back</div>'
+    +OFFICE_MOVE.map(function(m,i){ return '<div class="kv-row'+(i===dow?' of-today':'')+'"><span class="k"><b>'+m[0]+'</b> '+esc(m[1])+'</span><span class="v">'+esc(m[2])+'</span></div>'; }).join('')
+    +'<div class="of-k" style="margin:14px 0 6px">Whoop sets the dial</div>'
+    +'<div class="of-pills"><span class="of-pill g">Green 67+ · plan as written</span><span class="of-pill y">Yellow 34–66 · drop a set</span><span class="of-pill r">Red 0–33 · zone 2 or mobility</span></div>'
+    +'<div class="of-k" style="margin:14px 0 6px">Sleep targets</div>'
+    +'<div class="kv-row"><span class="k">Asleep</span><span class="v">7.5–8 h, lights out 9:45 (latest 10:15)</span></div>'
+    +'<div class="kv-row"><span class="k">Whoop</span><span class="v">Sleep performance 85%+, consistency 80%+</span></div>'
+    +'<div class="kv-row"><span class="k">Guards</span><span class="v">Caffeine done by 1:45, alcohol rare and never near bed, room 65–68°F</span></div>'
+    +'<div class="kv-row"><span class="k">Lesson days</span><span class="v">Sleep first. Yellow or red recovery = walk, not lift (IMSAFE).</span></div>'
+    +'<div class="of-k" style="margin:14px 0 6px">Nutrition anchors</div>'
+    +'<div class="kv-row"><span class="k">Protein</span><span class="v">About 1 g per lb of goal weight; 30–40 g at breakfast</span></div>'
+    +'<div class="kv-row"><span class="k">Water</span><span class="v">16 oz on waking, a bottle in the truck</span></div>'
+    +'<div class="kv-row" style="border-bottom:none"><span class="k">Plates</span><span class="v">Half vegetables at lunch and dinner, last big meal by 7:00, log it</span></div>'+'</div>', '--gold'); }
+function officeRhythmCard(){
+  return card('Weekly and seasonal rhythm','',
+    '<div class="of-rows">'+'<div class="kv-row"><span class="k"><b>Monday</b></span><span class="v">Plan the week: rocks, calendar, deep-work blocks</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Commute</b></span><span class="v">German Mon, Wed, Fri · Spanish Tue, Thu</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Friday</b></span><span class="v">30 min weekly review, inbox to zero, next week’s top 3</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Date night</b></span><span class="v">Weekly with Chelsea, phones away</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Saturday</b></span><span class="v">Sabbath: rest, worship, delight</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Sunday</b></span><span class="v">Lord’s Day: gather, serve, walk, early night</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Monthly</b></span><span class="v">Half day of prayer and planning, alone, outdoors if you can</span></div>'
+    +'<div class="kv-row"><span class="k"><b>Quarterly</b></span><span class="v">Personal retreat: review rocks, health, flying, money, marriage</span></div>'
+    +'<div class="kv-row" style="border-bottom:none"><span class="k"><b>Church year</b></span><span class="v">Lean into Advent, Lent and Holy Week, Easter; reset the rule each January</span></div>'+'</div>', '--gold'); }
+function officeWhyCard(){
+  var src=[
+    ['Wake-Up Call, William Vanderbloemen (2027)','https://www.vanderbloemen.com/resources/download-the-first-chapter-of-wake-up-call/','Top performers own the first hour. Nearly all keep a consistent wake time and a set exercise schedule. He runs timers for each block.'],
+    ['Why We Sleep, Matthew Walker','https://www.sleepdiplomat.com/','Same wake time seven days a week, 7–9 hours, cool dark room, caffeine and alcohol wreck sleep quality.'],
+    ['Huberman Lab','https://www.hubermanlab.com/','Outdoor light soon after waking sets the body clock; stop caffeine 8–10 hours before bed; exercise early boosts alertness.'],
+    ['Deep Work, Cal Newport','https://calnewport.com/','Protect the first hours for the hardest work, time-block the day, end with a shutdown ritual.'],
+    ['Atomic Habits, James Clear','https://jamesclear.com/atomic-habits','Stack habits onto fixed anchors, make them obvious and easy, never miss twice.'],
+    ['The Miracle Morning, Hal Elrod','https://miraclemorning.com/','SAVERS: silence, affirmation, visualization, exercise, reading, writing. Kept here as prayer, Scripture, lift.'],
+    ['The Common Rule, Justin Whitmel Earley','https://www.thecommonrule.org/','A rule of life: small daily and weekly habits, starting with Scripture before phone.'],
+    ['Book of Common Prayer (2019)','https://bcp2019.anglicanchurch.net/','Morning, midday and evening offices; the Psalter prayed through in a cycle.'],
+    ['Puritan and Reformed rhythms','https://www.ligonier.org/learn/articles/','Baxter and Bayly on secret prayer morning and evening, family worship, Lord’s Day rest, catechism.']
+  ];
+  return card('Research behind this','Tailored to a pastor, a commute, a home gym and a Saturday Sabbath.',
+    src.map(function(s){ return '<div class="kv-row"><span class="k"><a href="'+s[1]+'" target="_blank" rel="noopener"><b>'+esc(s[0])+'</b> ↗</a><div class="foot foot-dim" style="white-space:normal">'+esc(s[2])+'</div></span></div>'; }).join(''), '--gold'); }
 function renderFaith(){
   var habits=arr('Habits'), prayer=arr('Prayer'), journal=arr('Journal');
   var today=ymd();
@@ -8897,11 +9101,13 @@ function renderFaith(){
   ];
   var journalCard=card('Decision journal','Big calls, why, and when to revisit.', tableEl(jCols, journal.slice().reverse(), {empty:'Log a decision, your reasoning, and a date to revisit it.',editTab:'Journal'}), '--gold');
 
-  return tiles
-    + '<div class="grid cols-2" style="margin-bottom:22px">' + habitCard + readingCard() + '</div>'
-    + prayerCard
-    + '<div style="height:22px"></div>'
-    + journalCard;
+  // Daily Office first (Jan 1 2027); the older rule-of-life list, reading, prayer and decision cards sit in the drawer
+  var sab=laNow().getDay()===6, g='<div style="height:22px"></div>';
+  return officeHero(sab)
+    + '<div class="grid cols-2" style="margin-bottom:22px">' + officeMorningCard() + officeChecklistCard(sab) + '</div>'
+    + '<div class="grid cols-2" style="margin-bottom:22px">' + officeScheduleCard(sab) + '<div>' + officeShortCard() + g + officeRhythmCard() + '</div></div>'
+    + officeBodyCard()
+    + g + moreDrawer('faith', tiles + '<div class="grid cols-2" style="margin-bottom:22px">' + habitCard + readingCard() + '</div>' + prayerCard + g + journalCard + g + officeWhyCard(), 'More on Faith');
 }
 
 /* ============================================================
