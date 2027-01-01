@@ -2449,6 +2449,12 @@
   .of-rows .kv-row { justify-content:flex-start; flex-wrap:nowrap; padding:9px 0; font-size:14.5px; } .of-rows .kv-row .k { flex:0 0 118px; } .of-rows .kv-row .v { flex:1; text-align:left; color:var(--text-muted); }
   .of-pills { display:flex; flex-wrap:wrap; gap:6px; }
   .of-pill { font-size:12.5px; padding:5px 10px; border-radius:20px; border:1px solid var(--card-border-2); }
+  .of-plan { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .of-plan h4 { margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--gold); }
+  .of-plan .of-tag { font-size:12.5px; color:var(--text-dim); margin-bottom:8px; }
+  .of-plan ul { margin:0; padding-left:18px; font-size:14px; line-height:1.55; } .of-plan li { margin:3px 0; }
+  .of-ramp { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  @media (max-width:640px){ .of-plan { grid-template-columns:1fr; gap:14px; } }
   .of-pill.g { border-color:rgba(34,197,94,.5); } .of-pill.y { border-color:rgba(234,179,8,.6); } .of-pill.r { border-color:rgba(239,68,68,.55); }
   @media (max-width:640px){
     .of-hero { flex-direction:column; align-items:flex-start; padding:18px; }
@@ -9034,6 +9040,15 @@ function officeRhythmCard(){
     +'<div class="kv-row"><span class="k"><b>Monthly</b></span><span class="v">Half day of prayer and planning, alone, outdoors if you can</span></div>'
     +'<div class="kv-row"><span class="k"><b>Quarterly</b></span><span class="v">Personal retreat: review rocks, health, flying, money, marriage</span></div>'
     +'<div class="kv-row" style="border-bottom:none"><span class="k"><b>Church year</b></span><span class="v">Lean into Advent, Lent and Holy Week, Easter; reset the rule each January</span></div>'+'</div>', '--gold'); }
+function officePlanCard(){ // Jan 1 2027, Brad: "the best plan for health and wellness and productivity" in one place
+  function col(t,tag,items){ return '<div><h4>'+t+'</h4><div class="of-tag">'+tag+'</div><ul>'+items.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul></div>'; }
+  return card('The best plan: health, wellness, productivity','Five non-negotiables each. Everything else on this tab serves these.',
+    '<div class="of-plan">'
+    +col('Health','Body that lasts',['Up 5:45, asleep 9:45, every day','Lift 4 days, zone 2 once, walk daily','Whoop recovery sets the intensity','Protein 30–40 g at breakfast, last big meal 7:00','Caffeine done by 1:45, alcohol rare'])
+    +col('Wellness','Soul, marriage, rest',['Morning office before the phone','Midday and evening offices, even short','Daylight and water first thing','Weekly date night, pray with Chelsea','Saturday Sabbath, Lord’s Day rest'])
+    +col('Productivity','The right work first',['Top 3 written before 7:00','Deep work 9–11, before email','Phone in the drawer while working','5:00 shutdown, pick tomorrow’s top 3','Monday plan, Friday review, quarterly retreat'])
+    +'</div><div class="of-ramp"><span class="of-pill">Week 1: wake and bedtime only</span><span class="of-pill">Week 2: add morning office</span><span class="of-pill">Week 3: add lift rotation</span><span class="of-pill">Week 4: full rule</span></div>'
+    +'<div class="foot foot-dim" style="margin-top:10px">Miss one, never miss two. Reset each January and after travel.</div>', '--gold'); }
 function officeWhyCard(){
   var src=[
     ['Wake-Up Call, William Vanderbloemen (2027)','https://www.vanderbloemen.com/resources/download-the-first-chapter-of-wake-up-call/','Top performers own the first hour. Nearly all keep a consistent wake time and a set exercise schedule. He runs timers for each block.'],
@@ -9104,6 +9119,7 @@ function renderFaith(){
   // Daily Office first (Jan 1 2027); the older rule-of-life list, reading, prayer and decision cards sit in the drawer
   var sab=laNow().getDay()===6, g='<div style="height:22px"></div>';
   return officeHero(sab)
+    + officePlanCard() + g
     + '<div class="grid cols-2" style="margin-bottom:22px">' + officeMorningCard() + officeChecklistCard(sab) + '</div>'
     + '<div class="grid cols-2" style="margin-bottom:22px">' + officeScheduleCard(sab) + '<div>' + officeShortCard() + g + officeRhythmCard() + '</div></div>'
     + officeBodyCard()
