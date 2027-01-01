@@ -123,6 +123,7 @@ export default {
       return new Response(body, { status: 200, headers: { ...h, "Content-Type": "application/json" } });
     }
 
+    if (env.PAUSED !== "0" && (url.pathname === "/aircraft" || url.pathname === "/history")) return json({ ok: false, paused: true, error: "paused" }, 200, cors);
     const isHist = url.pathname === "/history";
     if (req.method !== "GET" || (url.pathname !== "/aircraft" && !isHist)) return json({ ok: false, error: "not_found" }, 404, cors);
 

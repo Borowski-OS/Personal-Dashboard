@@ -8914,7 +8914,7 @@ var OFFICE_SAB=[
   ['8:30',240,'Outside together','Hike, walk, fishing, or a fun flight if it’s rest and not training.'],
   ['12:30',90,'Lunch, nap allowed',''],
   ['14:00',240,'Free and unhurried','Friends, reading, hobbies. No work email, no to-do list.'],
-  ['18:00',120,'Dinner, ready for the Lord’s Day','Clothes out, a quick look at tomorrow’s service.'],
+  ['18:00',165,'Dinner, ready for the Lord’s Day','Clothes out, a quick look at tomorrow’s service.'],
   ['20:45',30,'Screens off, wind down',''],
   ['21:15',15,'Evening office',''],
   ['21:45',0,'Lights out','Back to 5:45 for Sunday.']
@@ -8926,7 +8926,7 @@ var OFFICE_CAT=[ // Westminster Shorter Catechism (shared wording with the Bapti
   [2,'What rule hath God given to direct us how we may glorify and enjoy him?','The Word of God, which is contained in the scriptures of the Old and New Testaments, is the only rule to direct us how we may glorify and enjoy him.'],
   [3,'What do the scriptures principally teach?','The scriptures principally teach what man is to believe concerning God, and what duty God requires of man.'],
   [4,'What is God?','God is a Spirit, infinite, eternal, and unchangeable, in his being, wisdom, power, holiness, justice, goodness, and truth.'],
-  [6,'How many persons are there in the Godhead?','There are three persons in the Godhead; the Father, the Son, and the Holy Ghost; and these three are one God, the same in substance, equal in power and glory.'],
+  [6,'How many persons are there in the Godhead?','There be three persons in the Godhead; the Father, the Son, and the Holy Ghost; and these three are one God, the same in substance, equal in power and glory.'],
   [7,'What are the decrees of God?','The decrees of God are his eternal purpose, according to the counsel of his will, whereby, for his own glory, he hath foreordained whatsoever comes to pass.'],
   [14,'What is sin?','Sin is any want of conformity unto, or transgression of, the law of God.'],
   [21,'Who is the Redeemer of God’s elect?','The only Redeemer of God’s elect is the Lord Jesus Christ, who, being the eternal Son of God, became man, and so was, and continueth to be, God and man in two distinct natures, and one person, for ever.'],
@@ -8938,7 +8938,7 @@ var OFFICE_CAT=[ // Westminster Shorter Catechism (shared wording with the Bapti
   [98,'What is prayer?','Prayer is an offering up of our desires unto God, for things agreeable to his will, in the name of Christ, with confession of our sins, and thankful acknowledgment of his mercies.']
 ];
 var OFFICE_PRAY=['Lord’s Day worship, the preaching, guests and first-timers','Chelsea and family','The staff team','Elders and deacons','Members in need, new people, groups','Reno, Carson City, civic leaders, the nations','Rest, friends, the new building'];
-var OFFICE_MOVE=[['Sun','Lord’s Day','Walk. Rest.'],['Mon','Lower','Squat (rack), then RDLs and lunges off the rack'],['Tue','Upper push','Bench (rack), then rows and dips'],['Wed','Engine','Zone 2 for 40 min, mobility'],['Thu','Lower pull','Deadlift (floor), then split squats'],['Fri','Upper pull','Overhead press (rack), then pull-ups'],['Sat','Sabbath','Hike or walk with Chelsea. No training.']];
+var OFFICE_MOVE=[['Sun','Lord’s Day','Walk. Rest.'],['Mon','Lower','Squat (rack), then dumbbell RDLs and lunges'],['Tue','Upper push','Bench (rack), then rows and dips'],['Wed','Engine','Zone 2 for 40 min, mobility'],['Thu','Lower pull','Deadlift (floor), then split squats'],['Fri','Upper pull','Overhead press (rack), then dumbbell rows and curls'],['Sat','Sabbath','Hike or walk with Chelsea. No training.']];
 var OFFICE_VIEW=null;
 function officeLog(){ var s=(DATA&&DATA.Config&&DATA.Config.office_log)||''; try{ var o=typeof s==='object'?s:JSON.parse(s||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
 function officeTop3(){ var s=(DATA&&DATA.Config&&DATA.Config.office_top3)||''; try{ var o=typeof s==='object'?s:JSON.parse(s||'{}'); return o&&o.d===ymd(laNow())&&Array.isArray(o.a)?o.a:['','','']; }catch(e){ return ['','','']; } }
@@ -8955,7 +8955,7 @@ function officeToggle(id){ var log=officeLog(), k=ymd(laNow()), cur=officeDone(k
 function officeSaveTop3(){ var a=[0,1,2].map(function(i){ var el=$('of_top_'+i); return el?el.value.trim().slice(0,120):''; });
   var o={office_top3:JSON.stringify({d:ymd(laNow()),a:a})};
   if(a.some(Boolean) && officeDone(ymd(laNow())).indexOf('top3')<0){ var log=officeLog(), k=ymd(laNow()); log[k]=officeDone(k).concat('top3').join(','); o.office_log=JSON.stringify(log); }
-  cardSaveKv(o); }
+  cardSaveKv(o); render(CURRENT); }
 function officeView(v){ OFFICE_VIEW=v; render(CURRENT); }
 function officeMin(s){ var p=String(s).split(':'); return (+p[0])*60+(+p[1]); }
 function officeClock(s){ var m=officeMin(s), h=Math.floor(m/60), mm=m%60; return ((h+11)%12+1)+':'+('0'+mm).slice(-2)+(h<12?' AM':' PM'); }
@@ -8995,7 +8995,7 @@ function officeChecklistCard(sab){
   return card(sab?'Sabbath checklist':'Today’s rule','Tap to check off. Saves to every device.',
     '<div class="of-checks">'+items.map(function(it){ var on=done.indexOf(it[0])>=0;
       return '<button class="of-chk'+(on?' on':'')+'" onclick="officeToggle(\''+it[0]+'\')"><span class="of-box">'+(on?'✓':'')+'</span>'+esc(it[1])+'</button>'; }).join('')+'</div>'
-    +'<div class="foot foot-dim" style="margin-top:10px">Miss a day, never miss two. The streak counts days the morning office was kept.</div>', '--gold'); }
+    +'<div class="foot foot-dim" style="margin-top:10px">The streak counts days in a row the morning office was kept. Miss one, never miss two.</div>', '--gold'); }
 function officeScheduleCard(sab){
   var view=OFFICE_VIEW||(sab?'sab':'day'), isSab=view==='sab';
   return card('The day, worked back from 9:00','',
